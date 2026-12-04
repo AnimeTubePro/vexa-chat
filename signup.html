@@ -3,110 +3,141 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0f">
+<meta name="theme-color" content="#070811">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="VEXA — Create your private account.">
-<title>Create Account — AnimeTubePro Studio × VEXA</title>
-<link rel="icon" href="logo.png">
+<meta name="description" content="VEXA — Create your private identity. Beyond Social. Beyond 2050.">
+<title>Create Account — VEXA</title>
+<link rel="icon" type="image/svg+xml" href="vexa-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vexa-v5.css?v=5.0.0">
+<link rel="stylesheet" href="auth-v5.css?v=5.1.0">
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<link rel="stylesheet" href="style.css">
-<script defer src="services/auth-pages.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="services/auth-pages.js?v=5.0.0"></script>
 </head>
-<body class="ap-body">
+<body data-page="signup">
 
-<noscript><div style="position:fixed;inset:0;background:#0a0a0f;color:#fff;display:flex;align-items:center;justify-content:center;z-index:99999;font-family:sans-serif;text-align:center;padding:20px">⚠️ VEXA chalane ke liye JavaScript enable karo.</div></noscript>
+<!-- ── DESKTOP SPLIT HERO (≥1080px; mobile pe hidden) ── -->
+<aside class="ax-side" aria-hidden="true">
+ <div class="axh-kick">AnimeTubePro Studio × VEXA</div>
+ <div class="axh-head">Apni <em>private identity</em> banao </div>
+ <div class="axh-sub">Account banate hi milta hai encrypted Recovery Vault — backup ek <b>.vexa file</b> me, jiska secret VEXA server pe kabhi nahi jata.</div>
+ <div class="axh-feats">
+ <div class="axh-feat"><i></i><span><b>VEXA ID + @username</b> — unique identity</span></div>
+ <div class="axh-feat"><i></i><span><b>Recovery Codes</b> — signup ke baad turant save karo</span></div>
+ <div class="axh-feat"><i></i><span><b>Vault Backup (.vexa)</b> — Settings → Backup &amp; Drive</span></div>
+ <div class="axh-feat"><i></i><span><b>VEXA Police &amp; Support</b> — safety pehle</span></div>
+ </div>
+ <div class="axh-chips"><span class="axh-chip">FREE FOREVER</span><span class="axh-chip">2FA READY</span><span class="axh-chip">GEN 2050</span></div>
+</aside>
 
-<div class="tcont" id="apToasts" aria-live="polite"></div>
+<div class="ax-col">
 
-<div class="ap-wrap">
-
-  <!-- ── Brand side (desktop only) ── -->
-  <aside class="ap-side" aria-hidden="true">
-    <div>
-      <div class="vlogo">VEXA</div>
-      <div class="ap-side-tag">AnimeTubePro Studio × VEXA</div>
-      <div class="ap-side-head">Naya account,<br>naya private space 🚀</div>
-      <div class="ap-feat"><i>📸</i><span><b>Posts &amp; Feed</b> — apni duniya banao</span></div>
-      <div class="ap-feat"><i>👥</i><span><b>Groups &amp; Chats</b> — doston se connect</span></div>
-      <div class="ap-feat"><i>🎮</i><span><b>Games &amp; Calls</b> — masti + baatein</span></div>
-      <div class="ap-feat"><i>🔐</i><span><b>Recovery Codes</b> — account hamesha safe</span></div>
-    </div>
-  </aside>
-
-  <!-- ── Form side ── -->
-  <main class="ap-main">
-
-    <div class="ap-wait" id="apWait">
-      <div class="vlogo">VEXA</div>
-      <div class="spinner lg" style="margin:18px auto"></div>
-      <div class="sm mut" id="apBootMsg">Session check ho raha hai…</div>
-      <div id="apBootBar" style="margin-top:10px"><div class="spinner"></div></div>
-    </div>
-
-    <div class="hidden" id="apForm">
-
-      <!-- ═══ SIGNUP CARD ═══ -->
-      <div class="acard" id="suCard">
-        <div class="vlogo">VEXA</div>
-        <div class="atp-mini"><svg class="atptri" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 2 30 29H2Z" fill="url(#lgTop)"/><path d="M16 12l6.5 13h-13Z" fill="#0a0a0f"/></svg> AnimeTubePro Studio</div>
-        <div class="atag">Create your private identity</div>
-        <div class="atit">Create Account</div>
-        <div class="ebox" id="suErr" role="alert" aria-live="polite"></div>
-        <div class="pup"><div class="ava lg" id="suAva" onclick="document.getElementById('suPhoto').click()" role="button" tabindex="0" aria-label="Choose profile photo">📷</div><input type="file" id="suPhoto" accept="image/*" class="hidden" onchange="AP.previewPhoto(this)"><span class="sm mut">Profile photo (optional)</span></div>
-        <div class="fld"><label class="flbl" for="suName">Display Name</label><input class="inp" id="suName" maxlength="30" placeholder="Your name" autocomplete="name" enterkeyhint="next"></div>
-        <div class="fld"><label class="flbl" for="suUname">Username</label><div class="iwrap"><span class="iico">@</span><input class="inp" id="suUname" maxlength="20" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="AP.checkUname()" enterkeyhint="next"></div>
-          <div class="ferr" id="suUnErr" role="alert"></div><div class="fok" id="suUnOk">✓ Username available</div><div class="fhint">4–20 chars: letters, numbers, underscore</div></div>
-        <div class="fld"><label class="flbl" for="suEmail">Email</label><input type="email" class="inp" id="suEmail" placeholder="you@email.com" autocomplete="email" inputmode="email" enterkeyhint="next"></div>
-        <div class="fld"><label class="flbl" for="suDd">Date of Birth</label><div class="dobrow"><select class="selc" id="suDd" aria-label="Day"><option value="">DD</option></select><select class="selc" id="suMm" aria-label="Month"><option value="">MM</option></select><select class="selc" id="suYy" aria-label="Year"><option value="">YYYY</option></select></div><div class="fhint">DOB recovery ke kaam aati hai — sahi daalo</div></div>
-        <div class="fld"><label class="flbl" for="suPw">Password</label><div class="iwrap"><span class="iico">🔒</span><input type="password" class="inp" id="suPw" placeholder="Min 8 characters" autocomplete="new-password" enterkeyhint="next" style="padding-right:48px"><button type="button" class="iico" style="left:auto;right:12px;background:none;pointer-events:auto" onclick="AP.pwToggle('suPw',this)" aria-label="Show password">👁️</button></div><div class="fhint">8+ chars with letters &amp; numbers</div></div>
-        <div class="fld"><label class="flbl" for="suPw2">Confirm Password</label><input type="password" class="inp" id="suPw2" placeholder="••••••••" autocomplete="new-password" enterkeyhint="done"></div>
-        <label class="trow"><input type="checkbox" id="suTerms"><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></span></label>
-        <div class="snote">👮 <span><b>Account Creation Policy:</b> 13+ saal ka ho · sahi info do · sirf 1 account rakho · rules follow karo — na mane par <b>VEXA Police</b> action le sakti hai. <a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></span></div>
-        <button type="button" class="btn bp bbk blg" id="suBtn" onclick="AP.signup()">CREATE ACCOUNT</button>
-        <div class="aalt">Already have an account? <a href="login.html">Sign in</a></div>
-        <div class="ap-foot"><a href="index.html?auth=help">🆘 Help Center</a> · <a href="index.html?auth=recovery">🔐 Account Recovery</a></div>
-      </div>
-
-      <!-- ═══ REMEMBER CODES CARD (signup success) ═══ -->
-      <div class="acard hidden" id="scCard">
-        <div class="vlogo">VEXA</div>
-        <div class="atit tc">🎉 Account Created!</div>
-        <div class="asub tc">Ye codes sambhal ke rakho — recovery ke liye chahiye</div>
-        <div class="stit">Main Remember Code</div><div class="cdisp" id="scMain"></div>
-        <div class="cacts"><button type="button" class="btn bg bsm" onclick="AP.copy(document.getElementById('scMain').textContent,'Main code copied')">📋 Copy</button></div>
-        <div class="stit mt16">Secondary Remember Code</div><div class="cdisp" id="scSec"></div>
-        <div class="cacts"><button type="button" class="btn bg bsm" onclick="AP.copy(document.getElementById('scSec').textContent,'Secondary code copied')">📋 Copy</button></div>
-        <div class="snote">⚠️ <span><b>Recovery = AUTO-LOGIN</b> + password/email wapas! Yaad rakho: <b>Main Code + UID + DOB</b>. In codes ko kisi ke saath share mat karo.</span></div>
-        <div class="snote">💾 <span>Signup ke baad app me <b>Settings → Vault Backup (.vexa)</b> se encrypted backup bana sakte ho.</span></div>
-        <button type="button" class="btn bp bbk blg mt16" onclick="AP.finishSignup()">Continue to Login →</button>
-      </div>
-
-    </div>
-  </main>
+<div class="ax-brand">
+ <svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" focusable="false">
+ <defs>
+ <linearGradient id="axa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7865FF"/><stop offset="1" stop-color="#397BFF"/></linearGradient>
+ <linearGradient id="axb" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#00D9FF"/><stop offset="1" stop-color="#397BFF"/></linearGradient>
+ </defs>
+ <path d="M32 3 57 17.5v29L32 61 7 46.5v-29Z" fill="none" stroke="url(#axa)" stroke-width="2.5" opacity=".9"/>
+ <path d="M19 20 32 47 45 20" fill="none" stroke="url(#axa)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M25.5 20 32 33.5 38.5 20" fill="none" stroke="url(#axb)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+ </svg>
+ <div class="ax-tag">Beyond Social. Beyond 2050.</div>
 </div>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="lgTop" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#00d9ff"/><stop offset="1" stop-color="#a855f7"/>
-    </linearGradient>
-  </defs>
-</svg>
+<!-- ── SIGNUP FORM ── -->
+<div class="ax-card" id="suForm">
+ <div class="ax-title">Create Account</div>
+ <div class="ax-sub">Your private identity — codes turant milenge</div>
+ <div class="ax-err" id="suErr" role="alert" aria-live="polite"></div>
+
+ <div class="ax-fld">
+ <label class="ax-lbl" for="suName">Display Name</label>
+ <input class="ax-inp" id="suName" maxlength="30" placeholder="Your name" autocomplete="name">
+ </div>
+ <div class="ax-fld">
+ <label class="ax-lbl" for="suUname">Username</label>
+ <div class="ax-iwrap"><span class="ax-ico">@</span>
+ <input class="ax-inp" id="suUname" maxlength="20" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="AX.checkUname()">
+ </div>
+ <div class="ax-err" id="suUnErr" role="alert" style="padding:6px 10px;margin-top:6px"></div>
+ <div class="ax-hint" id="suUnOk" style="display:none;color:#2BE4A0"> Username available</div>
+ <div class="ax-hint">4–20 chars: letters, numbers, underscore</div>
+ </div>
+ <div class="ax-fld">
+ <label class="ax-lbl" for="suEmail">Email</label>
+ <div class="ax-iwrap"><span class="ax-ico"></span>
+ <input type="email" class="ax-inp" id="suEmail" placeholder="you@email.com" autocomplete="email" inputmode="email">
+ </div>
+ </div>
+ <div class="ax-fld">
+ <label class="ax-lbl" for="suDd">Date of Birth</label>
+ <div class="ax-row3">
+ <select class="ax-inp" id="suDd" aria-label="Day"><option value="">DD</option></select>
+ <select class="ax-inp" id="suMm" aria-label="Month"><option value="">MM</option></select>
+ <select class="ax-inp" id="suYy" aria-label="Year"><option value="">YYYY</option></select>
+ </div>
+ <div class="ax-hint">13+ saal — VEXA policy</div>
+ </div>
+ <div class="ax-fld">
+ <label class="ax-lbl" for="suPw">Password</label>
+ <div class="ax-iwrap">
+ <input type="password" class="ax-inp" id="suPw" placeholder="Min 8 characters" autocomplete="new-password" enterkeyhint="next" minlength="8" oninput="v5pwStrength(this.value)" style="padding-left:15px">
+ <button type="button" class="ax-eye" onclick="AX.pwToggle('suPw',this)" aria-label="Show password"></button>
+ </div>
+ <div class="ax-pwm" id="v5PwMeter"><div class="ax-pwbar"><span id="v5PwBar"></span></div><span class="ax-pwlbl" id="v5PwLbl"></span></div>
+ <div class="ax-hint">8+ chars with letters & numbers</div>
+ </div>
+ <div class="ax-fld">
+ <label class="ax-lbl" for="suPw2">Confirm Password</label>
+ <div class="ax-iwrap">
+ <input type="password" class="ax-inp" id="suPw2" placeholder="••••••••" autocomplete="new-password" enterkeyhint="done">
+ <button type="button" class="ax-eye" onclick="AX.pwToggle('suPw2',this)" aria-label="Show password"></button>
+ </div>
+ </div>
+ <label class="ax-check"><input type="checkbox" id="suTerms" aria-required="true">
+ <span>I agree to the <a href="terms.html">Terms & Conditions</a> and <a href="privacy.html">Privacy Policy</a></span></label>
+ <button type="button" class="ax-btn" id="suBtn" onclick="AX.signup()">CREATE ACCOUNT</button>
+ <div class="ax-alt">Already have an account? <a href="login.html">Sign in</a></div>
+</div>
+
+<!-- ── ONE-TIME RECOVERY CODES ── -->
+<div class="ax-card" id="suCodes" style="display:none">
+ <div class="ax-title"> Account Created!</div>
+ <div class="ax-sub">Ye codes sambhal ke rakho — recovery ke liye chahiye. Sirf abhi dikhenge.</div>
+ <div class="ax-codes">
+ <div class="ax-ct">Main Remember Code</div>
+ <div class="ax-cdisp" id="spMain">—</div>
+ <button type="button" class="ax-btn" style="padding:9px" onclick="AX.copyCode('spMain')"> Copy Main Code</button>
+ </div>
+ <div class="ax-codes">
+ <div class="ax-ct">Secondary Remember Code</div>
+ <div class="ax-cdisp" id="spSec">—</div>
+ <button type="button" class="ax-btn" style="padding:9px" onclick="AX.copyCode('spSec')"> Copy Secondary Code</button>
+ </div>
+ <div class="ax-cnote"> <b>Recovery = AUTO-LOGIN</b> + password/email wapas. Yaad rakho: <b>Main Code + UID + DOB</b>. Ye screen band karne ke baad codes dobara nahi dikhenge (Profile → se .vexa file download karo).</div>
+ <button type="button" class="ax-btn" style="margin-top:16px" onclick="AX.goApp()">Continue to VEXA →</button>
+</div>
+
+<div class="ax-foot">© AnimeTubePro Studio × VEXA · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></div>
+
+</div><!-- /ax-col -->
 
 <script>
-document.addEventListener('DOMContentLoaded', function () { AP.boot('signup'); });
-document.addEventListener('keydown', function (e) {
-  if (e.key !== 'Enter') return;
-  var el = e.target;
-  if (!el || !el.id) return;
-  if (el.id === 'suPw2' || el.id === 'suPw') { e.preventDefault(); AP.signup(); }
-  else if (el.id === 'suEmail') { e.preventDefault(); AP.signup(); }
-});
+function v5pwStrength(v){
+ var m=document.getElementById('v5PwMeter'),bar=document.getElementById('v5PwBar'),lb=document.getElementById('v5PwLbl');
+ if(!m)return;
+ var s=0;if(v.length>=8)s++;if(/[A-Z]/.test(v)&&/[a-z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;if(v.length>=12)s++;
+ m.classList.add('show');
+ bar.style.width=(s*20)+'%';
+ bar.style.background=s<=1?'#FF5C7A':s<=2?'#FFB454':s<=3?'#397BFF':'#2BE4A0';
+ lb.textContent=s<=1?'Weak':s<=2?'Okay':s<=3?'Strong':'Excellent';
+}
 </script>
 
 </body>

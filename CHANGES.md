@@ -1,3 +1,219 @@
+# VEXA v5.4.1 — EMOJI-WHERE-NEEDED + MESSAGE UI v2 + BUG SWEEP
+
+**04 December 2026** — user request: "jaha zarurat hai waha emoji, baaki nahi" + "message UI mobile/desktop dono me proper" + "pura code bug fix karo (css/js/html)".
+
+## EMOJIS — sirf zaroorat ki jagah (13+ empty states + reactions)
+- Reactions bar FIX: pehle SVG-text DB me save ho raha tha + 1 button khali tha — ab proper emoji reactions: heart/haha/fire (+ thumbs) — DB me emoji value, UI me emoji pills
+- Empty states me contextual emoji: No chats yet, Say hi, No calls yet, No requests, Load failed, No blocked/restricted users, No notifications, Profile Lock ON, staff-chat, follow-first, Nothing-here-yet, unread/locked/archived tab states
+- Headings/buttons/icons me NAHI (wahan SVG icon system hai)
+
+## MESSAGE UI v2 (chat.css rewrite — global core + messenger layout)
+- **Global chat core**: bubbles (20px radius, 6px tail corner, gradient me-bubbles, 14px/1.48 type), sender-change group spacing, reply-quote blocks, media radius, reaction chips + quick-bar glass pill, timestamps + cyan read-ticks, pill composer (focus ring, autosize, gradient send 46px), thread header (green-dot online status), chat/calls list rows (.crow+.clrow FIX — pehle calls rows .crow target kar rahe the jo exist hi nahi karte), missed-call red state, empty-state design — MAIN APP + MESSENGER PAGE dono pe same
+- **Messenger page**: solid canvas, topbar strip, tab-rail + 2-pane dock (desktop), slide-up overlay (mobile), placeholder pane, 44px touch targets, safe-area padding
+
+## BUG FIXES
+1. style.css stray `}` (extra closing brace) — dono projects removed (CSS 934/934 balanced)
+2. Calls list styling target bug (.crow vs .clrow)
+3. Reactions DB-value bug (SVG string save ho raha tha)
+4. Reaction bar ka khali button
+5. chat.css invalid selector cleanup
+6. HTML structure validated (index+chat clean), sab CSS braces balanced, node --check PASS
+
+## ROUTING
+- Profile/Search ke Message buttons → chat.html?to=uid (V.toChat), Call buttons → chat.html?to=uid&call=voice|video (V.toCall) — privacy checks chat page pe hi chalte hai
+- chat.html boot me call= param support
+
+## Versions — LATEST
+- v5: script.js 5.4.1 · chat.css 5.4.9 · baaki 5.4.0 · original: script 4.7.1 · chat.css 4.7.7 · baaki 4.7.0
+- chat.css ab index.html pe bhi load hota hai (global chat UI consistency)
+
+---
+
+# VEXA v5.4.0 — PROFESSIONAL DESIGN SYSTEM v2 + DEDICATED MESSENGER PAGE
+
+**29 November 2026** — user request: pura CSS professional-designer jaisa redesign (starting se) + Chat/Calls ka alag HTML page (kyunki chat/call layout align nahi ho raha tha). v5 + original dono.
+
+## DESIGN SYSTEM v2 — vexa-tokens.css (naya file)
+- Poora professional foundation layer — sab CSS ke baad load hota hai:
+- **Refined palette**: blue-tinted deep-space neutrals (#08090d family), electric indigo accent (#5b7cff) + violet gradient, calm status colors
+- **Radii scale** (--r1/r2/r3), **elevation scale** (--e1/e2/e3), gradient tokens
+- **Base polish**: thin quiet scrollbars, focus-visible rings (a11y), selection color, antialiased type, button press/hover physics, input focus rings, modal glass (blur backdrop), avatar rings, switch/tabs/segmented styling, sidebar active-state rail, bottom-nav blur
+
+## MESSENGER PAGE — chat.html (naya file, dono projects)
+- **Chat + Calls ab DEDICATED page** pe hai: chat.html — clean messenger chrome (sidebar/rail/wallpaper/particles hidden, topbar solid strip, solid canvas bg)
+- **Desktop 2-pane layout (980px+)**: vertical tab rail (All/Unread/Locked/Archived) + chat list column (336px) + docked thread pane — WhatsApp-Web style; thread close pe elegant placeholder
+- **Mobile**: thread full-screen slide-up overlay
+- **Professional bubbles**: asymmetric radius (tail), gradient me-bubbles with timestamps + read ticks, reply quote blocks, date chips, media radius, jump-to-bottom FAB, pill composer with gradient send button
+- **Call screen cinematic redesign**: radial glow bg, pulsing avatar ring, glass "Video Call" chip, timer chip, glass pill control bar (mic/camera/speaker/flip + red end), PiP self-view card, screen-share floating preview
+- **Routing**: main app me Messages/Calls click ab chat.html pe le jata hai (V.go intercept); chat.html pe ?to=uid deep link + ?v=calls support; boot auto-navigate
+
+## Versions — LATEST
+- v5 sab assets `?v=5.4.0` + chat.css `5.4.8` series fixes (layout locks) · original `?v=4.7.0` + chat.css `4.7.6`
+- naye files: vexa-tokens.css, chat.css, chat.html (dono projects)
+
+## Verified (v5.4.0)
+- Headless screenshots: desktop 2-pane (header/bubbles/composer sab aligned), call screen cinematic, mobile 390 thread overlay — sab clean
+- Zero-emoji: naye files 0 · node --check PASS · 41 JS files PASS
+
+---
+
+# VEXA v5.3.0 — EMOJI-FREE UI: PURA ICON SYSTEM RE-CREATE ✦
+
+**29 November 2026** — user request: baki sab files aur CSS me se **har emoji hatao**, UI ko clean professional icon system me re-create karo, versions latest karo. v5 + original + services — SAB files.
+
+## 🎯 1) Zero Emoji — verified
+- **204 unique emoji, **~3,500+ occurrences**** remove/replace hue: script.js (1463), index.html (176), services (846 — vault-ui 211, panel-vault 109, panel-ai 91, temp 72, auth-pages 33, drive 24, ads 6), style.css (77), vexa-ui.js (15), redesign/vault/layout (14)
+- Final scan: **0 emojis remaining** in ALL files (JS/HTML/CSS/services, dono projects)
+- Text glyphs jo rakhe: → ✓ ✕ ▶ • ★ (monochrome typography, emoji nahi)
+
+## 🎨 2) SVG Icon System (naya)
+- **96-symbol SVG sprite** (`#v5iconSprite`) dono index.html me — home/feed/search/chat/calls/games/notif/profile/police/support/settings/vault/drive/music/reel/heart/lock/key/shield/cloud/globe/pin/star/fire/crown/verified/edit/trash/send/attach/camera/video/mic/download/wallet/gift/medal/chart/cpu + media transport (play/pause/prev/next/stop) + aur bhi
+- Saare UI emojis → clean stroke icons: sidebar, bottom-nav, topbar, Quick Access tiles, QFAB menu, rail cards, settings rows, notif types, profile actions, social links, font slots, compose bar
+- Like buttons: filled/outline heart SVG (liked = red via `.lk` CSS)
+- QFAB = spark icon, compose FAB = edit icon, status dots 🟢🟡🔴 → CSS `.dt-g/.dt-y/.dt-r`
+- Reply quote `↩` → `Re:` text; SFX preview ♪ → •
+
+## 🔧 3) Logic-safe transform (kuch break nahi hua)
+- `node --check` PASS: script.js + vexa-ui.js (v5), script.js (original), saari 14 services files
+- Splash error-preserve logic ⚠️-check → `dataset.err` flag
+- Greeting name-inject 👋-replace → clean split/base logic
+- textContent wale 28 icon spots → innerHTML (icons render hota hai, raw text nahi)
+- placeholder/title/alt/alert/confirm strings me se svg/emoji safai
+- JS-string-safe svg markup (unquoted attrs) — quotes collision zero
+
+## 💅 4) CSS recreate + icon styling
+- Global inline-svg sizing/alignment (1.08em baseline, buttons me 18-26px)
+- `.dt-g/.dt-y/.dt-r/.dt-w/.dt-b` status dots, `.clk.lk svg` red hearts, `.ei svg` empty-states, FAB icon sizes
+- CSS content-emojis + comment emojis stripped
+
+## 🔢 5) Versions — LATEST
+- **v5: sab assets `?v=5.3.0`** (script.js, vexa-ui.js, style/redesign/vault/vexa-v5/vexa-v5-layout.css, saare services)
+- **original: sab assets `?v=4.6.0`**
+
+## ✅ Verify (v5.3.0)
+- Zero-emoji scan: PASS (sab files) · `node --check`: PASS (17 files)
+- Headless DOM scan: rendered text me 0 emoji, 0 raw-svg · 96 sprite symbols · 124 inline svgs render
+- Screenshots 1440 + 390: sidebar/nav/tiles/rail/FABs sab icon-system pe, layout intact, no overflow
+
+---
+
+# VEXA v5.2.3 — PROFILE SHARE + @username URL 🔗
+
+**29 November 2026** — user request: profile ka URL `@username` ke saath banao, user apni profile kisi ko bhej sake, aur ek user DOOSRE user ki profile bhi share kar sake (A → B ki profile B ko msg me, B → C ki profile A ko — sab allowed). v5 + original dono me.
+
+## 🔗 1) Profile URL scheme — `?p=@username`
+- Koi bhi profile khulte hi address bar me URL update: `.../index.html?p=@username` (username na ho to `?p=uid:xxx` fallback) — `history.replaceState`, reload-friendly.
+- `V.profileUrl({username,uid})` — shareable link generator.
+
+## 👤 2) Deep-link — link se profile khulti hai
+- App load par `?p=@username` (ya `?p=uid:xxx`) parse hota hai — auth ke baad `Profile.deepLink()` us user ki profile auto-khola deta hai (username→uid resolver: pubUsers mirror scan, case-insensitive).
+- Na mile to: "🔍 User nahi mila — @name" clean error state.
+
+## 📤 3) Share button (profile ke andar)
+- **Own profile** row2: 🔄 🎨 **🔗** 🔑 ⚙️ 🚪 · **Other profile** row2: 📞 🎥 **🔗** ⋮
+- 🔗 → share modal: readonly link input (tap = select all) + **📋 Copy link** (clipboard API + execCommand fallback) + **💬 Chat me bhejo** · mobile par `navigator.share` native sheet pehle try hota hai.
+
+## 💬 4) Chat me profile share — kisi ka bhi, kisi ko bhi
+- "💬 Chat me bhejo" → followed users ki list → tap karo → `ChatUI.pushTo()` se message: `👤 <naam> ka VEXA profile: <link>` — receiver ki chat me link **clickable card** (.plink) ban jata hai → tap → us user ki profile khulti hai.
+- Koi restriction nahi: A, B ki profile C ko bhej sakta hai — link sirf PUBLIC data dikhata hai (Profile.render ka own/public logic pehle se hai).
+
+## ✅ Verify (v5.2.3)
+- `node --check` PASS (v5 + original script.js)
+- Headless: `profileUrl` → `?p=@rohan_yt` / `?p=uid:abc123` ✅ · URL bar sync ✅ · share modal (input value + Copy/Chat buttons) ✅ · chat me plink card render + trailing-punctuation strip (`?p=@rohan_yt.` → `@rohan_yt`) ✅ · deep-link error state ✅
+- Versions: v5 `script.js?v=5.2.3` + `style.css?v=5.2.3` · original `script.js?v=4.5.7` + `style.css?v=4.5.7`
+
+---
+
+# VEXA v5.2.2 — PROFILE + ID CARD + SFX + DESKTOP LAYOUT FIXES 🔧
+
+**29 November 2026** — user report: profile kaam nahi kar rahi, rail ID card ka data nahi aa raha, sound effects sahi nahi, desktop layout sudharo. v5 + original dono fix.
+
+## 👤 1) PROFILE SCREEN (desktop sidebar) — FIXED
+- **Root cause**: sidebar `.v5ni[data-sc=profile]` click sirf `V.go('profile')` karta tha — screen switch hota tha par **`Profile.render()` kabhi call nahi hota** → `#profC` blank. (Mobile bottom-nav `V.openProfile` call karta tha, isliye wahan chalta tha.)
+- **Fix** (vexa-ui.js): sidebar profile click ab `V.openProfile(V.uid)` — pura profile render (avatar, stats, Edit/Report, UID row).
+
+## 🪪 2) VEXA ID CARD (desktop rail) — FIXED
+- **Root cause**: `fillIdCard` sirf boot + 30s poll par chalta tha; login/profile DB se LATE load hone par dobara call koi nahi karta → "— @— UID —" hi rehta tha.
+- **Fix**: (a) script.js me profile-load hone par turant `VexaUI5.fillIdCard()` hook, (b) `V.refreshMe()` (photo/name change) par bhi sync, (c) auth par 0.8/2.5/5s retries, (d) `_watchId` poll ab ~60s tak — card sach me bhara tab hi rukta hai.
+- Verified: fake login pe card instantly bhar gaya (name/@username/UID).
+
+## 🔊 3) SOUND EFFECTS — FIXED
+- **Root cause 1**: suspended AudioContext me sounds schedule hote the → resume par sab ek saath BURST hote the / kuch bajta hi nahi tha. **Fix**: `ensure()` ab suspended ctx me sirf `resume()` trigger karke call skip karta hai.
+- **Root cause 2**: pehla gesture chhota ho to ctx resume late. **Fix**: `_armResume()` — pointerdown/keydown/touchstart par turant resume (SFX.init se armed).
+- **Root cause 3**: ek tap par click+toast sounds STACK hote the (garbled). **Fix**: `click()` 70ms debounce.
+- Verified: synthesis OfflineAudioContext render — peak 0.469 (sound produce ho raha hai); headless sandbox me audio device nahi hota, real browser me pehli click se bajega.
+
+## 🖥️ 4) DESKTOP LAYOUT — FIXED
+- **QFAB (⚡) sidebar ke "Settings"/"Support" items ke UPAR baith raha tha** (1366px pe clearly dikha) → desktop+tablet modes me hidden (sidebar + Quick Access rail + topbar already sab dete hain).
+- **pfab (✏️ compose)** desktop me `position:fixed; right:16px` → 300px right-rail ke upar chhup jata tha → ab `right:calc(300px+18px)` — main column ke right edge par.
+- Verified 800/1366/1920: koi horizontal overflow nahi, koi overlap nahi.
+
+## ✅ Verify (v5.2.2)
+- `node --check` PASS — script.js + vexa-ui.js (v5), script.js (original)
+- Headless: ID card fill ✅ · sidebar→profile render ✅ · qfab hidden 800/1366/1920 ✅ · SFX armed + debounce + offline-render ✅
+- Versions: v5 `script.js?v=5.2.2`, `vexa-v5-layout.css?v=5.2.1` · original `script.js?v=4.5.6`
+
+---
+
+# VEXA v5.2 — ALWAYS-ON VAULT + DRIVE "LOGIN JAISA" SESSION 🛡️☁️
+
+**29 November 2026** — (1) Vault backup system ab hamesha background me active, (2) Google Drive connect ka naya Always-On style, (3) ek baar connect → hamesha connected (login jaisa session). v5 + original dono me.
+
+## 🛡️ 1) VAULT GUARD — HAMESHA ACTIVE BACKGROUND ME
+- **`VaultUI.bgGuard()`** (vault-ui.js): har 30min check — Drive connected + secret cached + backup **24h+** purana → **SILENT auto-backup** (`backupNow({silent:true})`)
+- **Silent mode me koi spam nahi**: na prompt, na toast-flood, na har baar file download — sirf Drive copy update + subtle info toast + `vault_backup_bg` security event. Manual backup (button se) pehle jaisa hi full experience deta hai
+- Boot pe 7d-stale auto-backup pehle jaisa; bgGuard usko 24h cadence pe rozana chalata hai
+- Live status har jagah: **Settings → Backup & Drive strip** (`#v5DriveStatus`), **desktop right-rail "🛡️ Vault Guard — Always On" card** (`#v5VaultStatus` — Backup now / Vault buttons ke saath), aur Vault modal
+
+## ☁️ 2) DRIVE "LOGIN JAISA" SESSION — EK BAAR CONNECT, HAMESHA CONNECTED
+- **`VexaVaultDrive.keepAlive()`** engine (vexa-drive.js v1.1): boot par arm hota hai (login-state se pehle bhi)
+  - Har interaction (pointerdown/keydown/touchstart) par check: token khatam hone **wala** ho (<10min) ya khatam ho gaya → **1-blink silent popup** (`prompt:''` → consent screen skip) se naya token — popup token deke khud band
+  - `visibilitychange` par bhi check (tab wapas aaye to turant fresh)
+  - Guards: **4min throttle** (popup spam kabhi nahi) + sirf visible tab me
+- **`_req` 401-recovery**: API token reject kare to token clear + silent renew ARM — agle tap par wapas green, backup fail sirf ek baar hota hai
+- **`silentFix()` ab `_silentTry()` pe delegate** — double-popup nahi, GIS script ek hi baar load
+- Token localStorage me pehle se persisted tha; ab renewal bhi automatic — session kabhi "girta nahi" jab tak Google logged-in hai
+- `st()` API: `{connected, wasOn, expInMin}` — UI isse live pill banata hai (🟢 Connected · auto-renew ON (~N min) / 🟡 Reconnecting… / ⚪ Connect karo)
+
+## 🎨 3) CONNECT UI — NAYA STYLE
+- **Vault modal drive card** → premium "Google Drive — Always-On Backup" card: gradient top border (green→cyan→violet), status-aware copy (connected/pre-connected/new), state classes `.vvd-on/.vvd-off`
+- **Settings strip** `.drvstrip` + **rail card** `.v5vg-card` — green pulse dot, "24h+ purana ho to khud backup ho jata hai" copy
+- Desktop rail card VEXA ID ke turant neeche — vault status hamesha nazar
+- CSS: `vault.css` (vvd-*/vvg-*/drvstrip) + `vexa-v5-layout.css` H8 (v5 rail)
+
+## ✅ Verify (v5.2)
+- `node --check` PASS — script.js + vexa-drive.js + vault-ui.js (v5 + original)
+- Headless: keepAlive/bgGuard boot par armed ✅, fake-token se 🟢/🟡/⚪ states rail+strip me live ✅, expire→click → real Google OAuth popup khula (sandbox origin_mismatch — real domain pe silent token milega) ✅, Vault modal naya card render ✅, Settings strip ✅
+- `vault.css?v=5.2.0`, `services/vexa-drive.js?v=5.2.0`, `services/vault-ui.js?v=5.2.0` (original: `?v=4.5.5`)
+
+---
+
+# VEXA v5.1 — .VEXA RECOVERY ON LOGIN + DESKTOP UPGRADE 🔐🖥️
+
+**29 November 2026** — (1) login pages pe .vexa recovery entries + deep-links (v5 + original dono), (2) desktop experience upgrade (shell + auth split-hero).
+
+## 🔐 1) LOGIN PAGE PE .VEXA RECOVERY ENTRIES (v5 + original)
+- `login.html` (v5 + original dono): naye rows — **".vexa backup hai? 🔐 Restore .vexa Backup"** aur **"Account kho gaya? 🧡 Temp Access · 🔐 Recovery · 🆘 Help"**
+- `VXgo(kind)` helper login page me: `vexaPickQueue` / `vexaTempQueue` sessionStorage me set karke `index.html` pe navigate karta hai — wahan `VaultUI.boot()` (vault-ui.js) aur `vexa-temp.js` queue consume karke splash hat-te hi Restore picker / Temp Access modal auto-open karte hain (pre-login bhi — existing early-click shim ka flow reuse, koi naya mechanism nahi)
+- `script.js` `_authReal()` (v5 + original dono): naya `?auth=` deep-link handler — `index.html?auth=recovery` → Recovery Console (`sRec`) seedha khulta hai, `?auth=help` → Help Center (`sHelp`)
+- Main app entry points waise hi hain: Settings → Backup & Drive (`VaultUI.open` / `downloadBackup` / `showSecret` / `driveTest`), auth screen ke VXpick/VXtemp links, Recovery Console footer ke .vexa Restore / Temp Access — sab verified wired
+
+## 🖥️ 2) DESKTOP UPGRADE (v5.1)
+- **Roomier shell**: max-width 1440→1680px fluid, sidebar 264→280px, right rail 300→324px; ≥1600px pe 304/348px tier; content column 860→920px
+- **Aurora ambience**: app window ke piche halka violet/cyan radial glow + shell shadow; topbar glass-blur + holographic edge line
+- **Thin themed scrollbars** desktop rails + main area pe (violet thumb, hover bright)
+- **Sidebar micro-interactions**: hover slide + icon pop + active glow; **collapsed 76px rail me floating tooltips** (`aria-label` se — "Games", "Settings"…), collapsed me mode-segment hidden, collapse icon flip
+- **Right rail cards**: hover lift + violet glow
+- **Auth pages desktop split-hero (≥1080px)**: left brand showcase — headline, .vexa zero-knowledge note, 4 feature cards, AES-256-GCM / Zero-Knowledge / Gen 2050 chips; right 460px form card (bada padding, radius 24) — login/signup/forgot teeno pe custom copy; mobile/tablet pe hero hidden (zero change)
+- CSS cache-bust: `vexa-v5-layout.css` / `auth-v5.css` → `?v=5.1.0`
+
+## ✅ Verify (v5.1)
+- `node --check script.js` PASS (v5 + original); login inline scripts PASS
+- Headless browser: login 375px (naye rows dikhe, no horizontal overflow), desktop login hero 1440, signup/forgot hero (4 features each, no overflow), tablet 820 (hero hidden), shell 1440/1920 3-col grid, collapsed 76px + hover tooltip ("Games" dikha), `?auth=recovery` → sRec khula, VXgo queue → picker modal (`mbox`) khula
+- Sandbox me "No Firebase App" errors ORIGINAL build me bhi aate hain (network-blocked sandbox) — live hosting pe asli config se nahi aate; mere changes isse touch nahi karte
+
+---
+
 # VEXA v4.5 — SEARCH REBUILD + HEAVY SPLASH + GUIDE BOOK 🚀
 
 **AnimeTubePro Studio × VEXA** — user spec ke hisaab se 3 bade updates: (1) search bar pura shuru se — purana prefix style wapas, (2) loading screen heavy-animated + text bhi animate, (3) puri guide book ab PDF me bhi.

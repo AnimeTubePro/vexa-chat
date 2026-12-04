@@ -1,0 +1,474 @@
+/* ═══════════════════════════════════════════════════════════════════
+   VEXA MESSENGER UI v2 — chat.css  (v5.4.9 · 04 Dec 2026)
+   SECTION 1 GLOBAL chat core (bubbles/composer/header/lists/reactions/
+   call-screen) — main app + messenger page dono pe consistent.
+   SECTION 2 body.chatpage chrome + 2-pane dock layout.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ════════════ 1. GLOBAL CHAT CORE ════════════ */
+
+/* ─── Thread header ─── */
+.chd{
+ height:calc(60px + env(safe-area-inset-top,0px));
+ padding-top:env(safe-area-inset-top,0px);
+ flex-shrink:0;
+ display:flex;align-items:center;gap:10px;
+ padding-left:12px;padding-right:12px;
+ background:rgba(14,16,22,.86);
+ backdrop-filter:blur(14px) saturate(1.15);
+ -webkit-backdrop-filter:blur(14px) saturate(1.15);
+ border-bottom:1px solid var(--bd);
+}
+.chd .chi{flex:1;min-width:0}
+.chn{font-weight:720;font-size:15px;color:var(--tx);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chs{font-size:11.5px;color:var(--ac);margin-top:1.5px;display:flex;align-items:center;gap:5px}
+.chs::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px rgba(47,212,126,.6);flex-shrink:0}
+.chd .bico{width:40px;height:40px;color:var(--tx2);flex-shrink:0;border-radius:12px}
+.chd .bico svg{width:19px;height:19px}
+.chd .ava{width:42px;height:42px;border-radius:50%;flex-shrink:0}
+@media(hover:hover){.chd .bico:hover{color:var(--tx);background:var(--hov)}}
+
+/* ─── Messages area ─── */
+.cmsgs{
+ flex:1;overflow-y:auto;overscroll-behavior:contain;
+ padding:16px 16px 8px;
+ display:flex;flex-direction:column;gap:2px;
+}
+.cmsgs::-webkit-scrollbar{width:7px}
+.cmsgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:99px}
+
+/* date divider */
+.ddiv{
+ align-self:center;margin:12px 0 8px;
+ padding:4px 14px;
+ font-size:10.5px;font-weight:680;letter-spacing:.07em;text-transform:uppercase;
+ color:var(--tx2);
+ background:rgba(255,255,255,.06);
+ border:1px solid var(--bd);
+ border-radius:99px;
+}
+
+/* ─── Message rows + bubbles ─── */
+.mrow{
+ display:flex;max-width:78%;
+ margin:1px 0;
+ animation:cmIn .16s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes cmIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.mrow.me{align-self:flex-end}
+.mrow.them{align-self:flex-start}
+/* naya turn — sender change pe bada gap */
+.mrow.me + .mrow.them,.mrow.them + .mrow.me{margin-top:9px}
+
+.mbub{
+ padding:9px 14px 8px;
+ border-radius:20px;
+ background:var(--bg3);
+ border:1px solid var(--bd);
+ color:var(--tx);
+ font-size:14px;line-height:1.48;
+ word-break:break-word;
+ box-shadow:0 1px 3px rgba(0,0,0,.25);
+ position:relative;
+}
+.mrow.them .mbub{border-bottom-left-radius:6px}
+.mrow.me .mbub{
+ background:linear-gradient(135deg,#4a6cf0 0%,#7a5cf5 100%);
+ border-color:transparent;
+ color:#fff;
+ box-shadow:0 3px 14px rgba(91,124,255,.3);
+ border-bottom-right-radius:6px;
+}
+@media(hover:hover){
+ .mrow.them .mbub:hover{border-color:var(--bds)}
+ .mrow.me .mbub:hover{box-shadow:0 4px 18px rgba(91,124,255,.4)}
+}
+
+/* reply quote */
+.mq{
+ margin:-2px -6px 7px;
+ padding:6px 10px;
+ border-left:3px solid rgba(255,255,255,.4);
+ background:rgba(255,255,255,.08);
+ border-radius:9px;
+ font-size:12.3px;line-height:1.35;color:inherit;
+ cursor:pointer;overflow:hidden;
+}
+.mrow.them .mq{border-left-color:rgba(91,124,255,.5);background:rgba(91,124,255,.1)}
+
+/* timestamp + ticks (bubble ke andar inline) */
+.mtm{font-size:9.8px;color:rgba(255,255,255,.72);margin-left:8px;white-space:nowrap;display:inline-flex;align-items:center;vertical-align:baseline}
+.mrow.them .mtm{color:var(--tx3)}
+.tick{display:inline-flex;margin-left:4px}
+.tick svg{width:12px;height:12px}
+.tick.rd{color:#8be9ff}
+
+/* media */
+.mfile{border-radius:14px;overflow:hidden;background:rgba(0,0,0,.22)}
+.mimg{border-radius:14px;max-width:min(290px,62vw);display:block;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.mfile video{border-radius:14px;max-width:min(290px,62vw);display:block}
+.mdel{font-style:italic;color:var(--tx3);font-size:12.5px}
+
+/* reactions on bubble */
+.mrea{
+ display:inline-flex;align-items:center;gap:3px;
+ margin-top:5px;
+ padding:3px 9px;
+ background:rgba(255,255,255,.08);
+ border:1px solid var(--bd);
+ border-radius:99px;
+ font-size:13px;line-height:1;
+}
+.mrow.me .mrea{background:rgba(255,255,255,.18);border-color:transparent}
+
+/* reaction quick bar */
+.mrbar{
+ position:absolute;
+ top:-44px;right:0;
+ display:flex;align-items:center;gap:4px;
+ padding:5px 8px;
+ background:rgba(21,24,35,.96);
+ border:1px solid var(--bds);
+ border-radius:99px;
+ box-shadow:var(--e2);
+ opacity:0;pointer-events:none;
+ transform:translateY(6px) scale(.92);
+ transition:opacity .15s,transform .15s;
+ z-index:6;
+}
+.mrbar.show{opacity:1;pointer-events:auto;transform:none}
+.mrbar span{
+ padding:4px 6px;font-size:19px;line-height:1;cursor:pointer;
+ border-radius:10px;transition:transform .12s,background .12s;
+}
+.mrbar span:hover{transform:scale(1.25);background:rgba(255,255,255,.09)}
+.mrbar span:last-child{font-size:14px;color:var(--tx2)}
+
+/* jump-to-bottom FAB */
+#jmpB{
+ position:absolute;right:18px;bottom:92px;
+ width:42px;height:42px;border-radius:50%;
+ background:var(--bg4);color:var(--tx2);
+ border:1px solid var(--bds);
+ box-shadow:var(--e2);
+ display:flex;align-items:center;justify-content:center;
+ opacity:0;pointer-events:none;transform:translateY(8px);
+ transition:opacity .18s,transform .18s;
+ z-index:5;cursor:pointer;
+}
+#jmpB.show{opacity:1;pointer-events:auto;transform:none}
+#jmpB svg{width:19px;height:19px}
+
+/* ─── Composer ─── */
+.cinp{
+ flex-shrink:0;
+ display:flex;align-items:flex-end;gap:7px;
+ padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
+ background:rgba(14,16,22,.88);
+ backdrop-filter:blur(14px) saturate(1.15);
+ -webkit-backdrop-filter:blur(14px) saturate(1.15);
+ border-top:1px solid var(--bd);
+}
+.cinp .bico{
+ width:42px;height:42px;flex-shrink:0;
+ color:var(--tx2);border-radius:13px;
+ font-size:12px;font-weight:700;letter-spacing:.02em;
+}
+.cinp .bico svg{width:20px;height:20px}
+@media(hover:hover){.cinp .bico:hover{color:var(--tx);background:var(--hov)}}
+.cinp .inp{
+ flex:1;min-width:0;
+ background:var(--bg3);
+ border:1px solid var(--bds);
+ border-radius:22px;
+ padding:11px 16px;
+ font-size:14px;line-height:1.45;
+ max-height:120px;resize:none;
+ transition:border-color .18s,box-shadow .18s;
+}
+.cinp .inp::placeholder{color:var(--tx3)}
+.cinp .inp:focus{border-color:rgba(91,124,255,.55);box-shadow:0 0 0 3.5px rgba(91,124,255,.14);outline:none}
+.csend{
+ width:46px;height:46px;flex-shrink:0;
+ border:none;border-radius:50%;
+ background:var(--gr);color:#fff;
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:var(--eac);
+ cursor:pointer;
+ transition:transform .15s,box-shadow .15s;
+}
+.csend svg{width:20px;height:20px}
+.csend:active{transform:scale(.9)}
+
+/* ─── Chat list rows (main app + messenger) ─── */
+.crow,.clrow{
+ display:flex;align-items:center;gap:12px;
+ padding:11px 12px;margin:2px 0;
+ border-radius:14px;
+ cursor:pointer;
+ border:1px solid transparent;
+ transition:background .18s,border-color .18s;
+}
+@media(hover:hover){.crow:hover,.clrow:hover{background:var(--bg3);border-color:var(--bd)}}
+.crow:active,.clrow:active{transform:scale(.985)}
+.cri,.cli{flex:1;min-width:0}
+.crt,.clt{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.crn,.cln{font-weight:680;font-size:14.5px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crtm{font-size:11px;color:var(--tx3);flex-shrink:0;font-variant-numeric:tabular-nums}
+.crb{display:flex;align-items:center;gap:8px;margin-top:3px}
+.crp{
+ flex:1;min-width:0;font-size:12.8px;color:var(--tx2);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cru{
+ flex-shrink:0;min-width:19px;height:19px;padding:0 6px;
+ display:inline-flex;align-items:center;justify-content:center;
+ background:var(--gr);color:#fff;
+ border-radius:99px;font-size:10.5px;font-weight:750;
+ box-shadow:var(--eac);
+}
+.cls{font-size:11.5px;color:var(--tx3);display:flex;align-items:center;gap:5px}
+.cls svg{width:13px;height:13px}
+.clrow.miss .cln{color:var(--tx2)}
+.clrow.miss .cls{color:var(--dn)}
+
+/* ─── Empty states (emoji-where-needed) ─── */
+.ei{border-radius:20px;background:rgba(255,255,255,.045);border:1px solid var(--bd);font-size:34px;line-height:1;display:flex;align-items:center;justify-content:center}
+.ei svg{width:30px;height:30px}
+.et{font-weight:720;font-size:15.5px;color:var(--tx);margin-top:10px}
+.ex{font-size:12.5px;color:var(--tx3);margin-top:4px}
+
+/* ─── Call screen (global — dono pages) ─── */
+#callO{
+ position:fixed;inset:0;z-index:9000;
+ background:var(--bg1);
+ display:none;
+ opacity:0;
+ transition:opacity .22s;
+}
+#callO.open{display:flex;justify-content:center;opacity:1;pointer-events:auto}
+#callO .shell{
+ position:relative;
+ width:100%;max-width:980px;height:100%;
+ display:flex;flex-direction:column;
+ background:
+   radial-gradient(900px 500px at 50% -8%, rgba(91,124,255,.13), transparent 60%),
+   radial-gradient(700px 500px at 50% 110%, rgba(124,92,255,.11), transparent 55%),
+   var(--bg1);
+ overflow:hidden;
+}
+#callO video#vrem{
+ position:absolute;inset:0;width:100%;height:100%;
+ object-fit:cover;background:#07080d;display:none;
+}
+#callO.vmode video#vrem{display:block}
+#callO video#vslf{
+ position:absolute;right:16px;bottom:calc(118px + env(safe-area-inset-bottom,0px));
+ width:min(128px,24vw);aspect-ratio:3/4;
+ object-fit:cover;border-radius:14px;
+ border:1.5px solid rgba(255,255,255,.16);
+ box-shadow:var(--e2);background:#0a0b12;z-index:3;display:none;
+}
+#callO.vmode video#vslf{display:block}
+#callO .ssPrev{
+ position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:16px;
+ width:min(190px,28vw);aspect-ratio:16/10;
+ border-radius:12px;border:1.5px solid rgba(255,255,255,.16);
+ overflow:hidden;box-shadow:var(--e2);z-index:4;display:none;
+}
+#callO.ss .ssPrev{display:block}
+#callO .ssPrev video{width:100%;height:100%;object-fit:cover}
+#callO .ssx{position:absolute;top:6px;right:6px;width:22px;height:22px;background:rgba(255,90,95,.9);border-radius:6px;cursor:pointer}
+#callO .ctop{
+ position:absolute;inset:0;z-index:2;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;pointer-events:none;padding:20px;
+}
+#callO .clbl{
+ position:absolute;top:calc(18px + env(safe-area-inset-top,0px));left:18px;
+ font-size:10.5px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;
+ color:var(--tx2);background:rgba(255,255,255,.06);
+ border:1px solid var(--bd);
+ padding:6px 14px;border-radius:99px;
+ backdrop-filter:blur(8px);
+ pointer-events:auto;
+}
+#callO .cavw .ava.xl{
+ width:112px;height:112px;border-radius:50%;
+ border:2.5px solid rgba(255,255,255,.14);
+ box-shadow:0 0 0 10px rgba(91,124,255,.09),0 0 60px rgba(91,124,255,.25);
+ animation:cPulse 2.6s ease-in-out infinite;
+}
+@keyframes cPulse{
+ 0%,100%{box-shadow:0 0 0 10px rgba(91,124,255,.09),0 0 60px rgba(91,124,255,.22)}
+ 50%{box-shadow:0 0 0 16px rgba(91,124,255,.05),0 0 80px rgba(91,124,255,.3)}
+}
+#callO .cnm{margin-top:22px;font-size:23px;font-weight:780;letter-spacing:-.01em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+#callO .cst{margin-top:6px;font-size:13px;color:var(--tx2)}
+#callO .ctmr{
+ margin-top:12px;font-size:13.5px;font-weight:650;color:#fff;
+ font-variant-numeric:tabular-nums;
+ background:rgba(255,255,255,.07);border:1px solid var(--bds);
+ padding:6px 16px;border-radius:99px;
+}
+#callO .ctmr.hidden{display:none}
+#callO .cctrl{
+ position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));
+ transform:translateX(-50%);
+ display:flex;align-items:center;gap:12px;
+ padding:12px 18px;
+ background:rgba(16,18,28,.72);
+ backdrop-filter:blur(16px) saturate(1.2);
+ -webkit-backdrop-filter:blur(16px) saturate(1.2);
+ border:1px solid rgba(255,255,255,.1);
+ border-radius:99px;
+ box-shadow:var(--e3);
+ z-index:5;
+}
+#callO .ccb{
+ width:52px;height:52px;border-radius:50%;
+ border:none;cursor:pointer;
+ display:flex;align-items:center;justify-content:center;
+ background:rgba(255,255,255,.09);color:#fff;
+ transition:background .18s,transform .15s,color .18s;
+}
+#callO .ccb svg{width:22px;height:22px}
+#callO .ccb:active{transform:scale(.92)}
+@media(hover:hover){#callO .ccb:hover{background:rgba(255,255,255,.16)}}
+#callO .ccb.off{background:rgba(255,90,95,.18);color:#ffb3b5}
+#callO .ccb.end{background:linear-gradient(135deg,#ff5a5f,#e63757);box-shadow:0 4px 18px rgba(255,90,95,.4);width:56px;height:56px}
+
+/* ════════════ 2. MESSENGER PAGE (body.chatpage) ════════════ */
+
+/* chrome hide + solid canvas */
+body.chatpage #v5Side,
+body.chatpage .v5-side,
+body.chatpage #v5Right,
+body.chatpage .v5-right,
+body.chatpage .bnav,
+body.chatpage #qfab,
+body.chatpage #qmenu,
+body.chatpage .pfab,
+body.chatpage .bg,
+body.chatpage .bg-img,
+body.chatpage .p-bubble,
+body.chatpage .p-petal,
+body.chatpage #splash,
+body.chatpage #pload,
+body.chatpage .pload{display:none!important}
+
+body.chatpage{
+ --top:64px;
+ background:radial-gradient(1000px 460px at 78% -12%, rgba(91,124,255,.07), transparent 58%),var(--bg1)!important;
+}
+
+/* topbar — solid strip */
+body.chatpage .topb{
+ position:fixed!important;top:0!important;left:0!important;
+ width:100%!important;height:64px!important;
+ z-index:300!important;
+ background:rgba(10,11,17,.92)!important;
+ backdrop-filter:blur(14px) saturate(1.15);
+ -webkit-backdrop-filter:blur(14px) saturate(1.15);
+}
+body.chatpage .topb .tsearch{display:none}
+body.chatpage #app{padding-top:var(--top)}
+body.chatpage #scrArea{margin:0!important;padding:0!important}
+
+/* tabs */
+body.chatpage #sc-chat .ctabs{
+ display:flex;gap:6px;padding:10px 14px 2px;
+ position:sticky;top:0;z-index:5;
+ background:linear-gradient(180deg,var(--bg1) 82%,transparent);
+}
+body.chatpage #sc-chat .ctabs .sgi{padding:8px 16px;font-size:12.5px;color:var(--tx2)}
+body.chatpage #sc-chat .ctabs .sgi.sel{color:#fff}
+body.chatpage #sc-chat .clwrap,body.chatpage #sc-calls .clwrap{padding:14px 14px 24px}
+body.chatpage #sc-calls .clwrap{max-width:720px;margin:0 auto}
+body.chatpage #sc-calls .stit{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:12px}
+body.chatpage #callsL{background:var(--bg2);border:1px solid var(--bd);border-radius:16px;overflow:hidden;box-shadow:var(--e1)}
+body.chatpage #callsL .clrow{border-radius:0;border-bottom:1px solid var(--bd);margin:0;padding:13px 16px}
+body.chatpage #callsL .clrow:last-child{border-bottom:none}
+@media(hover:hover){body.chatpage #callsL .clrow:hover{background:var(--bg3);border-color:transparent}}
+
+/* ─── 2-pane dock (desktop) ─── */
+@media(min-width:980px){
+ body.chatpage #app > .shell{grid-template-columns:0 1fr 0!important;display:grid!important}
+ body.chatpage .scarea,body.chatpage .topb{width:100%!important}
+ body.chatpage #sc-chat{display:flex!important;height:calc(100dvh - 128px)}
+ body.chatpage #sc-chat .ctabs{
+  flex-direction:column;width:94px;flex-shrink:0;
+  padding:14px 8px;gap:8px;
+  background:rgba(255,255,255,.012);
+  border-right:1px solid var(--bd);
+  border-radius:0;overflow-y:auto;scrollbar-width:none;
+  position:static;
+ }
+ body.chatpage #sc-chat .ctabs::-webkit-scrollbar{display:none}
+ body.chatpage #sc-chat .ctabs .sgi{
+  width:100%;padding:11px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  font-size:10.5px;color:var(--tx2);
+  background:transparent;box-shadow:none;
+ }
+ body.chatpage #sc-chat .ctabs .sgi svg{width:17px;height:17px}
+ body.chatpage #sc-chat .ctabs .sgi.sel{color:#fff;background:rgba(91,124,255,.14);box-shadow:inset 0 0 0 1px rgba(91,124,255,.35)}
+ body.chatpage #sc-chat .clwrap{
+  width:336px;flex-shrink:0;height:100%;overflow-y:auto;
+  border-right:1px solid var(--bd);
+  background:rgba(255,255,255,.012);
+  padding:10px 10px 20px;
+ }
+ body.chatpage #chatV{
+  position:fixed!important;
+  left:430px!important;right:0!important;top:128px!important;bottom:0!important;
+  display:flex!important;justify-content:flex-start!important;
+  width:auto!important;height:auto!important;
+  background:transparent!important;
+  opacity:1!important;pointer-events:auto!important;
+  transform:none!important;z-index:auto!important;
+ }
+ body.chatpage #chatV .shell{
+  position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;
+  width:auto!important;max-width:none!important;height:auto!important;
+  margin:0!important;transform:none!important;
+  border-radius:0!important;box-shadow:none!important;
+  display:flex!important;flex-direction:column!important;
+  background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ body.chatpage #chatV:not(.open){pointer-events:none!important;display:flex!important}
+ body.chatpage #chatV:not(.open) .shell>*{opacity:0;pointer-events:none}
+ body.chatpage #chatV:not(.open)::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(420px 300px at 50% 38%, rgba(91,124,255,.08), transparent 70%),var(--bg1);
+ }
+ body.chatpage #chatV:not(.open)::before{
+  content:'Select a conversation to start messaging';
+  position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);
+  color:var(--tx2);font-size:14px;font-weight:620;letter-spacing:.03em;
+  text-align:center;z-index:2;max-width:280px;
+ }
+ body.chatpage #chatV.open .shell>*{opacity:1}
+}
+
+/* ─── Mobile thread overlay ─── */
+@media(max-width:979px){
+ body.chatpage #chatV{
+  position:fixed;inset:0;z-index:400;
+  background:var(--bg1);
+  transform:translateY(14px);
+  opacity:0;pointer-events:none;
+  transition:transform .24s cubic-bezier(.32,.72,.34,1),opacity .24s;
+ }
+ body.chatpage #chatV.open{transform:none;opacity:1;pointer-events:auto}
+ body.chatpage #chatV .shell{width:100%;height:100%;max-width:none;border:none;background:var(--bg1);display:flex;flex-direction:column}
+ .mrow{max-width:86%}
+ #jmpB{right:14px;bottom:96px}
+}
+@media(max-width:420px){
+ .cinp{gap:5px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+ .cinp .bico{width:38px;height:38px}
+ .cinp .inp{padding:10px 14px}
+ .csend{width:44px;height:44px}
+ .mbub{font-size:13.6px;padding:8px 13px 7px}
+}
