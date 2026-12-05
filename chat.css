@@ -14,15 +14,30 @@
  flex-shrink:0;
  display:flex;align-items:center;gap:10px;
  padding-left:12px;padding-right:12px;
- background:rgba(14,16,22,.86);
- backdrop-filter:blur(14px) saturate(1.15);
- -webkit-backdrop-filter:blur(14px) saturate(1.15);
+ /* FIX: blue glass — app background halka dikhe, thoda blue tint */
+ background:rgba(14,17,24,.66);
+ backdrop-filter:blur(16px) saturate(1.2);
+ -webkit-backdrop-filter:blur(16px) saturate(1.2);
  border-bottom:1px solid var(--bd);
 }
 .chd .chi{flex:1;min-width:0}
 .chn{font-weight:720;font-size:15px;color:var(--tx);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chs{font-size:11.5px;color:var(--ac);margin-top:1.5px;display:flex;align-items:center;gap:5px}
-.chs::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px rgba(47,212,126,.6);flex-shrink:0}
+/* FIX: status dot sirf ONLINE par green — offline/hidden par gray (pehle
+ hamesha green dikhta tha) */
+.chs::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--tx3);flex-shrink:0;opacity:.55}
+.chs.on::before{background:var(--ok);box-shadow:0 0 6px rgba(47,212,126,.6);opacity:1}
+/* FIX: back button — mobile thread se wapas list par (pehle chhup jata tha) */
+.chd .backb{
+ width:40px;height:40px;flex-shrink:0;
+ display:flex;align-items:center;justify-content:center;
+ border:none;border-radius:12px;cursor:pointer;
+ color:var(--tx);background:rgba(255,255,255,.06);
+ font-size:19px;line-height:1;
+ transition:background .15s,transform .15s;
+}
+.chd .backb:active{transform:scale(.9)}
+@media(hover:hover){.chd .backb:hover{background:rgba(255,255,255,.12)}}
 .chd .bico{width:40px;height:40px;color:var(--tx2);flex-shrink:0;border-radius:12px}
 .chd .bico svg{width:19px;height:19px}
 .chd .ava{width:42px;height:42px;border-radius:50%;flex-shrink:0}
@@ -76,12 +91,12 @@
  background:linear-gradient(135deg,#4a6cf0 0%,#7a5cf5 100%);
  border-color:transparent;
  color:#fff;
- box-shadow:0 3px 14px rgba(91,124,255,.3);
+ box-shadow:0 3px 14px rgba(124,92,255,.3);
  border-bottom-right-radius:6px;
 }
 @media(hover:hover){
  .mrow.them .mbub:hover{border-color:var(--bds)}
- .mrow.me .mbub:hover{box-shadow:0 4px 18px rgba(91,124,255,.4)}
+ .mrow.me .mbub:hover{box-shadow:0 4px 18px rgba(124,92,255,.4)}
 }
 
 /* reply quote */
@@ -94,7 +109,7 @@
  font-size:12.3px;line-height:1.35;color:inherit;
  cursor:pointer;overflow:hidden;
 }
-.mrow.them .mq{border-left-color:rgba(91,124,255,.5);background:rgba(91,124,255,.1)}
+.mrow.them .mq{border-left-color:rgba(124,92,255,.5);background:rgba(124,92,255,.1)}
 
 /* timestamp + ticks (bubble ke andar inline) */
 .mtm{font-size:9.8px;color:rgba(255,255,255,.72);margin-left:8px;white-space:nowrap;display:inline-flex;align-items:center;vertical-align:baseline}
@@ -127,7 +142,7 @@
  top:-44px;right:0;
  display:flex;align-items:center;gap:4px;
  padding:5px 8px;
- background:rgba(21,24,35,.96);
+ background:rgba(20,25,35,.96);
  border:1px solid var(--bds);
  border-radius:99px;
  box-shadow:var(--e2);
@@ -164,9 +179,10 @@
  flex-shrink:0;
  display:flex;align-items:flex-end;gap:7px;
  padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
- background:rgba(14,16,22,.88);
- backdrop-filter:blur(14px) saturate(1.15);
- -webkit-backdrop-filter:blur(14px) saturate(1.15);
+ /* blue glass — thread card ke saath match */
+ background:rgba(14,17,24,.66);
+ backdrop-filter:blur(16px) saturate(1.2);
+ -webkit-backdrop-filter:blur(16px) saturate(1.2);
  border-top:1px solid var(--bd);
 }
 .cinp .bico{
@@ -187,7 +203,7 @@
  transition:border-color .18s,box-shadow .18s;
 }
 .cinp .inp::placeholder{color:var(--tx3)}
-.cinp .inp:focus{border-color:rgba(91,124,255,.55);box-shadow:0 0 0 3.5px rgba(91,124,255,.14);outline:none}
+.cinp .inp:focus{border-color:rgba(124,92,255,.55);box-shadow:0 0 0 3.5px rgba(124,92,255,.14);outline:none}
 .csend{
  width:46px;height:46px;flex-shrink:0;
  border:none;border-radius:50%;
@@ -199,6 +215,55 @@
 }
 .csend svg{width:20px;height:20px}
 .csend:active{transform:scale(.9)}
+
+/* ─── EMOJI PANEL v2 — real emojis + category tabs ─── */
+.emoP{
+ position:absolute;
+ bottom:calc(74px + env(safe-area-inset-bottom,0px));
+ left:10px;right:10px;
+ max-height:380px;
+ display:none;flex-direction:column;
+ background:rgba(14,17,24,.97);
+ border:1px solid rgba(124,92,255,.3);
+ border-radius:18px;
+ overflow:hidden;
+ z-index:30;
+ box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.2);
+ animation:emoUp .18s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes emoUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.emoP.open{display:flex}
+.emosearch{flex-shrink:0;padding:10px 10px 0}
+.emosearch .emoq{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:10px;color:var(--tx);font-size:13.5px;padding:8px 12px;outline:none;font-family:inherit}
+.emosearch .emoq:focus{border-color:rgba(124,92,255,.55);background:rgba(255,255,255,.09)}
+.emosearch .emoq::placeholder{color:var(--tx3)}
+.emono{grid-column:1/-1;padding:20px;text-align:center;color:var(--tx3);font-size:13px}
+.emotabs{
+ display:flex;gap:4px;padding:8px 10px;
+ overflow-x:auto;flex-shrink:0;scrollbar-width:none;
+ border-bottom:1px solid var(--bd);
+ background:rgba(255,255,255,.035);
+}
+.emotabs::-webkit-scrollbar{display:none}
+.emotab{
+ border:none;background:transparent;cursor:pointer;
+ color:var(--tx2);font-size:17px;line-height:1;
+ padding:6px 9px;border-radius:10px;flex-shrink:0;
+ transition:background .15s,transform .12s;
+}
+.emotab:active{transform:scale(.88)}
+.emotab.sel{background:rgba(124,92,255,.22);box-shadow:inset 0 0 0 1px rgba(124,92,255,.45)}
+.emogrid{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));
+ gap:2px;padding:8px;overflow-y:auto;flex:1;
+}
+.emogrid span{
+ font-size:23px;text-align:center;cursor:pointer;
+ padding:5px 0;border-radius:9px;line-height:1.25;
+ transition:background .12s,transform .12s;
+}
+.emogrid span:hover{background:rgba(255,255,255,.09)}
+.emogrid span:active{transform:scale(.85)}
 
 /* ─── Chat list rows (main app + messenger) ─── */
 .crow,.clrow{
@@ -252,8 +317,8 @@
  width:100%;max-width:980px;height:100%;
  display:flex;flex-direction:column;
  background:
-   radial-gradient(900px 500px at 50% -8%, rgba(91,124,255,.13), transparent 60%),
-   radial-gradient(700px 500px at 50% 110%, rgba(124,92,255,.11), transparent 55%),
+   radial-gradient(900px 500px at 50% -8%, rgba(124,92,255,.13), transparent 60%),
+   radial-gradient(700px 500px at 50% 110%, rgba(108,92,255,.11), transparent 55%),
    var(--bg1);
  overflow:hidden;
 }
@@ -278,7 +343,7 @@
 }
 #callO.ss .ssPrev{display:block}
 #callO .ssPrev video{width:100%;height:100%;object-fit:cover}
-#callO .ssx{position:absolute;top:6px;right:6px;width:22px;height:22px;background:rgba(255,90,95,.9);border-radius:6px;cursor:pointer}
+#callO .ssx{position:absolute;top:6px;right:6px;width:22px;height:22px;background:rgba(241,108,124,.9);border-radius:6px;cursor:pointer}
 #callO .ctop{
  position:absolute;inset:0;z-index:2;
  display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -296,12 +361,12 @@
 #callO .cavw .ava.xl{
  width:112px;height:112px;border-radius:50%;
  border:2.5px solid rgba(255,255,255,.14);
- box-shadow:0 0 0 10px rgba(91,124,255,.09),0 0 60px rgba(91,124,255,.25);
+ box-shadow:0 0 0 10px rgba(124,92,255,.09),0 0 60px rgba(124,92,255,.25);
  animation:cPulse 2.6s ease-in-out infinite;
 }
 @keyframes cPulse{
- 0%,100%{box-shadow:0 0 0 10px rgba(91,124,255,.09),0 0 60px rgba(91,124,255,.22)}
- 50%{box-shadow:0 0 0 16px rgba(91,124,255,.05),0 0 80px rgba(91,124,255,.3)}
+ 0%,100%{box-shadow:0 0 0 10px rgba(124,92,255,.09),0 0 60px rgba(124,92,255,.22)}
+ 50%{box-shadow:0 0 0 16px rgba(124,92,255,.05),0 0 80px rgba(124,92,255,.3)}
 }
 #callO .cnm{margin-top:22px;font-size:23px;font-weight:780;letter-spacing:-.01em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}
 #callO .cst{margin-top:6px;font-size:13px;color:var(--tx2)}
@@ -335,47 +400,76 @@
 #callO .ccb svg{width:22px;height:22px}
 #callO .ccb:active{transform:scale(.92)}
 @media(hover:hover){#callO .ccb:hover{background:rgba(255,255,255,.16)}}
-#callO .ccb.off{background:rgba(255,90,95,.18);color:#ffb3b5}
-#callO .ccb.end{background:linear-gradient(135deg,#ff5a5f,#e63757);box-shadow:0 4px 18px rgba(255,90,95,.4);width:56px;height:56px}
+#callO .ccb.off{background:rgba(241,108,124,.18);color:#ffb3b5}
+#callO .ccb.end{background:linear-gradient(135deg,#ff5a5f,#e63757);box-shadow:0 4px 18px rgba(241,108,124,.4);width:56px;height:56px}
 
-/* ════════════ 2. MESSENGER PAGE (body.chatpage) ════════════ */
+/* ════════════ 2. MESSENGER PAGE (body.chatpage) — v3 INSTAGRAM-STYLE ════════════
+   • Desktop: tabs rail + list (left glass dock) + thread card (right) — same
+     view, alag panels. Mobile: list full-screen → thread overlay + BACK button.
+   • App BACKGROUND dikhega (mountains + aurora) — thoda BLUE tint ke saath.
+   • FIX: mobile-mode 480px shell clash + home section leak (screenshot bug). */
 
-/* chrome hide + solid canvas */
-body.chatpage #v5Side,
-body.chatpage .v5-side,
-body.chatpage #v5Right,
-body.chatpage .v5-right,
-body.chatpage .bnav,
+/* chrome hide — PAR background (`.bg`) keept: user ko apna background chahiye */
+/* v5.8.3: v5Side/v5Right/#splash hide list se hataye — chat page par bhi
+ INDEX ka pura layout (sidebar + right panel) aur loading screen dikhega */
+/* v5.9.1: .bnav is hide-list se NIKALA — mobile chat list view me bottom nav
+ dikhta hai (Instagram-app style). Thread khulne par fixed overlay (z-400) use
+ cover kar deta hai. Desktop pe bnav pehle se hidden (v5-mode-desktop rule). */
 body.chatpage #qfab,
 body.chatpage #qmenu,
 body.chatpage .pfab,
-body.chatpage .bg,
-body.chatpage .bg-img,
 body.chatpage .p-bubble,
 body.chatpage .p-petal,
-body.chatpage #splash,
 body.chatpage #pload,
 body.chatpage .pload{display:none!important}
 
 body.chatpage{
  --top:64px;
- background:radial-gradient(1000px 460px at 78% -12%, rgba(91,124,255,.07), transparent 58%),var(--bg1)!important;
+ /* dark base + blue glow — mountains .bg upar dikhte hain */
+ background:linear-gradient(180deg,rgba(3,8,26,.42),rgba(2,6,18,.52)),var(--bg1)!important;
 }
+/* BLUE TINT layer — chat ka background halka blue (user request) */
+body.chatpage::before{
+ content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:linear-gradient(160deg,rgba(0,105,255,.13),rgba(124,92,255,.10) 55%,rgba(0,190,255,.08));
+}
+body.chatpage #bg{opacity:.9}
+body.chatpage .fx-layer{z-index:1}
 
-/* topbar — solid strip */
+/* topbar — glass strip, background halka dikhe */
 body.chatpage .topb{
- position:fixed!important;top:0!important;left:0!important;
- width:100%!important;height:64px!important;
  z-index:300!important;
- background:rgba(10,11,17,.92)!important;
- backdrop-filter:blur(14px) saturate(1.15);
- -webkit-backdrop-filter:blur(14px) saturate(1.15);
+ background:rgba(8,12,30,.72)!important;
+ backdrop-filter:blur(16px) saturate(1.15);
+ -webkit-backdrop-filter:blur(16px) saturate(1.15);
+ border-bottom:1px solid var(--bd);
 }
 body.chatpage .topb .tsearch{display:none}
-body.chatpage #app{padding-top:var(--top)}
-body.chatpage #scrArea{margin:0!important;padding:0!important}
+body.chatpage #app{padding-top:0;height:100dvh}
+body.chatpage #scrArea{margin:0!important;padding:0!important;height:calc(100dvh - 64px);overflow:hidden;position:relative;z-index:2}
 
-/* tabs */
+/* Screenshot-bug fix #1: chat page par sirf chat/calls section —
+ home/posts/profile kabhi leak nahi honge (default bhi chat hi rahega) */
+body.chatpage .scr{display:none!important}
+/* v5.8.3: sidebar buttons (Home/Feed/etc.) ab chat page par bhi section switch dikhate hain */
+body.chatpage .scr.act{display:block!important}
+body.chatpage #sc-chat.act{display:flex!important}
+body.chatpage #sc-calls.act{display:block!important;height:100%;overflow-y:auto}
+
+/* Screenshot-bug fix #2: mobile-mode 480px shell strip — chat page par
+ shell HAMESHA full-width desktop jaisa (mode class ignore) */
+body.chatpage #app > .shell{
+ height:100dvh!important;
+ border-radius:0!important;
+ background:transparent!important;
+ backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+ border:none!important;
+ box-shadow:none!important;
+ position:relative!important;
+}
+
+/* tabs (mobile horizontal / desktop rail neeche) */
 body.chatpage #sc-chat .ctabs{
  display:flex;gap:6px;padding:10px 14px 2px;
  position:sticky;top:0;z-index:5;
@@ -391,79 +485,128 @@ body.chatpage #callsL .clrow{border-radius:0;border-bottom:1px solid var(--bd);m
 body.chatpage #callsL .clrow:last-child{border-bottom:none}
 @media(hover:hover){body.chatpage #callsL .clrow:hover{background:var(--bg3);border-color:transparent}}
 
-/* ─── 2-pane dock (desktop) ─── */
+/* ─── DESKTOP DOCK (≥980px) — Instagram-web style ───
+ tabs rail + list ek glass card me (left), thread doosra glass card (right) —
+ dono ek hi view ke andar, app background blue tint ke saath dikhta hai. */
 @media(min-width:980px){
- body.chatpage #app > .shell{grid-template-columns:0 1fr 0!important;display:grid!important}
- body.chatpage .scarea,body.chatpage .topb{width:100%!important}
- body.chatpage #sc-chat{display:flex!important;height:calc(100dvh - 128px)}
- body.chatpage #sc-chat .ctabs{
-  flex-direction:column;width:94px;flex-shrink:0;
-  padding:14px 8px;gap:8px;
-  background:rgba(255,255,255,.012);
-  border-right:1px solid var(--bd);
-  border-radius:0;overflow-y:auto;scrollbar-width:none;
+ /* v5.8.3: shell grid override hata diya — ab INDEX wala v5 grid (264 side | main | 300 right) chalega */
+ body.chatpage.v5-mode-desktop .scarea,body.chatpage.v5-mode-desktop .topb{width:100%!important}
+ body.chatpage.v5-mode-desktop #sc-chat.act{
+  display:flex!important;gap:12px;
+  height:calc(100dvh - 64px - 16px);
+  padding:8px 14px 14px;
+ }
+ /* tabs rail — glass card */
+ body.chatpage.v5-mode-desktop #sc-chat .ctabs{
+  flex-direction:column;width:76px;flex-shrink:0;
+  padding:14px 6px;gap:8px;
+  background:rgba(14,17,24,.62);
+  backdrop-filter:blur(18px) saturate(1.2);
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);
+  border:1px solid rgba(124,92,255,.22);
+  border-radius:22px;
+  overflow-y:auto;scrollbar-width:none;
   position:static;
  }
- body.chatpage #sc-chat .ctabs::-webkit-scrollbar{display:none}
- body.chatpage #sc-chat .ctabs .sgi{
+ body.chatpage.v5-mode-desktop #sc-chat .ctabs::-webkit-scrollbar{display:none}
+ body.chatpage.v5-mode-desktop #sc-chat .ctabs .sgi{
   width:100%;padding:11px 4px;
   display:flex;flex-direction:column;align-items:center;gap:5px;
   font-size:10.5px;color:var(--tx2);
   background:transparent;box-shadow:none;
  }
- body.chatpage #sc-chat .ctabs .sgi svg{width:17px;height:17px}
- body.chatpage #sc-chat .ctabs .sgi.sel{color:#fff;background:rgba(91,124,255,.14);box-shadow:inset 0 0 0 1px rgba(91,124,255,.35)}
- body.chatpage #sc-chat .clwrap{
-  width:336px;flex-shrink:0;height:100%;overflow-y:auto;
-  border-right:1px solid var(--bd);
-  background:rgba(255,255,255,.012);
+ body.chatpage.v5-mode-desktop #sc-chat .ctabs .sgi svg{width:17px;height:17px}
+ body.chatpage.v5-mode-desktop #sc-chat .ctabs .sgi.sel{color:#fff;background:rgba(124,92,255,.16);box-shadow:inset 0 0 0 1px rgba(124,92,255,.4)}
+ /* chat list — glass card */
+ body.chatpage.v5-mode-desktop #sc-chat .clwrap{
+  width:300px;flex-shrink:0;height:100%;overflow-y:auto;
+  background:rgba(14,17,24,.62);
+  backdrop-filter:blur(18px) saturate(1.2);
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);
+  border:1px solid rgba(124,92,255,.22);
+  border-radius:22px;
   padding:10px 10px 20px;
  }
- body.chatpage #chatV{
-  position:fixed!important;
-  left:430px!important;right:0!important;top:128px!important;bottom:0!important;
-  display:flex!important;justify-content:flex-start!important;
+ /* thread — v5.8.6 RIGHT FLEX COLUMN (Instagram-web style): #chatV ab #sc-chat ke andar
+ (runtime move) — pura fixed/left:476px overlay GAYA = overlap impossible */
+ body.chatpage.v5-mode-desktop #chatV{
+  position:relative!important;
+  left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  flex:1!important;min-width:0!important;
   width:auto!important;height:auto!important;
   background:transparent!important;
   opacity:1!important;pointer-events:auto!important;
   transform:none!important;z-index:auto!important;
  }
- body.chatpage #chatV .shell{
-  position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;
-  width:auto!important;max-width:none!important;height:auto!important;
+ body.chatpage.v5-mode-desktop #chatV .shell{
+  position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;
+  width:100%!important;max-width:none!important;height:100%!important;
   margin:0!important;transform:none!important;
-  border-radius:0!important;box-shadow:none!important;
+  border-radius:22px!important;
+  border:1px solid rgba(124,92,255,.28)!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)!important;
   display:flex!important;flex-direction:column!important;
-  background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  overflow:hidden;
+  /* BLUE TINT: dark glass + blue gradients — background halka dikhe */
+  background:
+    linear-gradient(180deg,rgba(0,110,255,.11),rgba(124,92,255,.08) 52%,rgba(0,185,255,.07)),
+    rgba(13,20,44,.68)!important;
+  backdrop-filter:blur(22px) saturate(1.25)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.25)!important;
  }
- body.chatpage #chatV:not(.open){pointer-events:none!important;display:flex!important}
- body.chatpage #chatV:not(.open) .shell>*{opacity:0;pointer-events:none}
- body.chatpage #chatV:not(.open)::after{
-  content:'';position:absolute;inset:0;
-  background:radial-gradient(420px 300px at 50% 38%, rgba(91,124,255,.08), transparent 70%),var(--bg1);
+ body.chatpage.v5-mode-desktop #chatV:not(.open){pointer-events:none!important;display:flex!important}
+ body.chatpage.v5-mode-desktop #chatV:not(.open) .shell>*{opacity:0;pointer-events:none}
+ body.chatpage.v5-mode-desktop #chatV:not(.open)::after{
+  content:'';position:absolute;inset:0;border-radius:22px;
+  background:
+    linear-gradient(180deg,rgba(0,110,255,.11),rgba(124,92,255,.08) 52%,rgba(0,185,255,.07)),
+    rgba(13,20,44,.68);
+  backdrop-filter:blur(22px) saturate(1.25);
+  -webkit-backdrop-filter:blur(22px) saturate(1.25);
+  border:1px solid rgba(124,92,255,.28);
  }
- body.chatpage #chatV:not(.open)::before{
-  content:'Select a conversation to start messaging';
+ body.chatpage.v5-mode-desktop #chatV:not(.open)::before{
+  content:'💬 Select a conversation to start messaging';
   position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);
   color:var(--tx2);font-size:14px;font-weight:620;letter-spacing:.03em;
-  text-align:center;z-index:2;max-width:280px;
+  text-align:center;z-index:2;max-width:300px;line-height:1.7;
  }
- body.chatpage #chatV.open .shell>*{opacity:1}
+ body.chatpage.v5-mode-desktop #chatV.open .shell>*{opacity:1}
+ body.chatpage.v5-mode-desktop #jmpB{right:22px;bottom:96px}
 }
 
-/* ─── Mobile thread overlay ─── */
-@media(max-width:979px){
- body.chatpage #chatV{
+/* ─── MOBILE (v5.10.0: @media all = fallback sab widths pe; desktop class isse specificity se override karta hai) ───
+ list full-screen; thread pura overlay + BACK button (header me). */
+@media all{
+ body.chatpage:not(.v5-mode-desktop) #sc-chat{
+  display:flex;flex-direction:column;
+  /* v5.9.1: bnav (64px + safe-area) ab chat list view me visible — height uske UPAR tak */
+  height:calc(100dvh - 64px - var(--nav,64px) - env(safe-area-inset-bottom,0px));
+ }
+ body.chatpage:not(.v5-mode-desktop) #sc-chat .clwrap{flex:1;overflow-y:auto;padding:8px 10px 20px}
+ body.chatpage:not(.v5-mode-desktop) #chatV{
   position:fixed;inset:0;z-index:400;
-  background:var(--bg1);
   transform:translateY(14px);
   opacity:0;pointer-events:none;
   transition:transform .24s cubic-bezier(.32,.72,.34,1),opacity .24s;
  }
- body.chatpage #chatV.open{transform:none;opacity:1;pointer-events:auto}
- body.chatpage #chatV .shell{width:100%;height:100%;max-width:none;border:none;background:var(--bg1);display:flex;flex-direction:column}
+ body.chatpage:not(.v5-mode-desktop) #chatV.open{transform:none;opacity:1;pointer-events:auto}
+ body.chatpage:not(.v5-mode-desktop) #chatV .shell{
+  position:relative;
+  width:100%;height:100%;max-width:none;border:none;
+  display:flex;flex-direction:column;
+  /* BLUE TINT overlay — mobile par bhi background dikhe */
+  background:
+    linear-gradient(180deg,rgba(0,110,255,.10),rgba(124,92,255,.07) 52%,rgba(0,185,255,.06)),
+    rgba(8,13,32,.78);
+  backdrop-filter:blur(18px) saturate(1.2);
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);
+ }
+ /* back button sirf mobile overlay me zaroori — desktop dock me bhi theek */
+ .chd .backb{display:flex}
  .mrow{max-width:86%}
  #jmpB{right:14px;bottom:96px}
+ .emoP{left:8px;right:8px}
 }
 @media(max-width:420px){
  .cinp{gap:5px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
@@ -472,3 +615,59 @@ body.chatpage #callsL .clrow:last-child{border-bottom:none}
  .csend{width:44px;height:44px}
  .mbub{font-size:13.6px;padding:8px 13px 7px}
 }
+
+
+/* ═══ v5.9.2 CHAT FLOW POLISH — thread open par panels collapse ═══ */
+@media(min-width:980px){
+ /* DESKTOP: thread open = sidebar + right panel GAYAB, chat full-width */
+ body.chatpage.thread-open.v5-mode-desktop .shell{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"top" "main"!important;
+ }
+ body.chatpage.thread-open.v5-mode-desktop .v5-side,
+ body.chatpage.thread-open.v5-mode-desktop .v5-right{display:none!important}
+}
+@media(min-width:640px) and (max-width:979px){
+ /* TABLET: thread open = 76px side bhi collapse, 820 max-width hat */
+ body.chatpage.thread-open.v5-mode-tablet .shell{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"top" "main"!important;
+  max-width:none!important;
+ }
+ body.chatpage.thread-open.v5-mode-tablet .v5-side{display:none!important}
+}
+@media(max-width:979px){
+ /* MOBILE/TABLET: thread fullscreen + shell CENTER (phone full-width, tablet 720px) */
+ body.chatpage:not(.v5-mode-desktop) #chatV .shell{max-width:720px!important;margin:0 auto!important}
+}
+
+
+/* ═══ v6.1.0 CHAT UI — har size par phone-app jaisa centered column ═══ */
+/* thread OPEN = bnav GAYAB — composer ke upar kabhi nahi chadhega */
+body.thread-open .bnav{display:none!important}
+
+/* LIST view bhi centered 720px column — wide screens par items stretch nahi honge */
+body.chatpage:not(.v5-mode-desktop) #sc-chat .ctabs{max-width:720px;margin-left:auto;margin-right:auto}
+body.chatpage:not(.v5-mode-desktop) #sc-chat .clwrap{max-width:720px;margin-left:auto;margin-right:auto}
+
+/* THREAD = 680px centered column (phone par full-width, wide par phone-app jaisa) */
+body.chatpage:not(.v5-mode-desktop) #chatV .shell{max-width:680px!important;margin:0 auto!important}
+@media(min-width:760px){
+ body.chatpage:not(.v5-mode-desktop) #chatV{background:rgba(3,6,16,.55)}
+ body.chatpage:not(.v5-mode-desktop) #chatV .shell{
+  max-width:680px!important;margin:0 auto!important;
+  border-radius:20px 20px 0 0;border:1px solid var(--bd);border-bottom:none;
+  box-shadow:0 -12px 48px rgba(0,0,0,.45);
+ }
+}
+
+/* EMPTY STATE — Say hi! design (gradient icon tile + typography) */
+body.chatpage .empo{padding:36px 22px}
+body.chatpage .empo .ei{
+ width:88px;height:88px;font-size:44px;opacity:1;
+ border-radius:28px;background:linear-gradient(135deg,var(--p1),var(--p2));
+ display:flex;align-items:center;justify-content:center;margin:0 auto;
+ box-shadow:0 10px 34px rgba(124,92,255,.4);
+}
+body.chatpage .empo .et{font-size:21px;font-weight:800;color:var(--txt)}
+body.chatpage .empo .ex{font-size:14px;color:var(--tx2)}

@@ -118,7 +118,7 @@ const AX={
  var i=this.g(id);if(!i)return;
  var show=i.type==='password';
  i.type=show?'text':'password';
- if(btn)btn.textContent=show?'':'';
+ if(btn){btn.innerHTML='<svg><use href=#i-eye></use></svg>';btn.classList.toggle('off',show);}
  },
 
  /* ═══ DOB selects ═══ */

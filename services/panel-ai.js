@@ -34,7 +34,7 @@ const PanelAI = {
  +'<div id="aiChat" style="flex:1;overflow-y:auto;background:var(--bg3);border:1px solid var(--bd);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px"></div>'
  +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 8px" id="aiChips"></div>'
  +'<div style="display:flex;gap:8px"><input class="inp" id="aiInp" placeholder="Poocho… jaise: stats · find @username · reports · health" onkeydown="if(event.key===\'Enter\')PanelAI.send()">'
- +'<button class="btn bp" onclick="PanelAI.send()"></button></div></div>';
+ +'<button class="btn bp" onclick="PanelAI.send()"> Send</button></div></div>';
  this.renderChips();
  this.push('bot',' Namaste! Main <b>VEXA AI Assistant</b> hoon — '+this.esc(this.ROLE)+' panel ka. Main live data se help karta hoon.<br>Neeche quick chips hain, ya type karo: <b>stats</b> · <b>find @username</b> · <b>reports</b> · <b>recovery</b> · <b>temp</b> · <b>banned</b> · <b>staff</b> · <b>health</b> · <b>help</b>');
  },

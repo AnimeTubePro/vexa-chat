@@ -111,7 +111,15 @@
  fillIdCard:function(){
  var un=this.g('v5IdUn'),nm=this.g('v5IdName'),ui=this.g('v5IdUid'),av=this.g('v5IdAva');
  if(!un)return;
- var me=window.me||null,uid=(window.V&&V.uid)||(window.firebase&&firebase.auth&&firebase.auth().currentUser&&firebase.auth().currentUser.uid)||'';
+ var me=window.me||null,uid=(window.V&&V.uid)||'';
+ /* BOOT-FIX: pehle yahan bina-guard firebase.auth() chal raha tha —
+ initializeApp se PEHLE call hote hi uncaught FirebaseError aata tha aur
+ ID-card poll mar jata tha. Ab apps.length guard + try/catch. */
+ if(!uid){
+ try{
+ if(window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth().currentUser)uid=firebase.auth().currentUser.uid;
+ }catch(e){}
+ }
  if(me){
  if(nm)nm.textContent=me.displayName||'User';
  if(un)un.textContent='@'+(me.username||'user');
@@ -232,7 +240,7 @@
  this._watchId();
  /* greet name refresh on login */
  try{
- if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(function(u){
+ if(window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth)firebase.auth().onAuthStateChanged(function(u){
  if(!u)return;
  /* ID-CARD FIX: DB profile late aata hai — 0.8/2.5/5s par retry fill */
  [800,2500,5000].forEach(function(t){

@@ -1,5 +1,21 @@
+/* ═══ v6.0.1 CACHE WATCHDOG — stale-cache kill (UPGRADE ke baad pehli load par ek baar auto-reload) ═══
+Naya version upload karte waqt YE AUR Ver.CURRENT DONO badlo (same number rakho) */
+(function(){
+try{
+ var V6VER='6.1.0';
+ var seen=localStorage.getItem('vexaVer');
+ if(seen&&seen!==V6VER){
+  localStorage.setItem('vexaVer',V6VER);
+  location.replace(location.pathname+'?v='+V6VER+'&t='+Date.now()+location.hash);
+  return;
+ }
+ localStorage.setItem('vexaVer',V6VER);
+}catch(e){}
+})();
+
 /* <svg><use href=#i-shield></use></svg> SAFETY NET — version lock ho to splash mat chhupao */
 window.addEventListener('error',function(e){
+ try{console.error('VEXA boot error:',(e&&e.message),'@',(e&&e.filename||'?')+':'+(e&&e.lineno||0),(e&&e.error&&e.error.stack)||'')}catch(x){}
  var el=document.getElementById('splashTx'),sp=document.getElementById('splash');
  if(el&&sp&&!sp.classList.contains('fade')){
  el.dataset.err='1';el.innerHTML='<svg><use href=#i-warn></use></svg> Error: '+((e&&e.message)||'Script error');
@@ -28,7 +44,7 @@ const ATP_LINKS=[
 
 /* ═══════════ APP VERSION SYSTEM v3 — Firebase-driven APK link ═══════════ */
 const Ver={
- CURRENT:'5.0.0', /* <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> APK BUILD KARTE WAQT YE NUMBER BADLO <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> */
+ CURRENT:'6.1.0', /* <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> APK BUILD KARTE WAQT YE NUMBER BADLO <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> */
  get:function(){return this.CURRENT},
  cmp:function(a,b){
  var pa=String(a||'').split('.').map(function(x){return parseInt(x,10)||0});
@@ -226,7 +242,15 @@ const ATP={
  if(!sp)return;
  /* v4.5.3: version chip DYNAMIC — Ver.get() se set hota hai, kabhi purana nahi dikhega */
  try{var chip=document.getElementById('splashChip');if(chip)chip.textContent='v'+((typeof Ver!=='undefined'&&Ver.get)?Ver.get():this._ver||'')}catch(e){}
- var self=this,t0=performance.now(),DUR=(this.cfg.loadingSeconds||2)*1000;
+ var self=this,t0=performance.now();
+ /* QUICK-BOOT v5.8.5: isi tab me 15MIN ke andar repeat navigation -> splash 700ms (pehli baar full 2s) */
+ try{
+ var _last=parseInt(sessionStorage.getItem('vexaBootAt')||'0',10)||0;
+ var _now=Date.now();
+ sessionStorage.setItem('vexaBootAt',String(_now));
+ this._quickBoot=(_last>0&&(_now-_last)<900000);
+ }catch(e){this._quickBoot=false}
+ var DUR=this._quickBoot?700:((this.cfg.loadingSeconds||2)*1000);
  /* SPLASH-FIX: rotating Hinglish status messages (error text ko chhod kar) */
  var MSGS=['<svg><use href=#i-reel></use></svg> Studio boot ho raha hai…','<svg><use href=#i-key></use></svg> Security check…','<svg><use href=#i-cloud></use></svg> Cloud connect…','<svg><use href=#i-spark></use></svg> Magic render ho rahi hai…','<svg><use href=#i-music></use></svg> Sounds load…','<svg><use href=#i-send></use></svg> Engine warm up…',' Almost ready…'];
  var mi=0;
@@ -234,7 +258,8 @@ const ATP={
  var tx=document.getElementById('splashTx'),s3=document.getElementById('splash');
  if(!tx||!s3||s3.classList.contains('fade')){clearInterval(self._msgT);return}
  if(tx.dataset.err)return; /* error messages preserve */
- tx.textContent=MSGS[mi++%MSGS.length];
+ /* v5.8.2 FIX: textContent par <svg> markup RAW text dikhta tha — innerHTML se render hota hai */
+ tx.innerHTML=MSGS[mi++%MSGS.length];
  },650);
  (function tick(){
  var s2=document.getElementById('splash');
@@ -557,7 +582,7 @@ const Music={
  }
  }
  var pp=document.getElementById('mpPlay');
- if(pp)pp.textContent=this.playing?'':'▶';
+ if(pp)pp.innerHTML=this.playing?'<svg><use href=#i-pause></use></svg>':'<svg><use href=#i-play></use></svg>';
  var mb=document.getElementById('musicBtn');
  if(mb)mb.classList.toggle('playing',this.playing);
  var lc=document.getElementById('mpLocCount');
@@ -913,7 +938,7 @@ const ImgThemes={
  apply:function(t){
  var self=this;
  return this.extract(t.url).then(function(col){
- var hex=col?self.hex(col):'#6c5ce7';
+ var hex=col?self.hex(col):'#7c5cff';
  self.applyVisual(t.url,hex);
  self.current={type:t.type,n:t.n,url:t.url};
  try{localStorage.setItem(self.KEY,JSON.stringify({type:t.type,n:t.n}))}catch(e){}
@@ -1144,10 +1169,20 @@ const V={
  showAuth:function(id){['sLogin','sSignup','sCodes','sRec','sCodeLogin','sHelp'].forEach(function(s){V.g(s).classList.add('hidden')});V.g(id).classList.remove('hidden')},
  mOpen:function(t,b,f){V.g('mTitle').textContent=t;V.g('mBody').innerHTML=b;V.g('mFt').innerHTML=f||'';V.g('mFt').style.display=f?'flex':'none';V.g('modal').classList.add('open')},
  mClose:function(){try{if(V._cmUnsub){V._cmUnsub();V._cmUnsub=null}}catch(e){}V.g('modal').classList.remove('open')},
- toChat:function(uid){if(window.IS_CHAT_PAGE){ChatUI.openWith(uid)}else{try{location.href='chat.html?to='+encodeURIComponent(uid||'')}catch(e){}}},
+ toChat:function(uid){/* v5.9.0 MERGE: chat in-app hi khulta hai — koi page navigation nahi */try{ChatUI.openWith(uid)}catch(e){}},
  toCall:function(uid,type){if(window.IS_CHAT_PAGE){Calls.startWith(uid,type)}else{try{location.href='chat.html?to='+encodeURIComponent(uid||'')+'&call='+(type||'voice')}catch(e){}}},
  go:function(sc){
- if(!window.IS_CHAT_PAGE&&(sc==='chat'||sc==='calls')){try{location.href='chat.html'+(sc==='calls'?'?v=calls':'')}catch(e){}return}
+ /* v5.9.0 MERGE: chat/calls ab INDEX ke andar hi views hain — chat.html redirect GAYA (zero loading) */
+ /* v5.9.0: chat view pe Instagram layout (chat.css body.chatpage rules) + switch label swap + URL */
+ try{
+ var _cp=(sc==='chat'||sc==='calls');
+ document.body.classList.toggle('chatpage',_cp);
+ var _sw=document.querySelector('.v5-switch');
+ if(_sw){_sw.innerHTML=_cp?'<svg><use href="#i-home"/></svg><span>Home</span>':'<svg><use href="#i-send"/></svg><span>Chat</span>';
+ _sw.setAttribute('aria-label',_cp?'Switch to VEXA Home':'Switch to VEXA Chat')}
+ var _u=sc==='chat'?'?view=chat':(sc==='calls'?'?view=chat&v=calls':location.pathname);
+ try{history.replaceState(null,'',_u)}catch(e){}
+ }catch(e){}
  document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('act')});
  var el=V.g('sc-'+sc);if(el)el.classList.add('act');
  document.querySelectorAll('.bni').forEach(function(n){n.classList.toggle('act',n.dataset.sc===sc)});
@@ -1449,6 +1484,38 @@ const V={
  if(window.ATP&&!ATP.loaderDone){ATP._fadeQ=true;return}
  doFade();
  },
+ /* v5.8.2 BOOT FAILSAFE — loading screen KABHI infinite hang nahi karega:
+ 9s ke andar app/login na khula ho to splash par clear error + Retry/Continue dikhta hai */
+ _bootWatchdog:function(){
+ if(this._wdArmed)return;this._wdArmed=true;
+ setTimeout(function(){
+ try{
+ var s=document.getElementById('splash');
+ if(!s||s.classList.contains('fade'))return;
+ if(typeof Ver!=='undefined'&&Ver._locked)return;
+ var ab=document.getElementById('authBox'),app=document.getElementById('app');
+ if(app&&app.classList.contains('act'))return;
+ if(ab&&!ab.classList.contains('hidden'))return;
+ if(document.getElementById('bootFail'))return;
+ var h=document.createElement('div');
+ h.id='bootFail';
+ h.style.cssText='display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px;text-align:center;max-width:400px';
+ h.innerHTML=
+ '<div style="font-size:clamp(1.6rem,7vw,2.4rem);font-weight:800;color:#ffd166"><svg><use href=#i-warn></use></svg> Load nahi ho raha</div>'
+ +'<div style="font-size:14px;color:var(--tx2);max-width:340px">Network slow hai ya Firebase connect nahi hua. Internet check karke Retry karo — ya Continue dabao, login screen khul jayegi.</div>'
+ +'<button type="button" class="btn bp blg" style="min-width:220px" onclick="location.reload()"><svg><use href=#i-globe></use></svg> Retry (Reload)</button>'
+ +'<button type="button" class="btn bg bsm" onclick="V.bootContinue()"><svg><use href=#i-key></use></svg> Continue</button>';
+ s.appendChild(h);
+ }catch(e){}
+ },9000);
+ },
+ bootContinue:function(){
+ try{
+ var s=document.getElementById('splash');if(s)s.classList.add('fade');
+ try{V.showAuth('sLogin')}catch(e){}
+ var ab=document.getElementById('authBox');if(ab)ab.classList.remove('hidden');
+ }catch(e){}
+ },
  reloadApp:function(){
  try{
  if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){})}
@@ -1461,7 +1528,8 @@ const V={
  },
  requireAuth:function(cb){
  this._authCB=cb;
- try{Ver.check();return}catch(e){}
+ /* v5.8.4: version-check aur auth PARALLEL — pehle version GET ka wait nahi (boot speed) */
+ try{Ver.check()}catch(e){}
  this._authStart();
  },
  _authStart:function(){
@@ -1470,6 +1538,14 @@ const V={
  this._authReal(this._authCB);
  },
  _authReal:function(cb){
+ /* v5.8.2 BOOT GUARD: firebase script blocked/fail → auth undefined → pehle ReferenceError → splash hamesha atka rahta tha */
+ if(typeof auth==='undefined'||!auth){
+ try{V.fadeSplash()}catch(e){}
+ try{V.showAuth('sLogin')}catch(e){}
+ var _ab=V.g('authBox');if(_ab)_ab.classList.remove('hidden');
+ try{V.toast('error','<svg><use href=#i-warn></use></svg> Connection issue — login nahi hoga. Net check karke reload karo',6000)}catch(e){}
+ return;
+ }
  auth.onAuthStateChanged(async function(u){
  V.fadeSplash();
  try{
@@ -1485,9 +1561,30 @@ const V={
  V.g('app').classList.remove('act');
  return;
  }
+ /* v5.8.4 INSTANT-CONNECT: login ke baad cached profile se app TURANT paint hota hai —
+ db roundtrips (profile+secData+banned) background me chalte hain, app ka wait nahi */
+ var _mc=null;try{_mc=JSON.parse(localStorage.getItem('vexaMeCache')||'null')}catch(e){}
+ if(_mc&&_mc.uid===u.uid&&_mc.me&&!V.uid){
+ me=_mc.me;V.uid=u.uid;
+ try{V.g('authBox').classList.add('hidden')}catch(e){}
+ try{V.g('app').classList.add('act')}catch(e){}
+ try{V.refreshMe()}catch(e){}
+ try{ATP.vipApply(me)}catch(e){}
+ }
  try{
  var s=await db.ref('users/'+u.uid).get();
  me=s.exists()?s.val():{displayName:'User',username:'user'+u.uid.slice(0,6),email:u.email,role:'user'};
+ try{localStorage.setItem('vexaMeCache',JSON.stringify({uid:u.uid,me:me,t:Date.now()}))}catch(e){}
+ /* v5.8.6 CHAT PREFETCH ("API"): login hote hi chats background me load — index aur chat page
+ dono ke cache ready = chat kholte hi SAARE chats already load (loading wait zero) */
+ setTimeout(function(){try{if(window.ChatUI&&document.getElementById('chatL'))ChatUI.load()}catch(e){}},500);
+ /* v5.9.0 MERGE DEEP-LINK: chat.html redirect params — chat/calls view + to= direct chat */
+ try{
+ var _q=new URLSearchParams(location.search);
+ if(_q.get('view')==='chat'){V.go(_q.get('v')==='calls'?'calls':'chat')}
+ var _to=_q.get('to');
+ if(_to){setTimeout(function(){try{V.toChat(_to)}catch(e){}},800)}
+ }catch(e){}
  }catch(e){console.warn('profile load fail:',e);me={displayName:'User',username:'user'+u.uid.slice(0,6),email:u.email,role:'user'}}
  /* <svg><use href=#i-lock></use></svg>v3.1: email/dob ab secData/{uid}/account me (self-only) — me me merge */
  try{
@@ -1577,7 +1674,7 @@ window.addEventListener('offline',function(){var e=V.g('offBan');if(e)e.classLis
 function hexA(h,a){var n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'}
 function lighten(h){var n=parseInt(h.slice(1),16);function f(x){return Math.min(255,Math.round(x*1.22))}return 'rgb('+f(n>>16&255)+','+f(n>>8&255)+','+f(n&255)+')'}
 const Themes={
- bases:[['Midnight','#6c5ce7','#0a0a0f','#12121a','#1a1a26','#f0f0f5','#9a9ab0'],['Ocean Blue','#2e86de','#0a0f1a','#101828','#182236','#eef4fb','#8fa8c4'],['Sunset','#e67e22','#160d08','#221610','#2e1e16','#fdf1e7','#c9a188'],['Forest','#27ae60','#081209','#101c11','#182a19','#e9f6ec','#8bb494'],['Neon Pink','#fd2f92','#12060c','#1d0a14','#290f1c','#fdeef5','#c88aab'],['Cyber','#00ffd0','#03110e','#062019','#092e24','#e2fff9','#7ac0b2'],['Blood Red','#e74c3c','#140707','#1f0c0b','#2b1210','#fdeeec','#c4908a'],['Royal Purple','#9b59b6','#0f0812','#180d1e','#22132a','#f6ecfa','#b48cc2'],['Golden','#d4a017','#12100a','#1d1a10','#282417','#faf5e6','#c2b48c'],['Ice','#74b9ff','#0a0e14','#101722','#182031','#eef4fb','#8ba3bd'],['Mint','#1abc9c','#071210','#0d1f1c','#132c28','#e7f6f2','#85b3a8'],['Coral','#ff7f50','#140b08','#20120d','#2c1a13','#fdefe9','#c99a87'],['Lavender','#a29bfe','#0c0b14','#131221','#1b1930','#f1f0fc','#a3a0c4'],['Emerald','#2ecc71','#061109','#0c1d10','#122c18','#e8f8ee','#8abb9c'],['Steel','#95a5a6','#0d0f10','#161a1b','#1f2526','#f0f3f3','#97a5a6'],['Cherry','#ff4757','#120708','#1d0b0d','#291013','#fdeef0','#c98d94'],['Amber','#f39c12','#120e07','#1d160b','#291f0f','#faf3e6','#c4ad8c'],['Teal','#16a085','#06110f','#0c1d1a','#122c28','#e6f6f3','#83b3ab'],['Rose','#e84393','#130810','#1e0c19','#2a1122','#fceef5','#c28bab'],['Indigo','#5352ed','#0a0a14','#101020','#171730','#eef0fc','#9a9cc4'],['Lime','#a4b41b','#0e1005','#161c08','#1f280b','#f5fae4','#b4bd85'],['Sky','#00a8ff','#050e14','#091824','#0d2334','#e6f4fc','#84aec4'],['Tomato','#ff6348','#140806','#20100c','#2c1710','#fdeeea','#c99387'],['Amethyst','#8e44ad','#0e0812','#160d1e','#20132a','#f3ecf8','#ac8cc2'],['Sapphire','#1e5fd4','#060b14','#0c1420','#111d30','#e8f0fb','#8699bd'],['Jade','#00b894','#051210','#0a1e1a','#0f2c26','#e4f6f2','#7fb3a8'],['Magma','#ff3838','#130505','#1f0909','#2b0d0d','#fdeaea','#c48a8a'],['Plum','#a55eea','#0f0a14','#170f20','#20162c','#f4edfa','#b493c6'],['Turquoise','#1dd1a1','#06110e','#0c1e1a','#122c26','#e5f6f2','#84b3a8'],['Bronze','#cd7f32','#120d08','#1d150e','#291d14','#f9f2e9','#c4a487'],['Aqua','#00d4ff','#04121a','#082030','#0c2c40','#e6f9ff','#7fb6c9'],['Rose Gold','#b76e79','#150a0c','#221014','#301719','#faeef0','#c4969d'],['Copper','#b87333','#140d07','#1f140c','#2b1b11','#f8efe6','#c4a287'],['Space Gray','#8e9aaf','#0b0d10','#12151a','#191e26','#eef1f5','#9aa4b5']],
+ bases:[['Midnight','#7c5cff','#090b10','#0e1118','#141923','#f5f7fc','#929bac'],['Ocean Blue','#2e86de','#0a0f1a','#101828','#182236','#eef4fb','#8fa8c4'],['Sunset','#e67e22','#160d08','#221610','#2e1e16','#fdf1e7','#c9a188'],['Forest','#27ae60','#081209','#101c11','#182a19','#e9f6ec','#8bb494'],['Neon Pink','#fd2f92','#12060c','#1d0a14','#290f1c','#fdeef5','#c88aab'],['Cyber','#00ffd0','#03110e','#062019','#092e24','#e2fff9','#7ac0b2'],['Blood Red','#e74c3c','#140707','#1f0c0b','#2b1210','#fdeeec','#c4908a'],['Royal Purple','#9b59b6','#0f0812','#180d1e','#22132a','#f6ecfa','#b48cc2'],['Golden','#d4a017','#12100a','#1d1a10','#282417','#faf5e6','#c2b48c'],['Ice','#74b9ff','#0a0e14','#101722','#182031','#eef4fb','#8ba3bd'],['Mint','#1abc9c','#071210','#0d1f1c','#132c28','#e7f6f2','#85b3a8'],['Coral','#ff7f50','#140b08','#20120d','#2c1a13','#fdefe9','#c99a87'],['Lavender','#a29bfe','#0c0b14','#131221','#1b1930','#f1f0fc','#a3a0c4'],['Emerald','#2ecc71','#061109','#0c1d10','#122c18','#e8f8ee','#8abb9c'],['Steel','#95a5a6','#0d0f10','#161a1b','#1f2526','#f0f3f3','#97a5a6'],['Cherry','#ff4757','#120708','#1d0b0d','#291013','#fdeef0','#c98d94'],['Amber','#f39c12','#120e07','#1d160b','#291f0f','#faf3e6','#c4ad8c'],['Teal','#16a085','#06110f','#0c1d1a','#122c28','#e6f6f3','#83b3ab'],['Rose','#e84393','#130810','#1e0c19','#2a1122','#fceef5','#c28bab'],['Indigo','#5352ed','#0a0a14','#101020','#171730','#eef0fc','#9a9cc4'],['Lime','#a4b41b','#0e1005','#161c08','#1f280b','#f5fae4','#b4bd85'],['Sky','#00a8ff','#050e14','#091824','#0d2334','#e6f4fc','#84aec4'],['Tomato','#ff6348','#140806','#20100c','#2c1710','#fdeeea','#c99387'],['Amethyst','#8e44ad','#0e0812','#160d1e','#20132a','#f3ecf8','#ac8cc2'],['Sapphire','#1e5fd4','#060b14','#0c1420','#111d30','#e8f0fb','#8699bd'],['Jade','#00b894','#051210','#0a1e1a','#0f2c26','#e4f6f2','#7fb3a8'],['Magma','#ff3838','#130505','#1f0909','#2b0d0d','#fdeaea','#c48a8a'],['Plum','#a55eea','#0f0a14','#170f20','#20162c','#f4edfa','#b493c6'],['Turquoise','#1dd1a1','#06110e','#0c1e1a','#122c26','#e5f6f2','#84b3a8'],['Bronze','#cd7f32','#120d08','#1d150e','#291d14','#f9f2e9','#c4a487'],['Aqua','#00d4ff','#04121a','#082030','#0c2c40','#e6f9ff','#7fb6c9'],['Rose Gold','#b76e79','#150a0c','#221014','#301719','#faeef0','#c4969d'],['Copper','#b87333','#140d07','#1f140c','#2b1b11','#f8efe6','#c4a287'],['Space Gray','#8e9aaf','#0b0d10','#12151a','#191e26','#eef1f5','#9aa4b5']],
  variants:['Dark','Light','AMOLED','Neon','Glass','Soft'],
  list:function(){var out=[];for(var i=0;i<this.bases.length;i++){for(var j=0;j<this.variants.length;j++){out.push({id:'t'+i+'_'+j,name:this.bases[i][0]+' '+this.variants[j],ac:this.bases[i][1],i:i,j:j})}}return out},
  apply:function(id){
@@ -1595,14 +1692,15 @@ const Themes={
  R.setProperty('--bg4',light?'#e3e6ee':amoled?'#1a1a1a':lighten(b[4]));
  R.setProperty('--tx',light?'#17171f':b[5]);
  R.setProperty('--tx2',light?'#55556a':b[6]);
- R.setProperty('--tx3',light?'#8a8aa0':'#6a6a80');
+ R.setProperty('--tx3',light?'#8a8aa0':'#626d7e');
  R.setProperty('--bd',light?'rgba(0,0,0,.09)':'rgba(255,255,255,.08)');
  R.setProperty('--bds',light?'rgba(0,0,0,.16)':'rgba(255,255,255,.14)');
  R.setProperty('--hov',light?'rgba(0,0,0,.04)':'rgba(255,255,255,.05)');
  R.setProperty('--act',light?'rgba(0,0,0,.08)':'rgba(255,255,255,.09)');
  R.setProperty('--gl',light?'rgba(255,255,255,.9)':amoled?'rgba(0,0,0,.85)':'rgba(14,14,20,.88)');
  R.setProperty('--acs',hexA(b[1],light?0.12:0.16));
- R.setProperty('--gr','linear-gradient(135deg,'+b[1]+','+hexA(b[1],0.75)+')');
+ /* v5.10.1: default accent (P1) par 5-colour brand gradient; baaki themes apna gradient */
+ R.setProperty('--gr',b[1]==='#7c5cff'?'linear-gradient(135deg,var(--p1),var(--p2) 55%,var(--p3))':'linear-gradient(135deg,'+b[1]+','+hexA(b[1],0.75)+')');
  try{localStorage.setItem('vexaTheme',id)}catch(e){}
  if(me&&V.uid){try{db.ref('users/'+V.uid+'/settings/theme').set(id)}catch(e){}}
  }catch(e){console.warn('theme fail',e)}
@@ -1655,7 +1753,7 @@ const Fonts={
  var S=this.SLOTS[slot||'ui'];
  try{var f=localStorage.getItem(S.k);if(f)return f}catch(e){}
  if(me&&me.settings&&me.settings['font_'+(slot||'ui')])return me.settings['font_'+(slot||'ui')];
- return (slot==='prof')?'Great Vibes':'Poppins';
+ return (slot==='prof')?'Great Vibes':'Inter';
  },
  apply:function(f,slot){
  slot=slot||'ui';
@@ -1774,13 +1872,11 @@ const Badges={
  try{ VexaBridge.notify(String(v.title||'VEXA-Chat'),String(v.body||''),String(v.type||'')) }catch(e){}
  },function(){});
  }
- /* DRIVE-FIX: pehli user interaction par silent Drive re-connect
- (pehle connect kar chuka ho to bina consent ke token refresh) */
- try{
- if(typeof VexaVaultDrive!=='undefined'){
- document.addEventListener('pointerdown',function(){try{VexaVaultDrive.silentFix()}catch(e){}},{once:true});
- }
- }catch(e){}
+ /* DRIVE-FIX (POPUP LOOP BAND): silent re-connect popup har tap par
+ khulta tha — user ko baar-baar Google popup dikhta tha. Ab NO auto
+ popup: token expire ho to Settings/Vault me "Reconnect" button aayega,
+ ek click = full-page redirect flow (Chrome → account select → Allow →
+ wapas VEXA). */
  }
 };
 
@@ -2103,6 +2199,7 @@ const Auth={
  if(!confirm('Log out?'))return;
  try{if(typeof Local!=='undefined'&&V.uid)await Local.off()}catch(e){}
  try{sessionStorage.removeItem('vxUnlock')}catch(e){}
+ try{localStorage.removeItem('vexaMeCache')}catch(e){} /* v5.8.4: instant-connect cache clear */
  try{
  await db.ref('presence/'+V.uid).update({online:false,lastSeen:Date.now()});
  await auth.signOut();
@@ -2180,7 +2277,7 @@ const Rec={
  var devId='dev_'+(await V.sha(V.dev()+navigator.userAgent)).slice(0,16);
  var devSnap=await db.ref('devData/'+this.uid+'/devices/'+devId).get();
  this.deviceTrusted=devSnap.exists();
- V.g('rs1').classList.add('done');V.g('rl1').classList.add('done');V.g('rs2').classList.add('now');
+ V.g('rd1').classList.add('done');V.g('rl1').classList.add('done');V.g('rd2').classList.add('now');
  V.g('recS1').classList.add('hidden');V.g('recS2').classList.remove('hidden');
  if(!this.deviceTrusted)V.toast('warning','<svg><use href=#i-warn></use></svg> Device registered nahi — 6-hour rule. Pehle Help Center se "Device Lost" report karo.',7000);
  }catch(e){this.err('Error. Try again.')}
@@ -2195,7 +2292,7 @@ const Rec={
  if(!chk.exists())return this.err('Invalid recovery information.');
  var sh=await V.sha(sec);
  if(chk.val().secHash!==sh)return this.err('Invalid recovery information.');
- V.g('rs2').classList.add('done');V.g('rl2').classList.add('done');V.g('rs3').classList.add('now');
+ V.g('rd2').classList.add('done');V.g('rl2').classList.add('done');V.g('rd3').classList.add('now');
  V.g('recS2').classList.add('hidden');V.g('recS3').classList.remove('hidden');
  }catch(e){this.err('Error.')}
  },
@@ -2453,11 +2550,11 @@ const Follow={
  h='<button class="btn bp bbk mb8" id="acceptAllB" onclick="Follow.acceptAll()"> Accept ALL ('+total+')</button>';
  s.forEach(function(c){
  var k=c.key;
- h+='<div class="urow" id="fr-'+k+'"><div class="uinf"><div class="unm">Loading…</div></div><div style="display:flex;gap:6px"><button class="btn bp bsm" onclick="Follow.accept(\''+k+'\',this)"></button><button class="btn bds2 bsm" onclick="Follow.reject(\''+k+'\',this)"></button></div></div>';
+ h+='<div class="urow" id="fr-'+k+'"><div class="uinf"><div class="unm">Loading…</div></div><div style="display:flex;gap:6px"><button class="btn bp bsm" onclick="Follow.accept(\''+k+'\',this)"> Accept</button><button class="btn bds2 bsm" onclick="Follow.reject(\''+k+'\',this)"> Reject</button></div></div>';
  V.pubUser(k).then(function(us){
  var u=us||{displayName:'User',username:k};
  var row=document.getElementById('fr-'+k);
- if(row)row.innerHTML=V.ava(u,'sm')+'<div class="uinf"><div class="unm">'+V.esc(u.displayName||'User')+'</div><div class="uun">@'+(u.username||'')+'</div></div><div style="display:flex;gap:6px"><button class="btn bp bsm" onclick="Follow.accept(\''+k+'\',this)"></button><button class="btn bds2 bsm" onclick="Follow.reject(\''+k+'\',this)"></button></div>';
+ if(row)row.innerHTML=V.ava(u,'sm')+'<div class="uinf"><div class="unm">'+V.esc(u.displayName||'User')+'</div><div class="uun">@'+(u.username||'')+'</div></div><div style="display:flex;gap:6px"><button class="btn bp bsm" onclick="Follow.accept(\''+k+'\',this)"> Accept</button><button class="btn bds2 bsm" onclick="Follow.reject(\''+k+'\',this)"> Reject</button></div>';
  });
  });
  }
@@ -2542,7 +2639,7 @@ const Profile={
  var mainBtns='',row2='';
  if(own){
  mainBtns='<button class="btn bg" onclick="Profile.edit()"><svg><use href=#i-edit></use></svg> Edit</button><button class="btn bg" onclick="Follow.requests()"><svg><use href=#i-mail></use></svg> Requests</button>';
- row2='<div class="pfa2"><button class="bico" onclick="Profile.render(V.uid);V.toast(\'info\',\'Profile refreshed \')" title="Reload"></button><button class="bico" onclick="Profile.designPicker()" title="Profile Design"><svg><use href=#i-themes></use></svg></button><button class="bico" onclick="Profile.share()" title="Profile share karo"><svg><use href=#i-link></use></svg></button><button class="bico" onclick="Rec.openCodes()" title="Remember Codes"><svg><use href=#i-key></use></svg></button><button class="bico" onclick="Settings.open()" title="Settings"><svg><use href=#i-gear></use></svg></button><button class="bico" onclick="Auth.logout()" title="Logout"><svg><use href=#i-power></use></svg></button></div>';
+ row2='<div class="pfa2"><button class="bico" onclick="Profile.render(V.uid);V.toast(\'info\',\'Profile refreshed \')" title="Reload"><svg><use href=#i-refresh></use></svg></button><button class="bico" onclick="Profile.designPicker()" title="Profile Design"><svg><use href=#i-themes></use></svg></button><button class="bico" onclick="Profile.share()" title="Profile share karo"><svg><use href=#i-link></use></svg></button><button class="bico" onclick="Rec.openCodes()" title="Remember Codes"><svg><use href=#i-key></use></svg></button><button class="bico" onclick="Settings.open()" title="Settings"><svg><use href=#i-gear></use></svg></button><button class="bico" onclick="Auth.logout()" title="Logout"><svg><use href=#i-power></use></svg></button></div>';
  }else if(blockedMe){
  mainBtns='<button class="btn bds2" disabled><svg><use href=#i-ban></use></svg> Aap block ho</button>';
  }else if(blk){
@@ -2605,7 +2702,8 @@ const Profile={
  var last=(ps[0]&&ps[0].val())||0;
  var showOn=!!ps[1];
  var el=document.getElementById('pOnLine');
- if(el)el.textContent=(showOn?(last?'<i class=dt-g></i> Active '+V.timeAgo(last):'<i class=dt-g></i> Online'):'<i class=dt-w></i> Hidden')
+ /* FIX(dt-g): textContent HTML ko raw text dikhata tha — ab innerHTML */
+ if(el)el.innerHTML=(showOn?(last?'<i class=dt-g></i> Active '+V.timeAgo(last):'<i class=dt-g></i> Online'):'<i class=dt-w></i> Hidden')
  +(own&&u.devices?' · <svg><use href=#i-monitor></use></svg> '+Object.keys(u.devices).length+' device(s)':'');
  if(!u.profilePhoto){
  var cached=Profile._avaCache[uid];
@@ -2823,7 +2921,7 @@ const Profile={
  V.mOpen('Edit Profile',
  '<div class="fld"><label class="flbl">Display Name</label><input class="inp" id="edName" maxlength="30" value="'+V.esc(me.displayName||'')+'"></div>'
  +'<div class="fld"><label class="flbl">Username</label><div class="iwrap"><span class="iico">@</span><input class="inp" id="edUname" maxlength="20" value="'+V.esc(me.username||'')+'" oninput="Auth.checkEditUname()"></div><div class="ferr" id="edUnErr"></div><div class="fok" id="edUnOk"> Username available</div><div class="fhint">7-day cooldown · old username 30 days reserved</div></div>'
- +'<div class="fld"><label class="flbl">Bio</label><textarea class="txta" id="edBio" maxlength="150">'+V.esc(me.bio||'')+'</textarea><div class="ccount"><span id="edBioC">'+(me.bio||'').length+'</span>/150</div></div>'
+ +'<div class="fld"><label class="flbl">Bio</label><textarea class="txta" id="edBio" maxlength="150">'+V.esc(me.bio||'')+'</textarea><div class="emobar"><button type="button" class="ebtn" onclick="ChatUI._bioEmo(\'😀\')" aria-label="Emoji grin">😀</button><button type="button" class="ebtn" onclick="ChatUI._bioEmo(\'😂\')" aria-label="Emoji joy">😂</button><button type="button" class="ebtn" onclick="ChatUI._bioEmo(\'❤️\')" aria-label="Emoji heart">❤️</button><button type="button" class="ebtn" onclick="ChatUI._bioEmo(\'🔥\')" aria-label="Emoji fire">🔥</button><button type="button" class="ebtn" onclick="ChatUI._bioEmo(\'👍\')" aria-label="Emoji thumb">👍</button><button type="button" class="ebtn" onclick="ChatUI._bioEmo(\'🎉\')" aria-label="Emoji party">🎉</button></div><div class="ccount"><span id="edBioC">'+(me.bio||'').length+'</span>/150</div></div>'
  +'<div class="fld"><label class="flbl"><svg><use href=#i-link></use></svg> Social Links (optional)</label><div class="sgrid">'
  +'<div class="fld"><label class="flbl"><svg><use href=#i-camera></use></svg> Instagram</label><input class="inp" id="soc_instagram" placeholder="username ya link" value="'+V.esc((me.social&&me.social.instagram&&me.social.instagram.url)||'')+'"></div>'
  +'<div class="fld"><label class="flbl">▶ YouTube</label><input class="inp" id="soc_youtube" placeholder="channel ya link" value="'+V.esc((me.social&&me.social.youtube&&me.social.youtube.url)||'')+'"></div>'
@@ -3155,7 +3253,7 @@ const Posts={
  },
  comments:function(id){
  V.mOpen('Comments','<div id="cmTotal" class="stit" style="margin:0 0 8px"><svg><use href=#i-chat></use></svg> Loading…</div><div id="cmL"><div class="spn" style="margin:18px auto"></div></div>'
- +'<div style="display:flex;gap:8px;margin-top:13px"><input class="inp" id="cmI" placeholder="Add a comment..." maxlength="300"><button class="bico ok" id="cmS"></button></div>');
+ +'<div class="emobar"><button type="button" class="ebtn" onclick="ChatUI._cmEmo(\'😀\')" aria-label="Emoji grin">😀</button><button type="button" class="ebtn" onclick="ChatUI._cmEmo(\'😂\')" aria-label="Emoji joy">😂</button><button type="button" class="ebtn" onclick="ChatUI._cmEmo(\'❤️\')" aria-label="Emoji heart">❤️</button><button type="button" class="ebtn" onclick="ChatUI._cmEmo(\'🔥\')" aria-label="Emoji fire">🔥</button><button type="button" class="ebtn" onclick="ChatUI._cmEmo(\'👍\')" aria-label="Emoji thumb">👍</button><button type="button" class="ebtn" onclick="ChatUI._cmEmo(\'🎉\')" aria-label="Emoji party">🎉</button></div>' +'<div style="display:flex;gap:8px;margin-top:13px"><input class="inp" id="cmI" placeholder="Add a comment..." maxlength="300"><button class="bico ok" id="cmS"><svg><use href=#i-send></use></svg></button></div>');
  var list=V.g('cmL');
  try{if(V._cmUnsub){V._cmUnsub();V._cmUnsub=null}}catch(e){}
  var cbn=db.ref('comments/'+id).on('value',async function(s){
@@ -3541,7 +3639,7 @@ const Reels={
  }
  var w=document.createElement('div');
  w.id='rvw';
- w.innerHTML='<div class="rv-top"><button type="button" class="rv-x" onclick="Reels.close()" aria-label="Close"></button><div class="rv-tt"><svg><use href=#i-reel></use></svg> Reels</div></div>'
+ w.innerHTML='<div class="rv-top"><button type="button" class="rv-x" onclick="Reels.close()" aria-label="Close"><svg><use href=#i-close></use></svg></button><div class="rv-tt"><svg><use href=#i-reel></use></svg> Reels</div></div>'
  +'<div class="rv-track" id="rvTrack">'+cells+'</div>';
  document.body.appendChild(w);
  document.body.classList.add('rvlock');
@@ -3759,7 +3857,8 @@ const ChatUI={
  var ps=null;
  try{ps=(await db.ref('presence/'+this.peerUid).get()).val()}catch(e){}
  function setSt(){
- V.g('cvSt').textContent=on?(ps&&ps.online?'<i class=dt-g></i> Online':(ps&&ps.lastSeen?'Seen '+V.timeAgo(ps.lastSeen):'')):'';
+ /* FIX(dt-g): textContent HTML ko raw text dikhata tha — ab innerHTML */
+ V.g('cvSt').innerHTML=on?(ps&&ps.online?'<i class=dt-g></i> Online':(ps&&ps.lastSeen?'Seen '+V.timeAgo(ps.lastSeen):'')):'';
  V.g('cvSt').className='chs'+(on&&ps&&ps.online?' on':'');
  }
  setSt();
@@ -3786,6 +3885,8 @@ const ChatUI={
  });
  }
  V.g('chatV').classList.add('open');
+ /* v5.9.2: desktop pe side panels collapse (chat full-width) — CSS body.thread-open */
+ try{document.body.classList.add('thread-open')}catch(e){}
  V.g('feye').classList.add('show');
  this.listenMsgs();
  this.emojiInit();
@@ -3837,7 +3938,8 @@ const ChatUI={
  var reacs='';
  if(m.reactions){var parts=[];for(var k in m.reactions){if(m.reactions[k])parts.push(V.esc(String(m.reactions[k]).slice(0,8)))}reacs=parts.join('')} /* <svg><use href=#i-lock></use></svg>v5 SEC-05 */
  var meta=V.clock(m.createdAt);
- if(meM)meta+='<span class="tick'+(m.seen?' rd':'')+'">'+(m.seen?'':'')+'</span>';
+ /* FIX: seen tick hamesha empty tha — ab sent=single check, seen=double check */
+ if(meM)meta+='<span class="tick'+(m.seen?' rd':'')+'"><svg><use href=#i-check></use></svg>'+(m.seen?'<svg><use href=#i-check></use></svg>':'')+'</span>';
  return '<div class="mrow '+(meM?'me':'them')+'" data-mid="'+id+'">'
  +'<div class="mbub" ondblclick="ChatUI.reactBar(\''+id+'\')">'
  +(m.replyToName?'<div class="mq" onclick="ChatUI.jump(\''+m.replyTo+'\')">↩ '+V.esc(m.replyToName)+': '+V.esc(m.replyToText||'')+'</div>':'')
@@ -3855,7 +3957,7 @@ const ChatUI={
  +(m.edited?'<span class="medt"> (edited)</span>':'')
  +'<div class="mmet">'+meta+'</div>'
  +(reacs?'<span class="mrea">'+reacs+'</span>':'')
- +'<span class="mrbar" id="rb-'+id+'"><span onclick="ChatUI.react(\''+id+'\',\'❤️\')">❤️</span><span onclick="ChatUI.react(\''+id+'\',\'👍\')">👍</span><span onclick="ChatUI.react(\''+id+'\',\'😂\')">😂</span><span onclick="ChatUI.react(\''+id+'\',\'🔥\')">🔥</span><span onclick="ChatUI.menu(\''+id+'\')">⋮</span></span>'
+ +'<span class="mrbar" id="rb-'+id+'"><span onclick="ChatUI.react(\''+id+'\',\'❤️\')">❤️</span><span onclick="ChatUI.react(\''+id+'\',\'👍\')">👍</span><span onclick="ChatUI.react(\''+id+'\',\'😂\')">😂</span><span onclick="ChatUI.react(\''+id+'\',\'🔥\')">🔥</span><span onclick="ChatUI.react(\''+id+'\',\'😮\')">😮</span><span onclick="ChatUI.react(\''+id+'\',\'😢\')">😢</span><span onclick="ChatUI.react(\''+id+'\',\'🎉\')">🎉</span><span onclick="ChatUI.menu(\''+id+'\')">⋮</span></span>'
  +'</div></div>';
  },
 
@@ -3940,22 +4042,326 @@ const ChatUI={
  },
  grow:function(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px'},
 
+ /* ═══ EMOJI PICKER v2 — REAL unicode emojis (pehle broken <svg> icons jate the
+ jo message me blank dikhte the). Categories + tabs, sab devices pe render. ═══ */
+ EMOJIS:{
+ '😀':['😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','😚','😙','🥲','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','🤥','😌','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','😵','🤯','🤠','🥸','😎','🤓','🧐','😕','😟','🙁','☹','️','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿','💀','☠','️','💩','🤡','👹','👺','👻','👽','🤖','😺','😸','😹','😻','😼','😽','🙀','😿','😾','🙈','🙉','🙊'],
+ '👋':['👋','🤚','🖐','️','✋','🖖','👌','🤌','🤏','✌','️','🤞','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝','️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','✍','️','💅','🤳','💪','🦾','🦵','🦶','👂','🦻','👃','🧠','🫀','🫁','🦷','🦴','👀','👁','️','👅','👄','🫦','👶','🧒','👦','👧','🧑','👱','👨','🧔','👩','🧓','👴','👵','🙍','🙎','🙅','🙆','💁','🙋','🧏','🙇','🤦','🤷'],
+ '❤️':['❤','️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣','️','💕','💞','💓','💗','💖','💘','💝','💟','♥','️','💌','💋','🫶','👩','‍','❤','️','‍','👨','👨','‍','❤','️','‍','👨','👩','‍','❤','️','‍','👩','💐','🌹','🥀','🌷','🌸','🌺','🌼','🌻','💮','🪷'],
+ '🐾':['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐻','‍','❄','️','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🙈','🙉','🙊','🐒','🐔','🐧','🐦','🐤','🐣','🐥','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🪲','🕷','️','🦂','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦞','🦀','🐡','🐠','🐟','🐬','🐳','🐋','🦈','🐊','🐅','🐆','🦓','🦍','🦧','🐘','🦛','🦏','🐪','🐫','🦒','🦘','🐃','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐩','🦮','🐈','🐓','🦃','🦚','🦜','🦢','🕊','️','🐇','🦝','🦨','🦡','🦫','🦦','🦥','🐿','️','🦔','🌵','🌲','🌳','🌴','🌱','🌿','☘','️','🍀','🎍','🍃','🍂','🍁','🍄'],
+ '🍔':['🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🌶','️','🫑','🌽','🥕','🧄','🧅','🥔','🍠','🥐','🥯','🍞','🥖','🥨','🧀','🥚','🍳','🧈','🥞','🧇','🥓','🥩','🍗','🍖','🌭','🍔','🍟','🍕','🫓','🥪','🥙','🧆','🌮','🌯','🫔','🥗','🥘','🫕','🥫','🍝','🍜','🍲','🍛','🍣','🍱','🥟','🦪','🍤','🍙','🍚','🍘','🍥','🥠','🥮','🍢','🍡','🍧','🍨','🍦','🥧','🧁','🍰','🎂','🍮','🍭','🍬','🍫','🍿','🍩','🍪','🌰','🥜','🍯','🥛','🍼','☕','🍵','🧃','🥤','🧋','🍶','🍺','🍻','🥂','🍷','🥃','🍸','🍹','🧉'],
+ '⚽':['⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🥏','🎱','🏓','🏸','🏒','🏑','🥍','🥊','🥋','⛳','🏹','🎣','🤿','🥇','🥈','🥉','🏆','🏅','🎖','️','🎮','🕹','️','🎲','🧩','🎯','🎳','🎭','🎨','🎪','🤹','♟','️','🎴','🀄','🎤','🎧','🎸','🎹','🥁','🎻','🎺','🎷','🪘','🎬','🎆','🎇','🪩','🛹','🛼','⛸','️','🎿','⛷','️','🏂','🏋','️','🤸','🤺','🏇','🧘','🏊','🏄','🚴','🚵'],
+ '✈️':['🚗','🚕','🚙','🚌','🚎','🏎','️','🚓','🚑','🚒','🚐','🛻','🚚','🚛','🚜','🛵','🏍','️','🚲','🛴','🚨','🚔','🚍','🚘','🚖','🚡','🚠','🚟','🚃','🚋','🚞','🚝','🚄','🚅','🚈','🚂','🚆','🚇','🚊','🚉','✈','️','🛫','🛬','🛩','️','💺','🛰','️','🚀','🛸','🚁','🛶','⛵','🚤','🛥','️','🚢','⚓','⛽','🚧','🚦','🚥','🗺','️','🧭','🗻','⛰','️','🏔','️','🌋','🏝','️','🏖','️','🏜','️','🌄','🌅','🌆','🌇','🌃','🌉','🌌','🏙','️','🏠','🏡','🏢','🏥','🏦','🏨','🏪','🏫','🏛','️','⛪','🕌','🛕','🕍','⛩','️','🕋','⛲','⛺','🌁'],
+ '💡':['⌚','📱','📲','💻','⌨','️','🖥','️','🖨','️','🖱','️','🖲','️','💽','💾','💿','📀','📷','📸','📹','🎥','📞','☎','️','📟','📠','📺','📻','🎙','️','⏰','🕰','️','⌛','⏳','📡','🔋','🔌','💡','🔦','🕯','️','🗑','️','🛢','️','💸','💵','💴','💶','💷','💰','💳','🧾','💎','⚖','️','🧰','🔧','🔨','⚒','️','🛠','️','⛏','️','🪛','🔩','⚙','️','🧱','⛓','️','🧲','🔫','💣','🧨','🪓','🔪','🗡','️','⚔','️','🛡','️','🚬','⚰','️','⚱','️','🔮','📿','🧿','💈','🔭','🔬','💊','💉','🩹','🩺','🩻','🚪','🛗','🪞','🪟','🛏','️','🛋','️','🪑','🚽','🚿','🛁','🧴','🧷','🧹','🧺','🧻','🧼','🪥','🧽','🧯','🛒','🔑','🗝','️','👑','🎓','🎒','👓','🕶','️','🧢','👕','👖','🧣','🧤','🧦','👗','👘','👰','🤵','👠','👡','👟','🥾','🌂','🪭','🪄','🧵','🪡','🛍','️','🛎','️'],
+ '✨':['✨','⭐','🌟','💫','⚡','☄','️','💥','🔥','🌈','☀','️','🌤','️','⛅','🌥','️','🌦','️','🌧','️','⛈','️','🌩','️','🌨','️','❄','️','☃','️','⛄','🌬','️','💨','🌪','️','🌫','️','🌊','💧','💦','☔','☂','️','🟣','🔵','🟢','🟡','🟠','🔴','🟤','⚫','⚪','🟪','🟦','🟩','🟨','🟧','🟥','🟫','⬛','⬜','🔔','🔕','🎼','🎵','🎶','💯','✅','☑','️','✔','️','❌','❎','❗','❕','❓','❔','⁉','️','‼','️','💤','💬','🗯','️','💭','🕳','️','➕','➖','➗','✖','️','♾','️','⚠','️','🚸','🔱','⚜','️','🔰','♻','️','🆚','🆕','🆗','🆒','🆙','⬆','️','⬇','️','⬅','️','➡','️','↗','️','↘','️','↖','️','↙','️','↕','️','↔','️','🔀','🔁','🔂','🔄','🔃','🔖','🔗','🈶','🈚'],
+ '🚩':['🚩','🏳','️','🏴','🏳','️','‍','🌈','✴','️','✳','️','❇','️','🇮','🇳','🇺','🇸','🇬','🇧','🇯','🇵','🇰','🇷','🇨','🇳','🇧','🇷','🇩','🇪','🇫','🇷','🇮','🇹','🇪','🇸','🇷','🇺','🇦','🇪','🇸','🇦','🇵','🇰','🇧','🇩','🇳','🇵','🇱','🇰','🇦','🇫','🇮','🇷','🇮','🇶','🇹','🇷','🇪','🇬','🇳','🇬','🇿','🇦','🇰','🇪','🇨','🇦','🇲','🇽','🇦','🇷','🇦','🇺','🇳','🇿','🇸','🇬','🇲','🇾','🇹','🇭','🇵','🇭','🇮','🇩','🇻','🇳','🇮','🇪','🇳','🇱','🇨','🇭','🇸','🇪','🇳','🇴','🇩','🇰','🇫','🇮','🇵','🇱','🇺','🇦','🇬','🇷','🇵','🇹','🇧','🇪','🇦','🇹','🇭','🇺','🇷','🇴','🇨','🇱','🇨','🇴','🇵','🇪']
+ },
+ /* emoji search keywords — English + Hinglish */
+ EMOJI_CAT_KW:{
+ '😀':'face smiley emotion happy sad angry hasna rona gussa smile mood expression feel',
+ '👋':'hand gesture people body haath point clap wave pray thumbs finger namaste',
+ '❤️':'heart love dil pyar romance valentine flowers phool couple crush',
+ '🐾':'animal pet nature janwar dog cat bird zoo wildlife pashu jungle',
+ '🍔':'food drink fruit khana pane pizza burger chai coffee sweet mithai eat',
+ '⚽':'sport game khel activities music sing play medal win cricket football',
+ '✈️':'travel transport vehicle place gaadi car train plane trip safari building ghar',
+ '💡':'object tech device work phone computer light cheez tool office shopping clothes kapde',
+ '✨':'symbol sign star music arrow direction attention notification color nishan',
+ '🚩':'flag country jhanda desh marker nationalism'
+ },
+ EMOJI_KW:{
+ '😀':'grinning smile happy khush',
+ '😃':'smiley open happy',
+ '😄':'grin laugh smile',
+ '😁':'beam grin',
+ '😆':'laugh lol haha funny',
+ '😅':'sweat laugh nervous',
+ '🤣':'rofl rolling laugh funny hasna',
+ '😂':'joy laugh lol funny hasna rona',
+ '🙂':'slight smile',
+ '🙃':'upside down sarcasm',
+ '😉':'wink flirt',
+ '😊':'blush smile shy warm',
+ '😇':'angel innocent halo',
+ '🥰':'in love hearts pyar',
+ '😍':'heart eyes love crush pyar',
+ '🤩':'starstruck wow excited',
+ '😘':'kiss chumma pappi',
+ '😋':'yum tasty khaana',
+ '😜':'wink tongue playful',
+ '🤪':'zany crazy pagal',
+ '🤑':'money rich paise',
+ '🤗':'hug jhappi',
+ '🤭':'giggle oops',
+ '🤫':'shush secret chup',
+ '🤔':'thinking soch hmm',
+ '🤨':'eyebrow suspicious',
+ '😒':'unamused annoyed bored',
+ '🙄':'eyeroll whatever',
+ '😬':'grimace awkward',
+ '😌':'relieved calm',
+ '😔':'pensive sad udaas',
+ '😴':'sleep zzz so',
+ '😷':'mask sick bimaar',
+ '🤒':'fever sick temperature',
+ '🤕':'hurt injured bandage',
+ '🤢':'nausea gross sick',
+ '🥵':'hot heat garam sweating',
+ '🥶':'cold freezing thand',
+ '🥴':'woozy dizzy drunk',
+ '🤯':'mindblown shocked explosion',
+ '🥳':'party celebrate birthday',
+ '😎':'cool sunglasses swag',
+ '🤓':'nerd geek',
+ '🧐':'inspect monocle curious',
+ '😟':'worried worried chinta',
+ '🙁':'frown sad',
+ '😢':'cry sad rona udaas',
+ '😭':'sob cry loudly rona',
+ '😤':'triumph angry gussa steam',
+ '😠':'angry gussa mad',
+ '😡':'rage angry red gussa',
+ '🤬':'swear abuse cursing',
+ '😱':'scream scared fear dar',
+ '😨':'fearful scared dara',
+ '🥺':'pleading puppy request vinti',
+ '😳':'flushed shy embarrassed sharam',
+ '😮':'wow surprised surprised',
+ '😲':'astonished shocked',
+ '🙈':'monkey shy dekh nahi',
+ '👻':'ghost bhoot halloween',
+ '💀':'skull dead maut',
+ '👽':'alien ufo space',
+ '🤖':'robot ai bot',
+ '💩':'poop funny',
+ '🤡':'clown joke joker',
+ '👋':'wave hello hi bye',
+ '👏':'clap applause taali shabash',
+ '🙌':'raised hands hooray praise',
+ '🤝':'handshake deal milibhag',
+ '🙏':'pray namaste thanks dhanyavad',
+ '👍':'thumbsup like good ok theek',
+ '👎':'thumbsdown dislike bad',
+ '👊':'fist punch bump',
+ '💪':'muscle strong flex power taaqat',
+ '👀':'eyes watch look dekh',
+ '🫶':'heart hands love pyar',
+ '🤳':'selfie',
+ '✍️':'writing likh sign',
+ '❤️':'heart red love pyar dil',
+ '💔':'brokenheart sad breakup toota',
+ '💕':'twohearts love',
+ '💖':'sparkling heart love',
+ '💘':'cupid valentine arrow',
+ '💐':'bouquet gift flowers',
+ '🌹':'rose gulab romance',
+ '🌸':'blossom spring sakura',
+ '🌻':'sunflower surajmukhi',
+ '🪷':'lotus kamal',
+ '🐶':'dog puppy kutta',
+ '🐱':'cat billi meow',
+ '🐭':'mouse rat chuuha',
+ '🐰':'rabbit bunny khargosh',
+ '🦊':'fox lomdi',
+ '🐻':'bear bhalu',
+ '🐼':'panda',
+ '🦁':'lion sher',
+ '🐯':'tiger bagh sher',
+ '🐮':'cow gaay',
+ '🐷':'pig suar',
+ '🐸':'frog mendak',
+ '🐵':'monkey bandar',
+ '🦄':'unicorn magical',
+ '🦋':'butterfly titli',
+ '🐢':'turtle kachhua',
+ '🐍':'snake saamp',
+ '🐬':'dolphin',
+ '🦈':'shark',
+ '🐘':'elephant haathi',
+ '🦜':'parrot tota',
+ '🕊️':'peace dove kabutar',
+ '🍕':'pizza',
+ '🍔':'burger',
+ '🍟':'fries',
+ '🍜':'noodles ramen',
+ '🍣':'sushi',
+ '🍩':'donut',
+ '🎂':'birthday cake cake',
+ '🍰':'cake pastry',
+ '🍫':'chocolate',
+ '🍦':'icecream',
+ '☕':'coffee cafe',
+ '🍵':'tea chai',
+ '🥤':'drink soda',
+ '🥭':'mamba aam mango',
+ '🍉':'tarbooz watermelon',
+ '🥮':'mooncake',
+ '⚽':'football soccer',
+ '🏏':'cricket batball',
+ '🏀':'basketball',
+ '🎾':'tennis',
+ '🎮':'gaming game controller',
+ '🕹️':'arcade joystick',
+ '🏆':'trophy champion winner jeet',
+ '🥇':'gold medal first',
+ '🎯':'target dart bullseye',
+ '🎲':'dice ludo random',
+ '🎤':'microphone sing gaana',
+ '🎧':'headphones music sun',
+ '🎸':'guitar music',
+ '🎹':'piano keyboard music',
+ '🥁':'drum dhol',
+ '🎬':'movie film cinema',
+ '🛹':'skateboard',
+ '🏋️':'gym workout weightlifting',
+ '🧘':'yoga meditation',
+ '🏊':'swim swimming tairna',
+ '🏄':'surfing',
+ '🚴':'cycling cycle',
+ '✈️':'airplane flight travel plane',
+ '🚗':'car gaadi',
+ '🚌':'bus',
+ '🚲':'cycle bicycle bicycle',
+ '🚂':'train rail gaadi',
+ '🛵':'scooter',
+ '🏍️':'motorcycle bike',
+ '🚀':'rocket space launch',
+ '🚁':'helicopter',
+ '🚢':'ship cruise',
+ '🏝️':'island beach vacation chhutti',
+ '🏔️':'mountain pahad',
+ '🗺️':'map naksha',
+ '🏠':'home house ghar',
+ '🕌':'mosque masjid',
+ '🛕':'temple mandir',
+ '⛪':'church',
+ '⛩️':'shrine torii',
+ '💻':'laptop computer work kaam',
+ '📱':'phone mobile cell',
+ '⌚':'watch time smartwatch',
+ '📷':'camera photo tasveer',
+ '🔋':'battery power charge',
+ '💡':'bulb idea light',
+ '🔌':'plug electric',
+ '💰':'money bag paise paisa',
+ '💳':'card payment pay',
+ '💎':'diamond heera gem',
+ '🔑':'key chaabi unlock',
+ '🔒':'lock band locked',
+ '📌':'pin marker',
+ '❌':'cross wrong no galat',
+ '❗':'important important exclamation',
+ '❓':'question sawal doubt',
+ '🆗':'ok okay',
+ '💬':'chat message comment baat',
+ '🧿':'nazar evileye protection',
+ '🕉️':'om hindu aum',
+ '🪔':'diya lamp diwali',
+ '👑':'crown king raja raj',
+ '🎓':'graduation degree padhai',
+ '🎒':'bag backpack school',
+ '👓':'glasses chashma',
+ '✨':'sparkles magic shine new',
+ '⭐':'star sitara',
+ '🌟':'glowstar shining',
+ '🔥':'fire lit hot aag trending',
+ '🌈':'rainbow',
+ '🌙':'moon chand raat night',
+ '☀️':'sun suraj day din',
+ '💧':'water drop paani',
+ '❄️':'snow winter thand barf',
+ '💯':'hundred perfect full score',
+ '💣':'bomb blast',
+ '🎁':'gift present tohfa',
+ '🎉':'party celebrate congrats badhai jashn',
+ '🎊':'confetti celebrate',
+ '🎈':'balloon',
+ '🪩':'disco party ball',
+ '⚡':'lightning bijli flash power',
+ '🎆':'fireworks diwali',
+ '💢':'anger gussa',
+ '🚩':'flag nishan',
+ '🇮🇳':'india bharat flag indian'
+ },
  emojiInit:function(){
- if(V.g('emoP').innerHTML)return;
- var es=' <svg><use href=#i-heart></use></svg> <svg><use href=#i-calm2></use></svg> <svg><use href=#i-gift></use></svg> <svg><use href=#i-check></use></svg> <svg><use href=#i-user></use></svg> <svg><use href=#i-fire></use></svg> <svg><use href=#i-heart></use></svg> <svg><use href=#i-spark></use></svg> <svg><use href=#i-gift></use></svg> <svg><use href=#i-games></use></svg> <svg><use href=#i-phone></use></svg> <svg><use href=#i-chat></use></svg> <svg><use href=#i-globe></use></svg> <svg><use href=#i-send></use></svg> <svg><use href=#i-moon></use></svg> <svg><use href=#i-music></use></svg> <svg><use href=#i-users></use></svg> <svg><use href=#i-eye></use></svg> <svg><use href=#i-heart></use></svg> <svg><use href=#i-heart></use></svg> <svg><use href=#i-star></use></svg>'.split(' ');
- var h='';
+ var p=V.g('emoP');if(!p||p.innerHTML)return;
+ this._emoCur='😀';
+ this._emoTab(p,'😀');
+ },
+ /* recently used — localStorage, top 24 */
+ _emoRecGet:function(){try{return JSON.parse(localStorage.getItem('vexa_emoRecent')||'[]')||[]}catch(e){return[]}},
+ _emoRecAdd:function(e){
+ try{
+ var r=this._emoRecGet().filter(function(x){return x!==e});
+ r.unshift(e);r=r.slice(0,24);
+ localStorage.setItem('vexa_emoRecent',JSON.stringify(r));
+ }catch(err){}
+ },
+ /* picker v3 — search + recent + 10 category tabs */
+ _emoTab:function(p,tab){
+ var keys=Object.keys(this.EMOJIS);
+ if(tab!=='🕘'&&keys.indexOf(tab)<0)tab=keys[0];
+ this._emoCur=tab;
+ var h='<div class="emosearch"><input type="text" class="emoq" id="emoQ" placeholder="Emoji search — angrezi ya hindi" oninput="ChatUI._emoSearch(this.value)"></div>';
+ h+='<div class="emotabs">';
+ h+='<button type="button" class="emotab'+(tab==='🕘'?' sel':'')+'" title="Recently used" onclick="ChatUI._emoTab(V.g(\'emoP\'),\'🕘\')">🕘</button>';
+ for(var t=0;t<keys.length;t++)h+='<button type="button" class="emotab'+(keys[t]===tab?' sel':'')+'" onclick="ChatUI._emoTab(V.g(\'emoP\'),\''+keys[t]+'\')">'+keys[t]+'</button>';
+ h+='</div><div class="emogrid" id="emoGrid">';
+ var es=(tab==='🕘')?this._emoRecGet():(this.EMOJIS[tab]||[]);
+ if(!es.length)es=this.EMOJIS['😀'].slice(0,32);
  for(var i=0;i<es.length;i++)h+='<span onclick="ChatUI.ins(\''+es[i]+'\')">'+es[i]+'</span>';
- V.g('emoP').innerHTML=h;
+ h+='</div>';
+ p.innerHTML=h;
  },
- emoji:function(){this.emojiInit();V.g('emoP').classList.toggle('open')},
- ins:function(e){V.g('cInput').value+=e;V.g('cInput').focus()},
- gif:function(){
- var g=['<svg><use href=#i-games></use></svg>','<svg><use href=#i-target></use></svg>','','','','<svg><use href=#i-fire></use></svg>','<svg><use href=#i-warn></use></svg>','<svg><use href=#i-star></use></svg>','','<svg><use href=#i-gift></use></svg>','','','<svg><use href=#i-calm2></use></svg>','<svg><use href=#i-cpu></use></svg>','<svg><use href=#i-send></use></svg>','','','','<svg><use href=#i-music></use></svg>','','','','<svg><use href=#i-gift></use></svg>',''];
+ _emoSearch:function(q){
+ var g=V.g('emoGrid');if(!g)return;
+ q=(q||'').toLowerCase().trim();
+ if(!q){this._emoTab(V.g('emoP'),this._emoCur||'😀');return}
+ if(!this._emoKW)this._emoKW=this._emoBuildKW();
+ var terms=q.split(/\s+/);
+ var hits=[];
+ for(var i=0;i<this._emoKW.length&&hits.length<120;i++){
+ var w=this._emoKW[i],ok=true;
+ for(var j=0;j<terms.length;j++){if(w.k.indexOf(terms[j])<0){ok=false;break}}
+ if(ok)hits.push(w.e);
+ }
+ if(!hits.length){g.innerHTML='<div class="emono">Koi emoji nahi mila — dusra shabd try karo</div>';return}
  var h='';
- for(var i=0;i<g.length;i++)h+='<div class="pgi" style="display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer" onclick="ChatUI.stick(\''+g[i]+'\')">'+g[i]+'</div>';
- V.mOpen('Stickers','<div class="pgrid" style="grid-template-columns:repeat(4,1fr)">'+h+'</div>');
+ for(var i2=0;i2<hits.length;i2++)h+='<span onclick="ChatUI.ins(\''+hits[i2]+'\')">'+hits[i2]+'</span>';
+ g.innerHTML=h;
  },
- stick:function(x){V.mClose();this.pushTo(this.peerUid,'［GIF］'+x)},
+ _emoBuildKW:function(){
+ var kw=[],seen={};
+ for(var cat in this.EMOJIS){
+ var ck=this.EMOJI_CAT_KW[cat]||'';
+ var es=this.EMOJIS[cat];
+ for(var i=0;i<es.length;i++){
+ var e=es[i];
+ if(seen[e])continue;
+ seen[e]=1;
+ kw.push({e:e,k:((this.EMOJI_KW[e]||'')+' '+ck).toLowerCase()});
+ }
+ }
+ return kw;
+ },
+ emoji:function(){var p=V.g('emoP');if(!p)return;this.emojiInit();p.classList.toggle('open')},
+ /* EMOJI-QUICK: comment/bio inputs ke liye quick-bar helpers */
+ _cmEmo:function(e){var i=V.g('cmI');if(i){i.value+=e;i.focus()}},
+ _bioEmo:function(e){var t=V.g('edBio');if(t){t.value+=e;t.focus();var c=V.g('edBioC');if(c)c.textContent=t.value.length}},
+ ins:function(e){
+ this._emoRecAdd(e);
+ var inp=V.g('cInput');if(!inp)return;
+ inp.value+=e;inp.focus();
+ },
+ /* STICKERS v2 — pehle message me raw <svg> HTML jata tha jo blank/break
+ dikhta tha. Ab sirf real emoji-art text jata hai — sab jagah render hota hai. */
+ gif:function(){
+ var g=['😂','😂😂😂','🤣🤣🤣','😅😅','😭😭😭','😭','🥹','😍','😍😍😍','🥰🥰🥰','😘','😊😊😊','🙂','🙃','❤️','❤️❤️❤️','💔','💖','💕','🫶','🫶🫶','🔥','🔥🔥🔥','💯','💯💯💯','👍','👍👍','👎','👏','👏👏👏','🙌','🙏','🙏🙏🙏','🤝','💪','💪💪','👀','😎','🤓','🤩','🥳','🎉','🎉🎉🎉','🎊','🎂','🎁','🤯','😱','😮','😴','🤔','🤔🤔','🫡','👻','💀','💀💀💀','👽','🤖','💩','🤡','🥺','😇','😈','😤','😡','🤗','🫂','🥶','🥵','💃','🕺','🤦','🤷','🍕','🍔','🍟','☕','🍩','🍫','🍺','🎮','🕹️','🎧','🎸','⚽','🏏','🏆','🚀','🛸','⭐','🌟','✨','🌙','☀️','🌈','⚡','🧿','🕉️','🪔'];
+ var h='';
+ for(var i=0;i<g.length;i++)h+='<div class="pgi" style="display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;padding:8px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--bd)" onclick="ChatUI.stick(\''+g[i]+'\')">'+g[i]+'</div>';
+ V.mOpen('Stickers','<div class="pgrid" style="grid-template-columns:repeat(4,1fr);gap:8px">'+h+'</div>');
+ },
+ stick:function(x){V.mClose();this.pushTo(this.peerUid,x)},
 
  opts:function(){
  V.mOpen('Chat options',
@@ -4077,6 +4483,8 @@ const ChatUI={
  this.unsubs.forEach(function(fn){try{fn()}catch(e){}});
  this.unsubs=[];
  V.g('chatV').classList.remove('open');
+ /* v5.9.2: panels wapas (chat list view) */
+ try{document.body.classList.remove('thread-open')}catch(e){}
  V.g('feye').classList.remove('show');
  V.g('emoP').classList.remove('open');
  },
@@ -4105,10 +4513,23 @@ const ChatUI={
  var w=V.g('chatL');
  if(!w)return;
  var tab=this.tabC;
- w.innerHTML='<div class="spn" style="margin:20px auto"></div>';
+ /* v5.8.5 INSTANT LIST: pichla rendered list cache se TURANT paint — db background me refresh hota hai */
+ var _cc=null;try{_cc=JSON.parse(localStorage.getItem('vexaChatCache')||'null')}catch(e){}
+ var _hadCache=!!(_cc&&_cc.uid===V.uid&&_cc.tab===tab&&_cc.html);
+ if(_hadCache){w.innerHTML=_cc.html}
+ else{w.innerHTML='<div class="spn" style="margin:20px auto"></div>'}
  try{
  var arr=[];
- var idxS=await db.ref('chatIdx/'+V.uid+'/chats').get().catch(function(){return null});
+ var idxS=await Promise.race([
+ db.ref('chatIdx/'+V.uid+'/chats').get().catch(function(){return null}),
+ new Promise(function(res){setTimeout(function(){res('V585TO')},6000)})
+ ]);
+ if(idxS==='V585TO'){
+ /* v5.8.5: net slow — blank spinner kabhi nahi; cache ho to wo hi, warna Retry button */
+ if(!_hadCache){w.innerHTML='<div class="empo"><div class="ei"><svg><use href=#i-clock></use></svg></div><div class="et">Net slow — chats abhi load nahi hue</div><button class="exbtn" onclick="ChatUI.load()">↻ Retry</button></div>'}
+ else{try{V.toast('warning','Net slow — cached chats dikh rahe hain',4000)}catch(e){}}
+ return;
+ }
  if(idxS&&idxS.exists()&&idxS.numChildren()>0){
  var entries=[];
  idxS.forEach(function(x){entries.push({cid:x.key,peer:(x.val()&&x.val().peer)||null,at:(x.val()&&x.val().updatedAt)||0})});
@@ -4202,6 +4623,7 @@ const ChatUI={
  +'<div class="crb"><div class="crp">'+(c2.lastSender===V.uid?'You: ':'')+V.esc(c2.lastMessage||'Say hi ')+'</div>'+(un2?'<span class="cru">'+un2+'</span>':'')+'</div></div></div>';
  }
  w.innerHTML=h;
+ try{localStorage.setItem('vexaChatCache',JSON.stringify({uid:V.uid,tab:tab,html:h,t:Date.now()}))}catch(e){}
  }catch(e){
  console.error('chat load error:',e);
  w.innerHTML='<div class="empo"><div class="ei"><svg><use href=#i-warn></use></svg></div><div class="et">⚠️ Load failed</div><div class="ex sm mut">'+V.esc(e.message||'')+'</div></div>';
@@ -4293,9 +4715,9 @@ const Calls={
  },
  ctrl:function(phase){
  var c=V.g('cCtrl');if(!c)return;
- if(phase==='ringing'&&this.role==='caller'){c.innerHTML='<button class="ccb end" onclick="Calls.end()"></button>'}
- else if(phase==='ringing'&&this.role==='callee'){c.innerHTML='<button class="ccb acc" onclick="Calls.accept()"><svg><use href=#i-phone></use></svg></button><button class="ccb end" onclick="Calls.reject()"></button>'}
- else{c.innerHTML='<button class="ccb" id="mBtn" onclick="Calls.mute()"></button><button class="ccb" id="spkBtn" onclick="Calls.toggleSpeaker()"><svg><use href=#i-speaker></use></svg></button><button class="ccb end" onclick="Calls.end()"></button>'
+ if(phase==='ringing'&&this.role==='caller'){c.innerHTML='<button class="ccb end" onclick="Calls.end()"><svg><use href=#i-close></use></svg></button>'}
+ else if(phase==='ringing'&&this.role==='callee'){c.innerHTML='<button class="ccb acc" onclick="Calls.accept()"><svg><use href=#i-phone></use></svg></button><button class="ccb end" onclick="Calls.reject()"><svg><use href=#i-close></use></svg></button>'}
+ else{c.innerHTML='<button class="ccb" id="mBtn" onclick="Calls.mute()"><svg><use href=#i-mic></use></svg></button><button class="ccb" id="spkBtn" onclick="Calls.toggleSpeaker()"><svg><use href=#i-speaker></use></svg></button><button class="ccb end" onclick="Calls.end()"><svg><use href=#i-close></use></svg></button>'
  +(this.type==='video'?'<button class="ccb" id="cBtn" onclick="Calls.cam()"><svg><use href=#i-camera></use></svg></button><button class="ccb ss" id="ssB" onclick="Calls.shareScreen()" title="Screen share"><svg><use href=#i-monitor></use></svg></button>':'');
  }
  },
@@ -4451,7 +4873,7 @@ const Calls={
  },
  mute:function(){
  var t=this.stream&&this.stream.getAudioTracks()[0];
- if(t){t.enabled=!t.enabled;var b=V.g('mBtn');if(b){b.innerHTML=t.enabled?'':'<svg><use href=#i-mute></use></svg>';b.classList.toggle('off',!t.enabled)}}
+ if(t){t.enabled=!t.enabled;var b=V.g('mBtn');if(b){b.innerHTML=t.enabled?'<svg><use href=#i-mic></use></svg>':'<svg><use href=#i-mute></use></svg>';b.classList.toggle('off',!t.enabled)}}
  },
  cam:function(){
  var t=this.stream&&this.stream.getVideoTracks()[0];
@@ -5440,10 +5862,10 @@ const VexaLock={
  /* ── setup flow (Settings ▸ Privacy & Security ▸ App Lock) ── */
  setup:function(){
  if(this.enabled()){
- V.mOpen('<svg><use href=#i-lock></use></svg> App Lock','<div class="snote">App Lock <b>ON</b> hai — method: <b>'+this.mName()+'</b>.<br>App khulne par lock screen aayegi. Credential ka sirf <b>hash</b> device me save hota hai.</div><div class="srow" style="margin-top:10px" onclick="VexaLock.change()"><div class="sri"></div><div class="srf"><div class="srt">Change / naya '+this.mName()+'</div></div><div class="sra">›</div></div><div class="srow" onclick="VexaLock.disableAsk()"><div class="sri"><svg><use href=#i-ban></use></svg></div><div class="srf"><div class="srt">App Lock OFF karo</div><div class="srs">Purana '+this.mName()+' daal ke confirm hoga</div></div><div class="sra">›</div></div>');
+ V.mOpen('<svg><use href=#i-lock></use></svg> App Lock','<div class="snote">App Lock <b>ON</b> hai — method: <b>'+this.mName()+'</b>.<br>App khulne par lock screen aayegi. Credential ka sirf <b>hash</b> device me save hota hai.</div><div class="srow" style="margin-top:10px" onclick="VexaLock.change()"><div class="sri"><svg><use href=#i-key></use></svg></div><div class="srf"><div class="srt">Change / naya '+this.mName()+'</div></div><div class="sra">›</div></div><div class="srow" onclick="VexaLock.disableAsk()"><div class="sri"><svg><use href=#i-ban></use></svg></div><div class="srf"><div class="srt">App Lock OFF karo</div><div class="srs">Purana '+this.mName()+' daal ke confirm hoga</div></div><div class="sra">›</div></div>');
  return;
  }
- V.mOpen('<svg><use href=#i-lock></use></svg> App Lock — Method chuno','<div class="snote">Login ke baad app/site par lock lagega. Koi bhi method chuno — jab chahe settings se change/off kar sakte ho.</div><div class="srow" style="margin-top:10px" onclick="VexaLock.mk(\'pin\')"><div class="sri"></div><div class="srf"><div class="srt">PIN</div><div class="srs">4-6 digit number</div></div><div class="sra">›</div></div><div class="srow" onclick="VexaLock.mk(\'pass\')"><div class="sri"><svg><use href=#i-key></use></svg></div><div class="srf"><div class="srt">Password</div><div class="srs">Koi bhi password</div></div><div class="sra">›</div></div><div class="srow" onclick="VexaLock.mk(\'pat\')"><div class="sri"></div><div class="srf"><div class="srt">Pattern</div><div class="srs">3x3 dots — swipe pattern</div></div><div class="sra">›</div></div>');
+ V.mOpen('<svg><use href=#i-lock></use></svg> App Lock — Method chuno','<div class="snote">Login ke baad app/site par lock lagega. Koi bhi method chuno — jab chahe settings se change/off kar sakte ho.</div><div class="srow" style="margin-top:10px" onclick="VexaLock.mk(\'pin\')"><div class="sri"><svg><use href=#i-pin></use></svg></div><div class="srf"><div class="srt">PIN</div><div class="srs">4-6 digit number</div></div><div class="sra">›</div></div><div class="srow" onclick="VexaLock.mk(\'pass\')"><div class="sri"><svg><use href=#i-key></use></svg></div><div class="srf"><div class="srt">Password</div><div class="srs">Koi bhi password</div></div><div class="sra">›</div></div><div class="srow" onclick="VexaLock.mk(\'pat\')"><div class="sri"><svg><use href=#i-spark></use></svg></div><div class="srf"><div class="srt">Pattern</div><div class="srs">3x3 dots — swipe pattern</div></div><div class="sra">›</div></div>');
  },
  mk:function(m){
  this._newM=m;
@@ -5514,10 +5936,10 @@ const Settings={
  try{
  if(!V.uid||!auth.currentUser)return'';
  if(auth.currentUser.emailVerified){
- return '<div class="srow"><div class="sri"></div><div class="srf"><div class="srt">Email Verified</div><div class="srs">'+V.esc(me.email||'')+' — verified <svg><use href=#i-verified></use></svg></div></div></div>';
+ return '<div class="srow"><div class="sri"><svg><use href=#i-verified></use></svg></div><div class="srf"><div class="srt">Email Verified</div><div class="srs">'+V.esc(me.email||'')+' — verified <svg><use href=#i-verified></use></svg></div></div></div>';
  }
  return '<div class="srow" onclick="Auth.sendVerification()"><div class="sri"><svg><use href=#i-warn></use></svg></div><div class="srf"><div class="srt">Email NOT Verified — Send karo</div><div class="srs">Tap → verification email milega</div></div><div class="sra"><svg><use href=#i-mail></use></svg></div></div>'
- +'<div class="srow" onclick="Auth.checkVerification()"><div class="sri"></div><div class="srf"><div class="srt">Verify ho gaya? Check karo</div><div class="srs">Email link click ke BAAD yahan tap karo</div></div><div class="sra">›</div></div>';
+ +'<div class="srow" onclick="Auth.checkVerification()"><div class="sri"><svg><use href=#i-mail></use></svg></div><div class="srf"><div class="srt">Verify ho gaya? Check karo</div><div class="srs">Email link click ke BAAD yahan tap karo</div></div><div class="sra">›</div></div>';
  }catch(e){return''}
  },
  /* ═══ <svg><use href=#i-gear></use></svg> SETTINGS HUB v2 — categorized pages (user spec):
@@ -5571,6 +5993,8 @@ const Settings={
  try{Profile._rr++}catch(e){}
  V.go('profile');
  var pc=V.g('profC');if(!pc)return;
+ /* v5.8.6 FIX: _staff sirf open() me tha — page('app') crash "_staff is not defined" */
+ var _staff=false;try{_staff=(me.role==='owner'||me.role==='admin'||me.role==='moderator')}catch(e){}
  var lock=parseInt(((me&&me.recovery&&me.recovery.lockUntil)||0),10);
  var lockNote=(lock>Date.now())?'<div class="lockban mt8"><svg><use href=#i-lock></use></svg> 24h security lock active</div>':'';
  var h='<div class="pgc"><button type="button" class="sback" onclick="Settings.open()">← Settings</button>';
@@ -5582,7 +6006,7 @@ const Settings={
  '<div class="srow" onclick="Profile.edit()"><div class="sri"><svg><use href=#i-user></use></svg></div><div class="srf"><div class="srt">Edit Profile</div><div class="srs">Name, username, bio, photo</div></div><div class="sra">›</div></div>'
  +'<div class="srow" onclick="Profile.designPicker()"><div class="sri"><svg><use href=#i-image></use></svg></div><div class="srf"><div class="srt">Profile Design</div><div class="srs">Modern, Classic, Italic, Insta</div></div><div class="sra">›</div></div>'
  +'<div class="srow" onclick="Profile.themes()"><div class="sri"><svg><use href=#i-themes></use></svg></div><div class="srf"><div class="srt">Profile Themes — '+PThemes.length+' styles</div><div class="srs">Gradient hero card — sabko dikhega</div></div><div class="sra">›</div></div>'
- +'<div class="srow" onclick="Fonts.open(\'prof\')"><div class="sri"></div><div class="srf"><div class="srt">Profile Font</div><div class="srs">'+V.esc(Fonts.get('prof'))+' — profile ka apna font</div></div><div class="sra">›</div></div>')
+ +'<div class="srow" onclick="Fonts.open(\'prof\')"><div class="sri"><svg><use href=#i-note></use></svg></div><div class="srf"><div class="srt">Profile Font</div><div class="srs">'+V.esc(Fonts.get('prof'))+' — profile ka apna font</div></div><div class="sra">›</div></div>')
  +g('ACCOUNT',
  '<div class="srow" onclick="Settings.email()"><div class="sri"><svg><use href=#i-mail></use></svg></div><div class="srf"><div class="srt">Email</div><div class="srs">'+V.esc(me.email||'')+'</div></div><div class="sra">›</div></div>'
  +this.verifRows()
@@ -5600,7 +6024,7 @@ const Settings={
  '<div class="srow" onclick="SFX.toggle()"><div class="sri">'+(SFX.on?'<svg><use href=#i-speaker></use></svg>':'<svg><use href=#i-mute></use></svg>')+'</div><div class="srf"><div class="srt">Sound Effects '+(SFX.on?'ON':'OFF')+'</div><div class="srs">Tap karke on/off karo</div></div><div class="sra">'+(SFX.on?'<i class=dt-g></i>':'<i class=dt-r></i>')+'</div></div>'
  +'<div class="srow" onclick="SFX.picker(\'ui\')"><div class="sri"><svg><use href=#i-gear></use></svg></div><div class="srf"><div class="srt">UI Sound — '+uiN+' options</div><div class="srs">Abhi: '+V.esc(SFX.uiSound)+' — buttons/taps par bajega</div></div><div class="sra">›</div></div>'
  +'<div class="srow" onclick="SFX.picker(\'notif\')"><div class="sri"><svg><use href=#i-notif></use></svg></div><div class="srf"><div class="srt">Notification Sound — '+nfN+' options</div><div class="srs">Abhi: '+V.esc(SFX.nfSound)+' — message/notification par bajega</div></div><div class="sra">›</div></div>'
- +'<div class="srow"><div class="sri"></div><div class="srf"><div class="srt">Sound Volume</div><input type="range" min="5" max="100" value="'+Math.round((SFX.vol||.55)*100)+'" style="width:100%;accent-color:var(--ac)" oninput="SFX.volSet(this.value/100)" onchange="SFX.play(SFX.uiSound)"></div></div>'
+ +'<div class="srow"><div class="sri"><svg><use href=#i-speaker></use></svg></div><div class="srf"><div class="srt">Sound Volume</div><input type="range" min="5" max="100" value="'+Math.round((SFX.vol||.55)*100)+'" style="width:100%;accent-color:var(--ac)" oninput="SFX.volSet(this.value/100)" onchange="SFX.play(SFX.uiSound)"></div></div>'
  +'<div class="srow" onclick="SFX.preview(\'ui\',SFX.uiSound);SFX.preview(\'nf\',SFX.nfSound)"><div class="sri"><svg><use href=#i-music></use></svg></div><div class="srf"><div class="srt">Test Sounds</div><div class="srs">UI + notification sound sun lo</div></div><div class="sra">▶</div></div>')
  +g('MUSIC PLAYER',
  '<div class="srow" onclick="QFab.music()"><div class="sri"><svg><use href=#i-music></use></svg></div><div class="srf"><div class="srt">Music Player kholo</div><div class="srs">Sirf AAPKE songs — site ka music hata diya gaya hai</div></div><div class="sra">›</div></div>');
@@ -5615,7 +6039,7 @@ const Settings={
  +g('THEMES',
  '<div class="srow" onclick="Themes.open()"><div class="sri"><svg><use href=#i-themes></use></svg></div><div class="srf"><div class="srt">Themes</div><div class="srs">204 colour themes</div></div><div class="sra">›</div></div>'
  +'<div class="srow" onclick="ImgThemes.open()"><div class="sri"><svg><use href=#i-image></use></svg></div><div class="srf"><div class="srt">Image Themes</div><div class="srs">NTH / VTH — bg + colour</div></div><div class="sra">›</div></div>'
- +'<div class="srow" onclick="Profile.themes()"><div class="sri"></div><div class="srf"><div class="srt">Profile Themes ('+PThemes.length+')</div><div class="srs">Profile hero gradient</div></div><div class="sra">›</div></div>');
+ +'<div class="srow" onclick="Profile.themes()"><div class="sri"><svg><use href=#i-image></use></svg></div><div class="srf"><div class="srt">Profile Themes ('+PThemes.length+')</div><div class="srs">Profile hero gradient</div></div><div class="sra">›</div></div>');
  }
  /* <svg><use href=#i-cloud></use></svg> BACKUP & DRIVE */
  else if(id==='bak'){
@@ -5629,8 +6053,8 @@ const Settings={
  h+='<div class="stit"><svg><use href=#i-shield></use></svg> Privacy & Security</div>'
  +g('PRIVACY',
  '<div class="srow" onclick="Privacy.open()"><div class="sri"><svg><use href=#i-lock></use></svg></div><div class="srf"><div class="srt">Privacy Center</div></div><div class="sra">›</div></div>'
- +'<div class="srow" onclick="Privacy.restrictedOpen()"><div class="sri"></div><div class="srf"><div class="srt">Restricted Users</div></div><div class="sra">›</div></div>'
- +'<div class="srow" onclick="Privacy.blockedOpen()"><div class="sri"></div><div class="srf"><div class="srt">Blocked Users</div></div><div class="sra">›</div></div>')
+ +'<div class="srow" onclick="Privacy.restrictedOpen()"><div class="sri"><svg><use href=#i-ban></use></svg></div><div class="srf"><div class="srt">Restricted Users</div></div><div class="sra">›</div></div>'
+ +'<div class="srow" onclick="Privacy.blockedOpen()"><div class="sri"><svg><use href=#i-ban></use></svg></div><div class="srf"><div class="srt">Blocked Users</div></div><div class="sra">›</div></div>')
  +g('SECURITY',
  '<div class="srow" onclick="VexaLock.setup()"><div class="sri"><svg><use href=#i-lock></use></svg></div><div class="srf"><div class="srt">App Lock — '+(VexaLock.enabled()?'ON ('+VexaLock.mName()+')':'OFF')+'</div><div class="srs">'+(VexaLock.enabled()?'Login ke baad lock screen aayegi · change/off yahin':'Password · PIN · Pattern — app par lock laga do')+'</div></div><div class="sra">›</div></div>'
  +(VexaLock.enabled()?'<div class="srow" onclick="VexaLock.lockNow()"><div class="sri"><svg><use href=#i-key></use></svg></div><div class="srf"><div class="srt">Abhi Lock karo</div><div class="srs">App turant lock — '+VexaLock.mName()+' se unlock hoga</div></div><div class="sra"><svg><use href=#i-lock></use></svg></div></div>':'')
@@ -5648,7 +6072,7 @@ const Settings={
  ['like','<svg><use href=#i-heart></use></svg>','Likes','Post/reel likes'],
  ['comment','<svg><use href=#i-chat></use></svg>','Comments','Replies on your posts'],
  ['game','<svg><use href=#i-games></use></svg>','Games','Game invites'],
- ['announce','','Announcements','App updates & announcements'],
+ ['announce','<svg><use href=#i-globe></use></svg>','Announcements','App updates & announcements'],
  ['promo','<svg><use href=#i-send></use></svg>','Promo & VIP','Promotions · VIP · verify alerts']];
  h+='<div class="stit"><svg><use href=#i-notif></use></svg> Notification Settings</div>'
  +'<div class="snote mb8">Jo type <b>OFF</b> hoga wo list + badge count me nahi dikhega. <svg><use href=#i-key></use></svg> Account &amp; security alerts (recovery, password send, staff warnings) hamesha ON rehte hain.</div>'
@@ -5682,7 +6106,7 @@ const Settings={
  +g('APP',
  '<div class="srow"><div class="sri"><svg><use href=#i-monitor></use></svg></div><div class="srf"><div class="srt">App Version</div><div class="srs">v'+V.esc(Ver.get())+' (Firebase: versionApp/latest)</div></div></div>'
  +'<div class="srow" onclick="ATP.linksModal()"><div class="sri"><svg><use href=#i-link></use></svg></div><div class="srf"><div class="srt">ATP Links — Web & App</div><div class="srs">APK link Firebase se aata hai</div></div><div class="sra">›</div></div>'
- +'<div class="srow" onclick="V.reloadApp()"><div class="sri"></div><div class="srf"><div class="srt">Reload App</div><div class="srs">Pura app starting se khulega</div></div><div class="sra">›</div></div>')
+ +'<div class="srow" onclick="V.reloadApp()"><div class="sri"><svg><use href=#i-refresh></use></svg></div><div class="srf"><div class="srt">Reload App</div><div class="srs">Pura app starting se khulega</div></div><div class="sra">›</div></div>')
  +g('LOGOUT',
  '<div class="srow" onclick="Auth.logout()"><div class="sri"><svg><use href=#i-power></use></svg></div><div class="srf"><div class="srt">Logout</div><div class="srs">'+V.esc((me&&me.username)?('@'+me.username+' — account safe rahega'):'Account se bahar aao')+'</div></div><div class="sra" style="color:var(--wn)">⏏</div></div>')
  +(_staff
@@ -7171,4 +7595,11 @@ window.Help={
  }
  }
 };
+
+/* v5.8.2 BOOT FAILSAFE arm — dono pages (index+chat) isi script se guard hain */
+try{V._bootWatchdog()}catch(e){}
+
+/* ═══ v5.9.0 MERGE: #chatV ko #sc-chat ke andar — Instagram 3-column layout dono pages pe (idempotent) ═══ */
+try{var _mcv=document.getElementById('chatV'),_mcs=document.getElementById('sc-chat');
+if(_mcv&&_mcs&&_mcv.parentElement!==_mcs)_mcs.appendChild(_mcv)}catch(e){}
 

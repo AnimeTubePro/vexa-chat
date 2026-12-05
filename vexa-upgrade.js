@@ -511,7 +511,7 @@ const VexaSec={
  var v=s.val()||{};
  var cur=(s.key===mySid);
  h+='<div class="sesc"><div class="si2"><div class="sesd"> '+(cur?'This session':'Session '+s.key.slice(0,6))+'</div><div class="sesm">'+V.esc(v.device||'')+' · '+V.timeAgo(v.lastActive||v.at)+'</div></div>'
- +(cur?'<span class="sm mut">current</span>':'<button class="btn bds2 bsm" onclick="VexaSec.revokeSession(\''+s.key+'\')"></button>')+'</div>';
+ +(cur?'<span class="sm mut">current</span>':'<button class="btn bds2 bsm" onclick="VexaSec.revokeSession(\''+s.key+'\')"> Revoke</button>')+'</div>';
  });
  }
  if(!h)h='<div class="empo"><div class="ei"></div><div class="et">No devices</div></div>';
@@ -998,9 +998,9 @@ const VexaGroup={
  h2=role==='admin'
  ?'<button class="btn bds2 bsm" onclick="VexaGroup.setRole(\''+k+'\',\'member\')"> Demote</button>'
  :'<button class="btn bg bsm" onclick="VexaGroup.setRole(\''+k+'\',\'admin\')"> Make Admin</button>';
- h2+='<button class="btn bds2 bsm" onclick="VexaGroup.removeMember(\''+k+'\')"></button>';
+ h2+='<button class="btn bds2 bsm" onclick="VexaGroup.removeMember(\''+k+'\')"> Remove</button>';
  }else if((myRole==='admin')&&k!==V.uid&&role==='member'){
- h2='<button class="btn bds2 bsm" onclick="VexaGroup.removeMember(\''+k+'\')"></button>';
+ h2='<button class="btn bds2 bsm" onclick="VexaGroup.removeMember(\''+k+'\')"> Remove</button>';
  }
  var rtag=role==='owner'?' <span class="gtag gtag-o">OWNER</span>':role==='admin'?' <span class="gtag gtag-a">ADMIN</span>':'';
  h+='<div class="urow">'+V.ava(u,'sm')+'<div class="uinf"><div class="unm" onclick="V.openProfile(\''+k+'\')">'+V.nameB(u)+rtag+'</div><div class="uun">@'+V.esc(u.username||'')+(u.publicUserId?' · ID '+u.publicUserId:'')+'</div></div>'+h2+'</div>';
@@ -1097,7 +1097,7 @@ const VexaGroup={
  arr.sort(function(a,b){return (b.val.at||0)-(a.val.at||0)});
  arr.forEach(function(x){
  h+='<div class="urow"><div class="ava md"></div><div class="uinf"><div class="unm">'+V.esc(x.val.name||'Group')+'</div><div class="uun">from '+V.esc(x.val.fromName||'user')+' · '+V.timeAgo(x.val.at)+'</div></div>'
- +'<button class="btn bp bsm" onclick="VexaGroup.inviteAccept(\''+x.id+'\',\''+x.val.gid+'\')"></button> <button class="btn bds2 bsm" onclick="VexaGroup.inviteDecline(\''+x.id+'\')"></button></div>';
+ +'<button class="btn bp bsm" onclick="VexaGroup.inviteAccept(\''+x.id+'\',\''+x.val.gid+'\')"> Accept</button> <button class="btn bds2 bsm" onclick="VexaGroup.inviteDecline(\''+x.id+'\')"> Decline</button></div>';
  });
  }
  var b=V.g('mBody');
@@ -1278,7 +1278,10 @@ window.VexaUI=VexaUI;
  +'<div class="srow" onclick="VexaSec.recoveryOpen()"><div class="sri"></div><div class="srf"><div class="srt">Recovery Center</div><div class="srs">Single-use hashed codes — purane se safe</div></div><div class="sra">›</div></div>'
  +'<div class="srow" onclick="VexaGroup.invitesOpen()"><div class="sri"></div><div class="srf"><div class="srt">Group Invites</div><div class="srs">Pending group invites dekho</div></div><div class="sra">›</div></div>'
  +'<div class="srow" onclick="VexaGroup.createOpen()"><div class="sri"></div><div class="srf"><div class="srt">Create Group</div><div class="srs">Naya group banao</div></div><div class="sra">›</div></div>'
- +'<div class="srow" onclick="VexaDrive.'+(driveOn?'':'connect')+'GoogleDrive()"><div class="sri"></div><div class="srf"><div class="srt">'+(driveOn?'Google Drive — Connected ':'Connect Google Drive')+'</div><div class="srs">Video messages ke liye</div></div><div class="sra">›</div></div>'
+ /* FIX: pehle connected hone par 'VexaDrive.GoogleDrive()' banta tha jo
+ exist hi nahi karta (click par error). Ab: connected → vault kholo,
+ nahi to redirect connect flow. */
+ +'<div class="srow" onclick="'+(driveOn?'VaultUI.open()':'VexaDrive.connectGoogleDrive()')+'"><div class="sri"></div><div class="srf"><div class="srt">'+(driveOn?'Google Drive — Connected ':'Connect Google Drive')+'</div><div class="srs">'+(driveOn?'Vault backup active — manage karo':'Chrome page me account → Allow all → Continue')+'</div></div><div class="sra">›</div></div>'
  +'<div class="srow" onclick="VexaUI.storageCheck()"><div class="sri"></div><div class="srf"><div class="srt">Storage Check (3 buckets)</div><div class="srs">avatars / posts / guilds verify</div></div><div class="sra">›</div></div>';
  pgc.appendChild(grp);
  },60);

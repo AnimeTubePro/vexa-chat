@@ -1,54 +1,63 @@
 /* ═══════════════════════════════════════════════════════════════════
-   VEXA DESIGN SYSTEM v2 — vexa-tokens.css  (v5.4.0 · 29 Nov 2026)
-   Professional foundation layer — sab CSS ke BAAD load hota hai.
-   Palette · Elevation · Typography · Surfaces · Components
+   VEXA DESIGN SYSTEM v3 — vexa-tokens.css  (v5.7.0 · Dec 2026)
+   Identity: 70% Apple + Linear restraint · 30% futuristic 2050 ambient.
+   Sab CSS layers ke BAAD load hota hai — single source of truth.
+   Palette · Type · Space · Elevation · Surfaces · Components · Motion
    ═══════════════════════════════════════════════════════════════════ */
 
-/* ─── 1. TOKENS ─────────────────────────────────────────────────── */
+/* ─── 1. DESIGN TOKENS ──────────────────────────────────────────── */
 :root{
- /* Deep space neutrals — blue-tinted blacks (flat, premium) */
- --bg1:#08090d;
- --bg2:#0e1016;
- --bg3:#151823;
- --bg4:#1c2130;
+ /* Surfaces — deep space neutrals (blue-violet tinted, flat & premium) */
+ --bg1:#090B10;
+ --bg2:#0E1118;
+ --bg3:#141923;
+ --bg4:#171D28;
  --hov:rgba(255,255,255,.045);
  --act:rgba(255,255,255,.085);
 
  /* Type — bright core, calm secondaries */
- --tx:#eef1f9;
- --tx2:#9ba3b8;
- --tx3:#6a7288;
+ --tx:#F5F7FC;
+ --tx2:#929BAC;
+ --tx3:#626D7E;
  --txt:#ffffff;
+ --f-d:'Space Grotesk','Inter',system-ui,sans-serif;
+ --f-b:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+ --fs-xs:11.5px; --fs-sm:12.5px; --fs-md:14px; --fs-lg:16px; --fs-xl:20px; --fs-2xl:26px;
 
- /* Accent — electric indigo→violet */
- --ac:#5b7cff;
- --ac2:#7c5cff;
- --acs:rgba(91,124,255,.14);
+ /* Accent — violet primary, cyan secondary (restrained use) */
+ --ac:#7c5cff;
+ --ac2:#43D9F5;
+ --ac-deep:#6C5CFF;
+ --acs:rgba(124,92,255,.13);
 
  /* Status */
- --ok:#2fd47e;   --oks:rgba(47,212,126,.14);
- --in:#3e9bff;
- --wn:#ffb020;   --wns:rgba(255,176,32,.14);
- --dn:#ff5a5f;   --dns:rgba(255,90,95,.14);
- --cy:#39c6f4;   --cyl:rgba(57,198,244,.16);
+ --ok:#36C995;   --oks:rgba(54,201,149,.13);
+ --in:#43D9F5;
+ --wn:#F2B866;   --wns:rgba(242,184,102,.13);
+ --dn:#F16C7C;   --dns:rgba(241,108,124,.13);
+ --cy:#43D9F5;   --cyl:rgba(67,217,245,.14);
 
  /* Lines */
- --bd:rgba(255,255,255,.07);
- --bds:rgba(255,255,255,.13);
+ --bd:rgba(255,255,255,.065);
+ --bds:rgba(255,255,255,.12);
 
  /* Gradient + motion */
- --gr:linear-gradient(135deg,#5b7cff 0%,#7c5cff 100%);
- --gr2:linear-gradient(135deg,#5b7cff 0%,#39c6f4 100%);
+ --gr:linear-gradient(135deg,var(--p1,#7c5cff),var(--p2,#2e9bff) 55%,var(--p3,#00d9c0));
+ --gr2:linear-gradient(135deg,#7c5cff 0%,#43D9F5 120%);
  --tr:.18s cubic-bezier(.4,0,.2,1);
+ --tr-spring:.26s cubic-bezier(.34,1.35,.5,1);
 
- /* NEW radii scale */
+ /* Radii scale */
  --r1:10px; --r2:14px; --r3:20px; --rf:99px;
 
- /* NEW elevation scale */
+ /* Spacing scale */
+ --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s7:32px; --s8:40px;
+
+ /* Elevation scale */
  --e1:0 1px 2px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.22);
  --e2:0 4px 16px rgba(0,0,0,.34),0 2px 6px rgba(0,0,0,.26);
  --e3:0 12px 40px rgba(0,0,0,.44),0 4px 12px rgba(0,0,0,.3);
- --eac:0 6px 22px rgba(91,124,255,.32);
+ --eac:0 6px 22px rgba(124,92,255,.30);
 }
 
 /* ─── 2. BASE ───────────────────────────────────────────────────── */
@@ -56,15 +65,16 @@
 html{scroll-behavior:smooth}
 body{
  background:
-   radial-gradient(1100px 500px at 85% -10%, rgba(124,92,255,.075), transparent 60%),
-   radial-gradient(900px 480px at -10% 30%, rgba(91,124,255,.06), transparent 55%),
+   radial-gradient(1100px 500px at 85% -10%, rgba(124,92,255,.06), transparent 60%),
+   radial-gradient(900px 480px at -10% 30%, rgba(67,217,245,.035), transparent 55%),
    var(--bg1);
  color:var(--tx);
+ font-family:var(--f-b);
  font-feature-settings:"cv02","cv03","cv04";
  text-rendering:optimizeLegibility;
  -webkit-font-smoothing:antialiased;
 }
-::selection{background:rgba(91,124,255,.34);color:#fff}
+::selection{background:rgba(124,92,255,.34);color:#fff}
 
 /* Scrollbars — thin, quiet */
 ::-webkit-scrollbar{width:9px;height:9px}
@@ -75,7 +85,11 @@ body{
 
 /* Keyboard focus — visible ring (a11y) */
 :focus{outline:none}
-:focus-visible{outline:2px solid rgba(91,124,255,.65);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:2px solid rgba(124,92,255,.6);outline-offset:2px;border-radius:6px}
+
+/* Typography — display face for headings */
+h1,h2,h3{font-family:var(--f-d)}
+h1,h2,h3,.stit,.mtitle{letter-spacing:-.015em}
 
 /* ─── 3. BUTTONS ────────────────────────────────────────────────── */
 .btn{
@@ -88,7 +102,7 @@ body{
  .btn:hover{box-shadow:var(--e1)}
  .btn.bp:hover,.btn.bg:hover{box-shadow:var(--eac)}
 }
-.btn.bp,.btn.bg{background:var(--gr);border:none;box-shadow:0 2px 10px rgba(91,124,255,.22)}
+.btn.bp,.btn.bg{background:var(--gr);border:none;box-shadow:0 2px 10px rgba(124,92,255,.22)}
 .btn.bds,.btn.bds2{border:1px solid var(--bds);background:var(--bg3)}
 .btn.bds:hover,.btn.bds2:hover{border-color:rgba(255,255,255,.22);background:var(--bg4)}
 .bico{
@@ -109,7 +123,7 @@ body{
  transition:border-color var(--tr),box-shadow var(--tr),background var(--tr);
 }
 .inp::placeholder{color:var(--tx3)}
-.inp:focus{border-color:rgba(91,124,255,.55);box-shadow:0 0 0 3.5px rgba(91,124,255,.16);background:var(--bg4)}
+.inp:focus{border-color:rgba(124,92,255,.55);box-shadow:0 0 0 3.5px rgba(124,92,255,.15);background:var(--bg4)}
 
 /* ─── 5. SURFACES ───────────────────────────────────────────────── */
 .mbox{
@@ -119,7 +133,7 @@ body{
  box-shadow:var(--e3);
  overflow:hidden;
 }
-.mov{backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);background:rgba(4,5,10,.62)}
+.mov{backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);background:rgba(6,7,12,.62)}
 .mhd{border-bottom:1px solid var(--bd);background:rgba(255,255,255,.015)}
 .mft{border-top:1px solid var(--bd);background:rgba(255,255,255,.015)}
 .mtitle{font-weight:750;letter-spacing:.01em}
@@ -127,9 +141,15 @@ body{
 
 .card,.pcard,.pol-doc,.cbox{border-radius:var(--r2);border:1px solid var(--bd);background:var(--bg2);box-shadow:var(--e1)}
 
+/* Glass surface — sophisticated, sparing */
+.glass{background:rgba(20,25,35,.66);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);border:1px solid var(--bd)}
+
 /* Avatars — subtle ring */
 .ava{border:1.5px solid rgba(255,255,255,.1);box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .ava.sm,.ava.md,.ava.xl{position:relative}
+
+/* Status dots — futuristic indicator (soft pulse on live dot) */
+.dot-online{box-shadow:0 0 0 3px rgba(54,201,149,.16)}
 
 /* Switch */
 .sw .trk{border-radius:99px;transition:background var(--tr)}
@@ -148,7 +168,7 @@ body{
 .tcont>div{
  border-radius:var(--r1);
  border:1px solid var(--bd);
- background:rgba(21,24,35,.94);
+ background:rgba(20,25,35,.94);
  backdrop-filter:blur(12px);
  box-shadow:var(--e2);
 }
@@ -157,14 +177,55 @@ body{
 .ei{border-radius:50%;background:rgba(255,255,255,.045);border:1px solid var(--bd)}
 
 /* Modals topbar + nav polish */
-.top{background:rgba(8,9,13,.82);backdrop-filter:blur(14px) saturate(1.15);border-bottom:1px solid var(--bd)}
+.top{background:rgba(9,11,16,.82);backdrop-filter:blur(14px) saturate(1.15);border-bottom:1px solid var(--bd)}
 .v5side{border-right:1px solid var(--bd)}
 .v5s-item{border-radius:12px;transition:background var(--tr),color var(--tr)}
-.v5s-item.act{background:linear-gradient(90deg,rgba(91,124,255,.16),rgba(124,92,255,.07));box-shadow:inset 2px 0 0 var(--ac)}
-.bnav{background:rgba(10,11,17,.9);backdrop-filter:blur(16px);border-top:1px solid var(--bd)}
+.v5s-item.act{background:linear-gradient(90deg,rgba(124,92,255,.16),rgba(124,92,255,.06));box-shadow:inset 2px 0 0 var(--ac)}
+.bnav{background:rgba(9,11,16,.9);backdrop-filter:blur(16px);border-top:1px solid var(--bd)}
+
+/* ─── 9. BUTTON UI SAFETY NET — koi bhi button kabhi khaali/UA-grey na dikhe ─── */
+button[class]{-webkit-appearance:none;appearance:none;font:inherit;color:inherit;cursor:pointer}
+.bico{min-width:36px;min-height:36px}
+.bico svg,.btn svg,.rrow svg,.mclose svg{pointer-events:none}
+.v5ni{min-height:44px} /* touch target */
+
+/* ─── 10. BLANK-UI FIXES — runtime buttons ke icons ke sizes ═── */
+.vexa-video-btn{display:grid;place-items:center;font-size:11px;font-weight:800;letter-spacing:.02em}
+.ax-eye svg{width:18px;height:18px;pointer-events:none}
+.ax-eye.off{opacity:.55}
+.ccb svg{width:22px;height:22px;pointer-events:none}
+
+/* ─── 11. EMOJI QUICK BARS (comments + bio) ─── */
+.emobar{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 2px}
+.ebtn{background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:8px;min-width:32px;height:32px;font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 4px;transition:var(--tr);color:inherit}
+.ebtn:hover{background:rgba(124,92,255,.18);border-color:rgba(124,92,255,.5)}
 
 /* Spinner */
 .spn{border:2.5px solid rgba(255,255,255,.1);border-top-color:var(--ac);border-radius:50%}
 
-/* Utility font weights */
-h1,h2,h3,.stit,.mtitle{letter-spacing:-.01em}
+/* ─── 6. LOADING SKELETONS (shimmer) ────────────────────────────── */
+.skel{
+ position:relative;overflow:hidden;
+ background:rgba(255,255,255,.055);
+ border-radius:var(--r1);
+}
+.skel::after{
+ content:'';position:absolute;inset:0;transform:translateX(-100%);
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);
+ animation:vexaShimmer 1.5s infinite;
+}
+@keyframes vexaShimmer{100%{transform:translateX(100%)}}
+
+/* ─── 7. VIEW TRANSITION (subtle page fade) ─────────────────────── */
+.vin{animation:vexaIn .24s cubic-bezier(.25,.8,.35,1)}
+@keyframes vexaIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ─── 8. REDUCED MOTION (a11y) ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce){
+ *,*::before,*::after{
+  animation-duration:.01ms !important;
+  animation-iteration-count:1 !important;
+  transition-duration:.01ms !important;
+  scroll-behavior:auto !important;
+ }
+}

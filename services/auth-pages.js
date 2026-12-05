@@ -29,7 +29,7 @@ const AX_SB_CFG={
  anonKey:"sb_publishable__0S4cvfvVDrEnONXnuHjGQ_Yl_bjC-o",
  bucket:"vexa-media"
 };
-const AX_VER='5.0.0';
+const AX_VER='5.8.2';
 
 const AX={
  auth:null,db:null,sb:null,
@@ -38,22 +38,34 @@ const AX={
 
  /* ═══ BOOT ═══ */
  boot:function(){
+ /* v5.8.2 RETRY-BOOT: firebase-auth-compat.js late load par AX ek hi try me mar jata tha —
+ login ke SAARE buttons dead ho jate the (slow network pe hamesha). Ab 10s tak retry karta hai. */
+ var self=this,tries=0;
+ var _try=function(){
+ tries++;
  try{
+ if(typeof firebase==='undefined'||typeof firebase.auth!=='function')throw new Error('firebase late (try '+tries+')');
  firebase.initializeApp(AX_CFG);
- this.auth=firebase.auth();
- try{this.db=firebase.database()}catch(_de){this.db=null}
- try{if(window.supabase)this.sb=supabase.createClient(AX_SB_CFG.url,AX_SB_CFG.anonKey)}catch(e){}
- }catch(be){console.error('AX boot fail',be);return}
- this.initDobs();
- var self=this;
+ self.auth=firebase.auth();
+ try{self.db=firebase.database()}catch(_de){self.db=null}
+ try{if(window.supabase)self.sb=supabase.createClient(AX_SB_CFG.url,AX_SB_CFG.anonKey)}catch(e){}
+ }catch(be){
+ if(tries<40){setTimeout(_try,250);return}
+ console.error('AX boot fail',be);
+ try{var _bx=self.g('lgErr')||self.g('sgErr')||self.g('clErr');if(_bx){_bx.textContent='Connection issue — internet check karke page reload karo';_bx.style.color='#ff6b6b'}}catch(_e){}
+ return;
+ }
+ self.initDobs();
  document.querySelectorAll('[data-enter]').forEach(function(el){
  el.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();var fn=el.getAttribute('data-enter');if(self[fn])self[fn]()}});
  });
  if(document.body.getAttribute('data-page')==='login'){
- this.auth.onAuthStateChanged(function(u){
+ self.auth.onAuthStateChanged(function(u){
  if(u&&!self._busy)location.replace('index.html');
  });
  }
+ };
+ _try();
  },
 
  /* ═══ HELPERS ═══ */
@@ -124,7 +136,7 @@ const AX={
  var i=this.g(id);if(!i)return;
  var show=i.type==='password';
  i.type=show?'text':'password';
- if(btn){btn.textContent=show?'':'';btn.setAttribute('aria-label',show?'Hide password':'Show password')}
+ if(btn){btn.innerHTML='<svg><use href=#i-eye></use></svg>';btn.classList.toggle('off',show);btn.setAttribute('aria-label',show?'Hide password':'Show password')}
  },
  focusPw:function(){var p=this.g('lgPw');if(p)p.focus()},
 

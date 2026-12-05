@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#070811">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="VEXA v5.0 — BEYOND SOCIAL. BEYOND 2050. Private chat, calls, games aur social, sab ek jagah.">
@@ -10,26 +13,30 @@
 <link rel="icon" type="image/svg+xml" href="vexa-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firebaseio.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://www.gstatic.com">
+<link rel="prefetch" href="chat.html">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="style.css?v=5.4.0">
+<link rel="stylesheet" href="style.css?v=6.1.0">
 <!-- ═══ V5 DESIGN GENERATION 2050 — token re-skin (loads after legacy layers) ═══ -->
-<link rel="stylesheet" href="redesign.css?v=5.4.0">
-<link rel="stylesheet" href="vault.css?v=5.4.0">
-<link rel="stylesheet" href="vexa-v5.css?v=5.4.0">
-<link rel="stylesheet" href="vexa-v5-layout.css?v=5.4.0">
-<link rel="stylesheet" href="vexa-tokens.css?v=5.4.0">
-<link rel="stylesheet" href="chat.css?v=5.4.9">
-<script defer src="script.js?v=5.4.1"></script>
+<link rel="stylesheet" href="redesign.css?v=6.1.0">
+<link rel="stylesheet" href="vault.css?v=6.1.0">
+<link rel="stylesheet" href="vexa-v5.css?v=6.1.0">
+<link rel="stylesheet" href="vexa-v5-layout.css?v=6.1.0">
+<link rel="stylesheet" href="vexa-tokens.css?v=6.1.0">
+<link rel="stylesheet" href="chat.css?v=6.1.0">
+<script defer src="script.js?v=6.1.0"></script>
 <!-- ═══ V5 UI ENGINE — mode switcher · sidebar · shortcuts (script.js ke baad) ═══ -->
-<script defer src="vexa-ui.js?v=5.4.0"></script>
-<script defer src="services/vexa-vault.js?v=5.4.0"></script>
-<script defer src="services/vexa-drive.js?v=5.2.0"></script>
-<script defer src="services/vault-ui.js?v=5.2.0"></script>
-<script defer src="services/vexa-temp.js?v=5.0.0"></script>
+<script defer src="vexa-ui.js?v=6.1.0"></script>
+<script defer src="services/vexa-vault.js?v=6.1.0"></script>
+<script defer src="services/vexa-drive.js?v=6.1.0"></script>
+<script defer src="services/vault-ui.js?v=6.1.0"></script>
+<script defer src="services/vexa-temp.js?v=6.1.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" id="v5iconSprite">
@@ -50,6 +57,7 @@
 <symbol id="i-profile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.9M17.5 13.7a6 6 0 0 1 3.5 5.8"/></symbol>
+<symbol id="i-arrowr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15M13.5 5.5 20 12l-6.5 6.5"/></symbol>
 <symbol id="i-police" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6c0 4.6-3.4 7.6-8 9-4.6-1.4-8-4.4-8-9V6z"/><path d="M9 12h6M12 9v6"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6c0 4.6-3.4 7.6-8 9-4.6-1.4-8-4.4-8-9V6z"/></symbol>
 <symbol id="i-support" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.3-2.6 3.8M12 17.2v.1"/></symbol>
@@ -350,7 +358,7 @@ function v5pwStrength(v){
  <div class="rcv-carry"><svg><use href="#i-doc"/></svg> UID <b id="rcvCarryUid">—</b><span class="sm"> Step 2 me verified</span></div>
  <div class="fld"><label class="flbl rcv-lbl" for="rMain">Main Remember Code</label><input class="inp rcv-inp mono" id="rMain" placeholder="XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" onkeydown="if(event.key==='Enter')Rec.step3()"></div>
  <div class="fld"><label class="flbl rcv-lbl" for="rDd3">Date of Birth (final check)</label><div class="dobrow"><select class="selc" id="rDd3" aria-label="Day"><option value="">DD</option></select><select class="selc" id="rMm3" aria-label="Month"><option value="">MM</option></select><select class="selc" id="rYy3" aria-label="Year"><option value="">YYYY</option></select></div></div>
- <button type="button" class="rcv-btn g" id="rb3" onclick="Rec.step3()"><span class="dt g"></span> ENTRY REQUEST BHEJO →</button>
+ <div class="fld"><label class="flbl rcv-lbl" for="rUid3">UID (final re-confirm)</label><input class="inp rcv-inp mono" id="rUid3" maxlength="40" placeholder="Apna UID dobara likho" autocomplete="off"></div><button type="button" class="rcv-btn g" id="rb3" onclick="Rec.step3()"><span class="dt g"></span> ENTRY REQUEST BHEJO →</button>
  </div>
  </div>
  <div class="rcv-foot">Remembered? <a role="button" tabindex="0" onclick="V.showAuth('sLogin')">Sign in</a> · <a role="button" tabindex="0" onclick="V.showAuth('sHelp')"><svg><use href="#i-support"/></svg> Help</a> · <a role="button" tabindex="0" onclick="VXpick()"><svg><use href="#i-key"/></svg> .vexa Restore</a> · <a role="button" tabindex="0" onclick="VXtemp()"><svg><use href="#i-heart"/></svg> Temp Access</a></div>
@@ -429,14 +437,15 @@ function v5pwStrength(v){
  <div class="mp-count" id="mpLocCount"></div>
  </div>
  <div class="mp-ctrl">
- <button type="button" class="bico" onclick="Music.prev()" aria-label="Previous"></button>
+ <button type="button" class="bico" onclick="Music.prev()" aria-label="Previous"><svg><use href="#i-prev"/></svg></button>
  <button type="button" class="bico ok mp-play" id="mpPlay" onclick="Music.togglePlay()" aria-label="Play/Pause">▶</button>
- <button type="button" class="bico" onclick="Music.next()" aria-label="Next"></button>
- <button type="button" class="bico" onclick="Music.stop()" aria-label="Stop"></button>
+ <button type="button" class="bico" onclick="Music.next()" aria-label="Next"><svg><use href="#i-next"/></svg></button>
+ <button type="button" class="bico" onclick="Music.stop()" aria-label="Stop"><svg><use href="#i-stop"/></svg></button>
  </div>
  <div class="mp-vol"><svg><use href="#i-speaker"/></svg> <input type="range" id="mpVol" min="0" max="100" value="80" aria-label="Volume"></div>
  </div>
  </div>
+ <button type="button" class="v5-switch" onclick="V.go(document.body.classList.contains('chatpage')?'home':'chat')" title="VEXA Chat / Home" aria-label="Switch between Home and Chat"><svg><use href="#i-send"/></svg><span>Chat</span></button>
  <button type="button" class="bico" id="moonBtn" title="Calm mode" aria-label="Calm mode"><svg><use href="#i-moon"/></svg></button>
  <button type="button" class="bico" onclick="V.go('notif')" style="position:relative" aria-label="Notifications"><svg><use href="#i-notif"/></svg><span class="nbdg hidden" id="bNotifTop" style="position:absolute;top:-4px;right:-4px">0</span></button>
  <button type="button" class="bico" onclick="Settings.open()" title="Settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
@@ -468,7 +477,7 @@ function v5pwStrength(v){
  <button type="button" class="pfab" onclick="Posts.fabTap()" aria-label="Create post or reel"><svg><use href="#i-edit"/></svg></button>
  </section>
  <section class="scr" id="sc-search"><div class="pgc">
- <div class="sbar"><span class="sbar-ico" aria-hidden="true"><svg><use href="#i-search"/></svg></span><input id="sInput" class="sbar-inp" placeholder="Search" oninput="Search.run()" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Search users or hashtags"><button type="button" class="sbar-x" id="sClear" onclick="Search.clear()" aria-label="Clear search"></button></div>
+ <div class="sbar"><span class="sbar-ico" aria-hidden="true"><svg><use href="#i-search"/></svg></span><input id="sInput" class="sbar-inp" placeholder="Search" oninput="Search.run()" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Search users or hashtags"><button type="button" class="sbar-x" id="sClear" onclick="Search.clear()" aria-label="Clear search"><svg><use href="#i-close"/></svg></button></div>
  <div id="sRes"></div></div></section>
  <section class="scr" id="sc-local"><div class="pgc">
  <div class="radar"><div class="rdc"><svg><use href="#i-local"/></svg></div></div>
@@ -480,7 +489,7 @@ function v5pwStrength(v){
  <span class="dl-i d2"><span class="ldots"><i class="on"></i><i class="on"></i><i></i><i></i></span> ~1km</span>
  <span class="dl-i d0"><span class="ldots"><i class="on"></i><i></i><i></i><i></i></span> ~2km</span>
  </div>
- <div class="stit lr-row">Nearby Users <button type="button" class="lrbtn" id="lrBtn" onclick="Local.reload()" aria-label="Refresh nearby"></button></div>
+ <div class="stit lr-row">Nearby Users <button type="button" class="lrbtn" id="lrBtn" onclick="Local.reload()" aria-label="Refresh nearby"><svg><use href="#i-refresh"/></svg></button></div>
  <div id="localL"></div></div></section>
  <section class="scr" id="sc-chat">
  <div class="ctabs"><div class="sgi sel" data-t="all" role="button" tabindex="0" onclick="ChatUI.tab('all')">All</div><div class="sgi" data-t="unread" role="button" tabindex="0" onclick="ChatUI.tab('unread')">Unread</div><div class="sgi" data-t="locked" role="button" tabindex="0" onclick="ChatUI.tab('locked')"><svg><use href="#i-lock"/></svg> Locked</div><div class="sgi" data-t="arch" role="button" tabindex="0" onclick="ChatUI.tab('arch')"><svg><use href="#i-folder"/></svg> Archived</div></div>
@@ -500,17 +509,6 @@ function v5pwStrength(v){
 
  <!-- ═══ V5 RIGHT PANEL — desktop (quick actions + VEXA ID; sab wired) ═══ -->
  <aside class="v5-right" id="v5Right" aria-label="Quick access">
- <div class="v5r-card v5id-card">
- <span class="v5id-chip">VEXA ID</span>
- <div class="v5id-top">
- <div class="ava" id="v5IdAva" aria-hidden="true">V</div>
- <div style="min-width:0">
- <div class="v5id-name" id="v5IdName">—</div>
- <div class="v5id-un" id="v5IdUn">@—</div>
- </div>
- </div>
- <div class="v5id-uid" id="v5IdUid">UID —</div>
- </div>
  <div class="v5r-card v5vg-card">
  <div class="v5r-title"><svg><use href="#i-shield"/></svg> Vault Guard — Always On</div>
  <div id="v5VaultStatus">
@@ -577,7 +575,7 @@ function v5pwStrength(v){
 
 <div id="chatV"><div class="shell">
  <header class="chd">
- <button type="button" class="bico" onclick="ChatUI.close()" aria-label="Back">←</button>
+ <button type="button" class="backb" onclick="ChatUI.close()" aria-label="Back">←</button>
  <div class="ava sm" id="cvAva" style="cursor:pointer" onclick="ChatUI.viewProfile()" role="button" tabindex="0" aria-label="Open profile"></div>
  <div class="chi" onclick="ChatUI.viewProfile()" role="button" tabindex="0" style="cursor:pointer"><div class="chn" id="cvName">—</div><div class="chs" id="cvSt"></div></div>
  <button type="button" class="bico" onclick="Calls.startWith(ChatUI.peerUid,'voice')" aria-label="Voice call"><svg><use href="#i-phone"/></svg></button>
@@ -587,13 +585,13 @@ function v5pwStrength(v){
  <div class="emoP" id="emoP"></div>
  <div class="cmsgs" id="cmsgs"></div>
  <div class="cinp">
- <button type="button" class="bico" onclick="VexaUI.sendFile()" aria-label="Attach file" title="File bhejo — Drive upload (<svg><use href="#i-attach"/></svg>)"><svg><use href="#i-attach"/></svg></button>
- <button type="button" class="bico" onclick="VexaUI.sendFromDrive()" aria-label="Send from Google Drive" title="Drive se file bhejo (<svg><use href="#i-cloud"/></svg>)"><svg><use href="#i-cloud"/></svg></button>
- <button type="button" class="bico" onclick="ChatUI.emoji()" aria-label="Emoji"></button>
- <button type="button" class="bico" onclick="ChatUI.gif()" aria-label="Stickers">GIF</button>
+ <button type="button" class="bico" onclick="VexaUI.sendFile()" aria-label="Attach file" title="File bhejo — Drive upload"><svg><use href="#i-attach"/></svg></button>
+ <button type="button" class="bico" onclick="VexaUI.sendFromDrive()" aria-label="Send from Google Drive" title="Drive se file bhejo"><svg><use href="#i-cloud"/></svg></button>
+ <button type="button" class="bico" onclick="ChatUI.emoji()" aria-label="Emoji" title="Emoji"><svg><use href="#i-calm"/></svg></button>
+ <button type="button" class="bico" onclick="ChatUI.gif()" aria-label="Stickers" title="Stickers">GIF</button>
  <button type="button" class="bico vexa-video-btn" onclick="VexaUI.videoTap()" aria-label="Video message" title="Drive video bhejo"><svg><use href="#i-reel"/></svg></button>
  <textarea class="inp" id="cInput" rows="1" placeholder="Message..." enterkeyhint="send" oninput="ChatUI.grow(this);ChatUI.typing()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();ChatUI.send()}"></textarea>
- <button type="button" class="csend" onclick="ChatUI.send()" aria-label="Send"></button>
+ <button type="button" class="csend" onclick="ChatUI.send()" aria-label="Send" title="Send"><svg><use href="#i-send"/></svg></button>
  </div>
  <button type="button" class="feye" id="feye" onclick="Games.toggle()" aria-label="Game panel"><svg><use href="#i-eye"/></svg></button>
 </div></div>
@@ -610,7 +608,7 @@ function v5pwStrength(v){
  <div class="cctrl" id="cCtrl"></div>
 </div></div>
 
-<div class="mov" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mbox"><div class="mhd"><div class="mtitle" id="mTitle"></div><button type="button" class="mclose" id="mCloseX" onclick="V.mClose()" aria-label="Close"></button></div><div class="mbody" id="mBody"></div><div class="mft" id="mFt"></div></div></div>
+<div class="mov" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mbox"><div class="mhd"><div class="mtitle" id="mTitle"></div><button type="button" class="mclose" id="mCloseX" onclick="V.mClose()" aria-label="Close"><svg><use href="#i-close"/></svg></button></div><div class="mbody" id="mBody"></div><div class="mft" id="mFt"></div></div></div>
 <div class="tcont" id="tcont" aria-live="polite"></div>
 
 <div id="upProg" class="hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100">
@@ -620,7 +618,7 @@ function v5pwStrength(v){
  <div class="upT"><span id="upName">file</span><span id="upPct">0%</span></div>
  <div class="upBar"><span id="upFill"></span></div>
  </div>
- <button type="button" class="upX" onclick="VexaUI.upCancel()" aria-label="Cancel upload"></button>
+ <button type="button" class="upX" onclick="VexaUI.upCancel()" aria-label="Cancel upload"><svg><use href="#i-close"/></svg></button>
  </div>
 </div>
 

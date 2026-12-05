@@ -477,7 +477,7 @@ const PANEL={
  return (v.username||'').toLowerCase().indexOf(q)>-1||(v.displayName||'').toLowerCase().indexOf(q)>-1||(v.email||'').toLowerCase().indexOf(q)>-1||r.k.toLowerCase().indexOf(q)>-1;
  });
  var h='<div class="snote mb8"> '+list.length+' users'+(q?' (filter: "'+esc(q)+'")':'')+' — card pe tap = manage</div>'
- +'<div class="searchrow"><input class="inp" id="uQ" placeholder="Username / email / UID…" value="'+esc(q)+'" onkeydown="if(event.key===\'Enter\')PANEL.loadUsers(document.getElementById(\'uQ\').value)"><button class="btn bp" onclick="PANEL.loadUsers(document.getElementById(\'uQ\').value)"></button></div>'
+ +'<div class="searchrow"><input class="inp" id="uQ" placeholder="Username / email / UID…" value="'+esc(q)+'" onkeydown="if(event.key===\'Enter\')PANEL.loadUsers(document.getElementById(\'uQ\').value)"><button class="btn bp" onclick="PANEL.loadUsers(document.getElementById(\'uQ\').value)"> Search</button></div>'
  +'<div class="fld mb8"><button class="btn bw bfull" onclick="PANEL.uScanMissing()"> MISSING SCAN — usernames index vs users/ (gum profiles repair)</button></div>';
  if(!list.length)h+='<div class="empt"><div class="ei"></div>Koi user nahi mila</div>';
  list.slice(0,60).forEach(function(r){
@@ -849,7 +849,7 @@ const PANEL={
  return (r.v.username||'').toLowerCase().indexOf(q)>-1||(r.v.email||'').toLowerCase().indexOf(q)>-1;
  });
  var h='<div class="snote mb8"> Owner-only vault — recoveryPrivate (username/email/password/codes). '+list.length+' entries (latest 300).</div>';
- h+='<div class="searchrow"><input class="inp" id="rcQ" placeholder="Search username / email…" value="'+esc(q)+'" onkeydown="if(event.key===\'Enter\')PANEL.loadRecovery(document.getElementById(\'rcQ\').value)"><button class="btn bp" onclick="PANEL.loadRecovery(document.getElementById(\'rcQ\').value)"></button></div>';
+ h+='<div class="searchrow"><input class="inp" id="rcQ" placeholder="Search username / email…" value="'+esc(q)+'" onkeydown="if(event.key===\'Enter\')PANEL.loadRecovery(document.getElementById(\'rcQ\').value)"><button class="btn bp" onclick="PANEL.loadRecovery(document.getElementById(\'rcQ\').value)"> Search</button></div>';
  if(!list.length)h+='<div class="empt"><div class="ei"></div>Koi entry nahi</div>';
  list.slice(0,50).forEach(function(r){
  var v=r.v;
@@ -908,7 +908,7 @@ const PANEL={
  +'<div class="snote mb8"> <b>PASSWORD SEND — 2 COLUMN CONSOLE</b> · <b>1) OLD ID</b> = email + password + DOB + codes · <b>2) TEMP ID</b> = temp account credentials<br><span class="mono" style="font-size:10px">Column 1: user dhundo · Column 2: Send Password + Send Temp Username buttons'+(own?' · neeche SAB KE PASSWORDS (owner, hide/show)':'')+'</span></div>'
  +'<div class="ps2col">'
  +'<div class="card" style="margin:0"><div class="cname"> COLUMN 1 — USER DHUNDO</div>'
- +'<div class="searchrow mt8"><input class="inp" id="psQ" placeholder="Username / email / UID…" onkeydown="if(event.key===\'Enter\')PANEL.pwSearch(document.getElementById(\'psQ\').value)"><button class="btn bp" onclick="PANEL.pwSearch(document.getElementById(\'psQ\').value)"></button></div>'
+ +'<div class="searchrow mt8"><input class="inp" id="psQ" placeholder="Username / email / UID…" onkeydown="if(event.key===\'Enter\')PANEL.pwSearch(document.getElementById(\'psQ\').value)"><button class="btn bp" onclick="PANEL.pwSearch(document.getElementById(\'psQ\').value)"> Search</button></div>'
  +'<div id="psRes" class="psres"><div class="snote">Username daalo — matching users yahan aayenge. Card pe tap karo → Column 2 me details + send buttons.</div></div>'
  +'</div>'
  +'<div class="card" style="margin:0" id="psRight"><div class="cname"> COLUMN 2 — CREDENTIALS + SEND</div><div class="snote mt8"> Pehle Column 1 se user select karo.</div></div>'
@@ -918,7 +918,7 @@ const PANEL={
  +'<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">'
  +'<button class="btn bsm" id="pwaEyeAll" onclick="PANEL.pwAllToggle()"> Sab Dikhao</button>'
  +'<input class="inp" id="pwaQ" placeholder="filter username / email…" style="max-width:230px" onkeydown="if(event.key===\'Enter\')PANEL.pwAllRender(document.getElementById(\'pwaQ\').value)">'
- +'<button class="btn bsm" onclick="PANEL.pwAllRender(document.getElementById(\'pwaQ\').value)"></button>'
+ +'<button class="btn bsm" onclick="PANEL.pwAllRender(document.getElementById(\'pwaQ\').value)"> Search</button>'
  +'</div>'
  +'<div id="psAll" class="mt8"><div class="snote"> vault load…</div></div>'
  +'<div class="sm mut mt8"> passwords <b>HIDDEN</b> rehte hain — per-row ya " Sab Dikhao" se dikhte hain, se dobara hide. Copy bhi hai.</div></div>';

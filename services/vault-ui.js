@@ -123,7 +123,7 @@ const VaultUI = {
  :'<div class="vv-s"> Ek encrypted mini-database jo aapke account ki recovery info rakhti hai. File aapke apne Google Drive me save hoti hai — VEXA ke paas aapka secret kabhi nahi jata.</div>')
  +'</div>';
 
- /* drive card — v1.1 ALWAYS-ON style: login-jaisa session visual */
+ /* drive card — v3 REDIRECT flow style: popup nahi, Google full-page login jaisa */
  var drv = VexaVaultDrive.connected();
  var dst = {connected:drv,wasOn:false,expInMin:0};
  try{ dst=VexaVaultDrive.st() }catch(e){}
@@ -131,17 +131,17 @@ const VaultUI = {
  +'<div class="vvd-top"><div class="vvd-gico">'+(drv?'':'')+'</div>'
  +'<div class="vvd-ht"><div class="vvd-t">Google Drive — Always-On Backup</div>'
  +'<div class="vvd-s">'+(drv
- ?'Connected · auto-renew ON (~'+(dst.expInMin||55)+' min me silent refresh) · <b>ek baar connect — hamesha connected</b>'
+ ?'Connected · ~'+(dst.expInMin||55)+' min me reconnect hoga · <b>ek baar connect — hamesha connected</b>'
  :(dst.wasOn
- ?'Pehle connected the — agle tap par <b>silent re-connect</b> ho jayega (consent nahi maangenge)'
- :'Ek baar Connect karo — uske baad app khulte hi apne aap re-connect, <b>login jaisa session</b>'))+'</div></div></div>'
+ ?'Token expire ho gaya — neeche <b>Reconnect</b> dabao (Google page khulega → account → Allow all → Continue)'
+ :'Ek baar Connect karo — Google page me account select → Allow all → Continue, phir <b>hamesha connected</b>'))+'</div></div></div>'
  +'<div class="vv-s"> Backup aapki Drive ke <b>"VEXA Backups"</b> folder me — <b>24h+</b> purana ho to Vault Guard khud background me naya version save karta hai. Scope: <b>drive.file</b> (sirf isi app ki banayi files ka access).</div>'
  +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
  +(drv
  ?'<button class="btn bg bsm" onclick="VaultUI.driveTest()"> Backup now</button>'
  +'<button class="btn bg bsm" onclick="VexaVaultDrive.openFolder()"> Folder dekho</button>'
  +'<button class="btn bds2 bsm" onclick="VaultUI.driveDisconnect()"> Disconnect</button>'
- :'<button class="btn bp bsm" onclick="VexaVaultDrive.connect()"> Connect — ek baar, hamesha ke liye</button>')
+ :'<button class="btn bp bsm" onclick="VexaVaultDrive.connect()">'+(dst.wasOn?' Reconnect — Google page se wapas connected':' Connect — ek baar, hamesha ke liye')+'</button>')
  +'</div></div>';
 
  /* actions */
@@ -865,6 +865,13 @@ const VaultUI = {
  sessionStorage.removeItem('vexaPickQueue');
  /* SPLASH WAIT: splash ke piche modal khulta tha — "loading screen pe
  kaam nahi karta" lagta tha. Ab splash fade hone ke BAAD khulega. */
+ (window.VexaSplashWait||function(cb){ setTimeout(cb,600) })(function(){ try{ VaultUI.pick() }catch(e){} });
+ }
+ }catch(e){}
+ /* EARLY-CLICK: login page ke VXgo() shim ne queue kiya tha — ab restore picker kholo */
+ try{
+ if (sessionStorage.getItem('vexaRestoreQueue')==='1'){
+ sessionStorage.removeItem('vexaRestoreQueue');
  (window.VexaSplashWait||function(cb){ setTimeout(cb,600) })(function(){ try{ VaultUI.pick() }catch(e){} });
  }
  }catch(e){}

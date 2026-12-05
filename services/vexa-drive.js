@@ -109,8 +109,15 @@ const VexaVaultDrive = {
  try{ window.open('https://drive.google.com/drive/folders/'+fid,'_blank') }catch(e){}
  },
 
- /* ── OAuth implicit flow — POPUP preferred (Google Identity Services),
- redirect fallback (CDN blocked ho to purana proven flow) ─────────── */
+ /* ═══ OAuth REDIRECT FLOW v3 — "POPUP LOOP FIX" ═══
+ PURANA FLOW (hataya gaya): GIS popup + har tap par silent popup
+ (keepAlive) → user ko baar-baar "Connect to Google" popup aata tha.
+ NAYA FLOW (user-requested, standard Google login jaisa):
+ 1. Connect dabao → pura page Google ke account chooser par redirect
+ 2. Account select karo → "Google Drive ko sab permissions do" screen
+ 3. Allow / Continue → Google wapas VEXA par redirect karta hai
+ 4. Token persist (localStorage, ~55min) → Drive CONNECTED (green)
+ 5. Vault / backup ab seedha kaam karega — KOI POPUP NAHI. */
  connect:function(){
  /* FIX (HTTP 400): client_id guard — bina ID Google hamesha
  "Error 400: invalid_request" deta hai. Clear message + no redirect. */
@@ -120,10 +127,10 @@ const VexaVaultDrive = {
  try{ V.toast('error',m1,6000) }catch(e){ alert(m1) }
  return;
  }
- /* APP-BRIDGE v4.4.1: APK WebView me GIS popup fail hota hai aur redirect par
- Google WebView UA block karta hai. App me → Chrome dance (VxaApp):
- redirect URL (state=vxaapp) → APK accounts.google.com ko Chrome me kholta
- hai → consent ke baad intent://oauth se app me wapas auto-connect. */
+ /* APP-BRIDGE v4.4.1: APK WebView me Google redirect block hota hai.
+ App me → Chrome dance (VxaApp): redirect URL (state=vxaapp) → APK
+ accounts.google.com ko Chrome me kholta hai → consent ke baad
+ intent://oauth se app me wapas auto-connect. */
  if (window.VxaApp && VxaApp.is()){ VxaApp.driveConnect(cid); return; }
  /* FIX (HTTP 400): file:// pe Google OAuth kabhi kaam nahi karta. */
  if (location.protocol==='file:'){
@@ -131,87 +138,24 @@ const VexaVaultDrive = {
  try{ V.toast('error',m2,6000) }catch(e){ alert(m2) }
  return;
  }
- var self=this;
- /* POPUP: chhota "Connect to Google" popup — page kahin NAHI jata,
- pura-page signup/consent redirect flow hat gaya. */
- try{
- if (window.google && google.accounts && google.accounts.oauth2){ self._popup(cid); return; }
- var s=document.createElement('script');
- s.src='https://accounts.google.com/gsi/client'; s.async=true;
- s.onload=function(){ try{ self._popup(cid) }catch(e){ self._redirect(cid) } };
- s.onerror=function(){ self._redirect(cid) }; /* GIS load fail → redirect fallback */
- document.head.appendChild(s);
- }catch(e){ self._redirect(cid) }
+ /* wapas aane par hash restore + token claim */
+ try{ sessionStorage.setItem('vexaVaultDriveBack', location.hash || '') }catch(e){}
+ /* FIX (redirect_uri_mismatch): index.html pathname hatao */
+ var ruri = location.origin + location.pathname.replace(/\/index\.html?$/i,'/');
+ var url = 'https://accounts.google.com/o/oauth2/v2/auth'
+ + '?client_id=' + encodeURIComponent(cid)
+ + '&redirect_uri=' + encodeURIComponent(ruri)
+ + '&response_type=token'
+ + '&scope=' + encodeURIComponent(this.SCOPE)
+ + '&include_granted_scopes=true'
+ /* consent+select_account: account chooser + "Drive permission do"
+ screen dikhega (user ka desired flow), allow karte hi wapas VEXA */
+ + '&prompt=' + encodeURIComponent('consent select_account');
+ try{ V.toast('info',' Google khul raha hai — account select → Allow all → Continue',4000) }catch(e){}
+ location.href = url;
  },
- /* popup token client — access token seedha callback me, koi navigation nahi */
- _popup:function(cid){
- var self=this;
- var tc=google.accounts.oauth2.initTokenClient({
- client_id : cid,
- scope : this.SCOPE,
- callback : function(resp){
- if (resp && resp.access_token){
- /* PERSIST: expires_in (~1h) ke saath localStorage me save — reload par bhi green */
- var exp=Date.now()+((resp.expires_in?parseInt(resp.expires_in,10):3600)-60)*1000;
- self.setToken(resp.access_token,exp);
- try{ V.toast('success',' Google Drive connected — ab hamesha connected rahega') }catch(e){}
- try{ SFX.ok() }catch(e){}
- self._notify();
- }else{
- var er=(resp&&resp.error)||'unknown';
- try{ V.toast('error',' Drive connect fail: '+er,6000) }catch(e){}
- }
- },
- error_callback:function(err){
- var t=(err&&err.type)||'';
- var m={ access_denied:'Aapne permission nahi di — dobara try karo',
- popup_closed:'Popup band ho gaya — dobara try karo',
- popup_failed_to_open:'Popup nahi khula — popup blocker check karo',
- tokenizer_failed:'Google popup fail hua — dobara try karo' };
- try{ V.toast('error',' '+(m[t]||'Connect fail — dobara try karo'),6000) }catch(e){}
- }
- });
- tc.requestAccessToken({prompt:''}); /* already-consented users ko bina consent popup ke token */
- },
- /* SILENT RE-CONNECT: pehle kabhi connect kar chuke ho (wasOn) aur token expire
- ho gaya → interaction par 1-tap silent refresh (consent skip hota hai).
- v1.1: ab _silentTry() delegate — 4min throttle + GIS ek hi baar load.
- Isse user ko baar-baar "Connect Google Drive" nahi dabana padta. */
- silentFix:function(){
- if(this.connected()||!this.wasOn())return;
- /* APP-BRIDGE: app me GIS popup fail — silent auto-popup skip, user jab
- connect dabayega to VxaApp Chrome dance chalega */
- if(window.VxaApp&&VxaApp.is())return;
- this._silentTry('boot-fix');
- },
- _popupSilent:function(){
- var self=this;
- try{
- var tc=google.accounts.oauth2.initTokenClient({
- client_id : (typeof VEXA_GOOGLE!=='undefined'&&VEXA_GOOGLE)?VEXA_GOOGLE.clientId:'',
- scope : this.SCOPE,
- callback : function(resp){
- if(resp&&resp.access_token){
- var exp=Date.now()+((resp.expires_in?parseInt(resp.expires_in,10):3600)-60)*1000;
- self.setToken(resp.access_token,exp);
- try{ V.toast('success',' Drive auto-reconnected') }catch(e){}
- self._notify();
- }
- },
- error_callback:function(){}
- });
- tc.requestAccessToken({prompt:''});
- }catch(e){}
- },
- /* ═══ ALWAYS-ON ENGINE v1.1 — "ek baar connect, hamesha connected" ═══
- Login-jaisa session: token localStorage me persist (PERSIST-FIX upar).
- Google token ~1h me expire hota hai — renew sirf user-gesture par popup
- khul sakta hai, isliye engine HAR interaction (tap/type) par check karta
- hai: token khatam hone wala ho (<10min) ya khatam ho gaya ho → 1-blink
- silent popup (prompt:'' → consent screen SKIP, popup token deke khud
- band). Social app me user kuch na kuch tap karta rehta hai → session
- kabhi girta nahi. Guards: 4min throttle (popup spam nahi) + sirf
- visible tab. */
+
+ /* token expiry status — vault/settings UI isse dikhata hai */
  st:function(){
  var exp=0;
  try{
@@ -221,40 +165,13 @@ const VexaVaultDrive = {
  return { connected:this.connected(), wasOn:this.wasOn(),
  expInMin: exp? Math.max(0,Math.round((exp-Date.now())/60000)) : 0 };
  },
- _lastSilent:0,
- _silentTry:function(reason){
- var now=Date.now();
- if (now-this._lastSilent < 240000) return; /* 4min popup throttle */
- try{ if (document.visibilityState!=='visible') return; }catch(e){}
- this._lastSilent=now;
- try{ console.info('[VaultDrive] silent renew ('+reason+')') }catch(e){}
- if (window.google && google.accounts && google.accounts.oauth2){ this._popupSilent(); return }
- var self=this, s=document.createElement('script');
- s.src='https://accounts.google.com/gsi/client'; s.async=true;
- s.onload=function(){ try{ self._popupSilent() }catch(e){} };
- s.onerror=function(){};
- document.head.appendChild(s);
- },
- /* boot se EK baar arm hota hai (VaultUI.boot) — listeners hamesha zinda */
+
+ /* STATUS-ONLY heartbeat (popup engine REMOVED): sirf UI refresh —
+ token expire ho jaye to UI khud "Reconnect" dikhayega. Koi auto
+ popup Nahi — user jab chahega tab Reconnect button dabayega. */
  keepAlive:function(){
  if (this._kaArmed) return; this._kaArmed=true;
  var self=this;
- ['pointerdown','keydown','touchstart'].forEach(function(ev){
- try{
- document.addEventListener(ev,function(){
- var s=self.st();
- if (s.wasOn && (!s.connected || s.expInMin<10)) self._silentTry(s.connected?'pre-expiry':'expired');
- }, {passive:true});
- }catch(e){}
- });
- try{
- document.addEventListener('visibilitychange',function(){
- if (document.visibilityState!=='visible') return;
- var s=self.st();
- if (s.wasOn && (!s.connected || s.expInMin<10)) self._silentTry('visible');
- });
- }catch(e){}
- /* heartbeat 5min: status UI refresh + missed-renew cover */
  try{ setInterval(function(){ try{ self._notify(true) }catch(e){} }, 300000) }catch(e){}
  },
 
@@ -318,6 +235,10 @@ const VexaVaultDrive = {
  this.setToken(m[1]);
  try{ history.replaceState(null,'',location.pathname+location.search+(sessionStorage.getItem('vexaVaultDriveBack')||'')) }catch(e){}
  try{ sessionStorage.removeItem('vexaVaultDriveBack') }catch(e){}
+ /* SUCCESS: Google se wapas VEXA — ab vault/backup kaam karega */
+ try{ V.toast('success',' Google Drive VEXA se CONNECT ho gaya — Vault ab use kar sakte ho!',6000) }catch(e){}
+ try{ SFX.ok() }catch(e){}
+ this._notify();
  return true;
  }
  return false;
@@ -341,9 +262,9 @@ const VexaVaultDrive = {
  var r = await fetch(url, opts);
  if (r.status === 401 || r.status === 403){
  this.clearToken();
- /* ALWAYS-ON: token gaya → silent renew arm (agle interaction par popup
- khulega; abhi popup blocked ho to bhi next tap par wapas green) */
- try{ this._silentTry('401-recover') }catch(e){}
+ /* POPUP LOOP FIX: pehle yahan silent popup trigger hota tha — ab sirf
+ token clear + UI "Reconnect" dikhayega. Koi auto popup nahi. */
+ try{ this._notify(true) }catch(e){}
  throw new Error('DRIVE_SESSION_EXPIRED');
  }
  return r;
