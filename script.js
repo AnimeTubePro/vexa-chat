@@ -39,7 +39,7 @@ setTimeout(function(){
 /* ═══ <svg><use href=#i-link></use></svg> ATP LINKS (APK link Firebase se overwrite hota hai) ═══ */
 const ATP_LINKS=[
  {name:'<svg><use href=#i-globe></use></svg> Web Studio',url:'https://animetubepro.github.io/AnimeTubePro-Web-Studio/'},
- {name:'<svg><use href=#i-monitor></use></svg> Download APK',url:'https://www.mediafire.com/file/wa0l16rgnyd0y5v/app-release.apk/file'}
+ {name:'<svg><use href=#i-monitor></use></svg> Download APK',url:'https://betadrop.app/install/?i=FtLFYJ'}
 ];
 
 /* ═══════════ APP VERSION SYSTEM v3 — Firebase-driven APK link ═══════════ */
