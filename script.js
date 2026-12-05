@@ -42,7 +42,7 @@ const ATP_LINKS=[
  {name:'<svg><use href=#i-monitor></use></svg> Download APK',url:'https://betadrop.app/install/?i=FtLFYJ'}
 ];
 
-/* ═══════════ APP VERSION SYSTEM v3 — Firebase-driven APK link ═══════════ */
+/* ═══════════ APP VERSION SYSTEM v6 — Firebase-driven APK link ═══════════ */
 const Ver={
  CURRENT:'6.4.2', /* <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> APK BUILD KARTE WAQT YE NUMBER BADLO <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> */
  get:function(){return this.CURRENT},
@@ -4054,36 +4054,61 @@ const ChatUI={
  V.openProfile(uid);
  },
 
- listenMsgs:function(){
- var self=this;
- var r=db.ref('messages/'+this.chatId).limitToLast(150);
- var cb=r.on('value',function(s){
+listenMsgs:function(){
+ var self=this,chatId=this.chatId;
+ var r=db.ref('messages/'+chatId).limitToLast(150);
  var w=V.g('cmsgs');if(!w)return;
- /* FIX: user purani messages padh raha ho to force-scroll mat karo */
- var nearB=(w.scrollHeight-w.scrollTop-w.clientHeight)<160;
- var savedTop=w.scrollTop;
- w.innerHTML='';
- var lastD='';
- s.forEach(function(m){
- var v=m.val();
- var d=V.dateDiv(v.createdAt||Date.now());
- if(d!==lastD){w.insertAdjacentHTML('beforeend','<div class="ddiv">'+d+'</div>');lastD=d}
- w.insertAdjacentHTML('beforeend',self.bubble(m.key,v));
+ w.innerHTML='<div class="empo" style="margin:auto"><div class="ei"></div><div class="et">👋 Say hi!</div><div class="ex">Pehla message bhejo</div></div>';
+ w.dataset.lastDate='';
+ var rrOff=function(){
+  return ((typeof Privacy!=='undefined'&&Privacy.settings&&Privacy.settings.readReceipts===false)||(me&&me.privacy&&me.privacy.readReceipts===false));
+ };
+ db.ref('chats/'+chatId+'/unread/'+V.uid).set(0).catch(function(){});
+ var addCb=function(m){
+  var box=V.g('cmsgs');if(!box)return;
+  var v=m.val()||{},id=m.key;
+  if(box.querySelector('[data-mid="'+id+'"]'))return;
+  var nearB=(box.scrollHeight-box.scrollTop-box.clientHeight)<160;
+  if(!box.querySelector('.mrow'))box.innerHTML='';
+  var d=V.dateDiv(v.createdAt||Date.now());
+  if(box.dataset.lastDate!==d){
+   box.insertAdjacentHTML('beforeend','<div class="ddiv">'+d+'</div>');
+   box.dataset.lastDate=d;
+  }
+  box.insertAdjacentHTML('beforeend',self.bubble(id,v));
+  if(nearB){
+   box.scrollTop=box.scrollHeight;
+   var jb=V.g('jmpB');if(jb)jb.classList.remove('show');
+  }else{
+   var j=V.g('jmpB');if(j)j.classList.add('show');
+  }
+  if(v.senderId!==V.uid&&!v.seen&&!rrOff()){
+   db.ref('messages/'+chatId+'/'+id+'/seen').set(true).catch(function(){});
+  }
+ };
+ var changeCb=function(m){
+  var box=V.g('cmsgs');if(!box)return;
+  var old=box.querySelector('[data-mid="'+m.key+'"]');
+  if(!old)return;
+  old.outerHTML=self.bubble(m.key,m.val()||{});
+ };
+ var removeCb=function(m){
+  var box=V.g('cmsgs');if(!box)return;
+  var old=box.querySelector('[data-mid="'+m.key+'"]');
+  if(old)old.remove();
+  if(!box.querySelector('.mrow')){
+   box.innerHTML='<div class="empo" style="margin:auto"><div class="ei"></div><div class="et">👋 Say hi!</div><div class="ex">Pehla message bhejo</div></div>';
+  }
+ };
+ r.on('child_added',addCb);
+ r.on('child_changed',changeCb);
+ r.on('child_removed',removeCb);
+ this.unsubs.push(function(){
+  r.off('child_added',addCb);
+  r.off('child_changed',changeCb);
+  r.off('child_removed',removeCb);
  });
- if(!s.exists())w.innerHTML='<div class="empo" style="margin:auto"><div class="ei"></div><div class="et">👋 Say hi!</div><div class="ex">Pehla message bhejo</div></div>';
- var jb=V.g('jmpB');
- if(nearB){w.scrollTop=w.scrollHeight;if(jb)jb.classList.remove('show')}
- else{w.scrollTop=Math.min(savedTop,Math.max(0,w.scrollHeight-w.clientHeight));if(jb)jb.classList.add('show')}
- /* FIX: Read Receipts privacy ab respect hoti hai — live toggle + saved dono check */
- var rrOff=((typeof Privacy!=='undefined'&&Privacy.settings&&Privacy.settings.readReceipts===false)||(me.privacy&&me.privacy.readReceipts===false));
- s.forEach(function(m){
- var v=m.val();
- if(v.senderId!==V.uid&&!v.seen&&!rrOff){try{db.ref('messages/'+self.chatId+'/'+m.key+'/seen').set(true)}catch(e){}}
- });
- try{db.ref('chats/'+self.chatId+'/unread/'+V.uid).set(0)}catch(e){}
- });
- this.unsubs.push(function(){r.off('value',cb)});
- },
+},
 
  /* ═══ v6.4.0 GROUP CHAT — 1:1 paths untouched, group ke apne paths ═══
  RTDB: groups/{gid} {name,owner,members:{uid:true}} · groupMsgs/{gid}/{mid}
@@ -4154,30 +4179,95 @@ const ChatUI={
 
  pushToG:async function(text,reply){
  var gid=this.gid;
- if(!gid)return;
- var mid=db.ref('groupMsgs/'+gid).push().key;
- var o={senderId:V.uid,senderName:(me&&me.displayName)||'User',text:text,type:'text',createdAt:firebase.database.ServerValue.TIMESTAMP};
- if(reply){o.replyTo=reply.id;o.replyToName=reply.name;o.replyToText=reply.text}
- await db.ref('groupMsgs/'+gid+'/'+mid).set(o);
+ if(!gid)throw new Error('Group not selected');
+
+ var ms=await db.ref('groups/'+gid+'/members').get();
+ if(!ms||!ms.exists()||!ms.child(V.uid).exists()){
+  throw new Error('You are not a group member');
+ }
+
+ var participants={};
+ ms.forEach(function(x){
+  participants[x.key]=true;
+ });
+
  var now=firebase.database.ServerValue.TIMESTAMP;
  var gname=(this._gname||'Group').slice(0,40);
- await db.ref('chats/'+gid).update({group:true,name:gname,lastMessage:text.slice(0,80),lastSender:V.uid,updatedAt:now});
- try{db.ref('groups/'+gid).update({lastMessage:text.slice(0,80),updatedAt:now})}catch(e){}
- try{db.ref('chatIdx/'+V.uid+'/chats/'+gid).set({group:true,updatedAt:Date.now()})}catch(e){}
- var self=this;
- var ms=await db.ref('groups/'+gid+'/members').get().catch(function(){return null});
- if(!ms||!ms.exists())return;
- ms.forEach(function(x){
- var k=x.key;
- if(k===V.uid)return;
- try{db.ref('chatIdx/'+k+'/chats/'+gid).set({group:true,updatedAt:Date.now()})}catch(e){}
- db.ref('chats/'+gid+'/unread/'+k).transaction(function(n){return (n||0)+1});
- db.ref('users/'+k+'/muted/'+gid).get().then(function(mu){
- if(!mu||!mu.exists()){try{db.ref('notifs/'+k+'/notifications').push({type:'message',from:V.uid,fromName:self._gname||'Group',text:text.slice(0,50),read:false,at:Date.now()})}catch(e){}}
- }).catch(function(){});
- });
- },
 
+ await db.ref('chats/'+gid).update({
+  participants:participants,
+  group:true,
+  name:gname,
+  lastMessage:text.slice(0,80),
+  lastSender:V.uid,
+  updatedAt:now
+ });
+
+ var mid=db.ref('groupMsgs/'+gid).push().key;
+ var o={
+  senderId:V.uid,
+  senderName:(me&&me.displayName)||'User',
+  text:text,
+  type:'text',
+  createdAt:now
+ };
+
+ if(reply){
+  o.replyTo=reply.id;
+  o.replyToName=reply.name;
+  o.replyToText=reply.text;
+ }
+
+ await db.ref('groupMsgs/'+gid+'/'+mid).set(o);
+
+ await Promise.all([
+  db.ref('groups/'+gid+'/lastMessage').set(text.slice(0,80)),
+  db.ref('groups/'+gid+'/updatedAt').set(now)
+ ]);
+
+ var self=this;
+ var tasks=[
+  db.ref('chatIdx/'+V.uid+'/chats/'+gid).set({
+   group:true,
+   updatedAt:Date.now()
+  })
+ ];
+
+ ms.forEach(function(x){
+  var k=x.key;
+  if(k===V.uid)return;
+
+  tasks.push(
+   db.ref('chatIdx/'+k+'/chats/'+gid).set({
+    group:true,
+    updatedAt:Date.now()
+   })
+  );
+
+  tasks.push(
+   db.ref('chats/'+gid+'/unread/'+k).transaction(function(n){
+    return (n||0)+1;
+   })
+  );
+
+  tasks.push(
+   db.ref('users/'+k+'/muted/'+gid).get().then(function(mu){
+    if(!mu||!mu.exists()){
+     return db.ref('notifs/'+k+'/notifications').push({
+      type:'message',
+      from:V.uid,
+      fromName:self._gname||'Group',
+      text:text.slice(0,50),
+      read:false,
+      at:Date.now()
+     });
+    }
+   }).catch(function(){})
+  );
+ });
+
+ await Promise.all(tasks);
+},
  bubble:function(id,m){
  var meM=(m.senderId===V.uid);
  var fid=V.safeId(m.fileId); /* <svg><use href=#i-lock></use></svg>v5 SEC-04: fileId strict charset — attribute injection band */
