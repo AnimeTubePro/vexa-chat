@@ -2,7 +2,7 @@
 Naya version upload karte waqt YE AUR Ver.CURRENT DONO badlo (same number rakho) */
 (function(){
 try{
- var V6VER='6.4.1';
+ var V6VER='6.4.2';
  var seen=localStorage.getItem('vexaVer');
  if(seen&&seen!==V6VER){
   localStorage.setItem('vexaVer',V6VER);
@@ -44,7 +44,7 @@ const ATP_LINKS=[
 
 /* ═══════════ APP VERSION SYSTEM v3 — Firebase-driven APK link ═══════════ */
 const Ver={
- CURRENT:'6.4.1', /* <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> APK BUILD KARTE WAQT YE NUMBER BADLO <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> */
+ CURRENT:'6.4.2', /* <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> APK BUILD KARTE WAQT YE NUMBER BADLO <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> */
  get:function(){return this.CURRENT},
  cmp:function(a,b){
  var pa=String(a||'').split('.').map(function(x){return parseInt(x,10)||0});
@@ -3440,7 +3440,6 @@ const Posts={
  i.onchange=async function(){
  var f=i.files&&i.files[0];
  if(!f)return;
- if(f.size>self.RMB){V.toast('error','Video 2.8MB se bada hai (Supabase limit) — chhota clip lo');return}
  try{
  var dur=await new Promise(function(res,rej){
  var v=document.createElement('video');v.preload='metadata';
@@ -3450,12 +3449,106 @@ const Posts={
  v.src=u;
  });
  if(dur>90){V.toast('error','Reel max 90 sec hai — ye '+Math.round(dur)+'s ka hai');return}
- self._reel={file:f,dur:Math.round(dur),ext:V.vidExt(f.type)};
+ /* v6.4.2 UPLOAD-FIX: 2.8MB se bada video ab REJECT nahi hota —
+ pehle auto-compress (canvas + MediaRecorder, target ≤2.6MB) hota hai;
+ compress possible na ho to hi purana clear error aata hai. */
+ var out=f,comp=false;
+ if(f.size>self.RMB){
+ var p0=V.g('relP');
+ if(p0)p0.innerHTML='<span style="font-size:34px">⏳</span><span style="font-size:12.5px;font-weight:700">Video compress ho raha hai…</span><span class="mut" style="font-size:11px" id="relCp">0% — thoda time lagega</span>';
+ var cblob=await self.compressVideo(f,function(pct){
+ var cp=V.g('relCp');if(cp)cp.textContent=Math.round(pct)+'% — video chhota kiya ja raha hai';
+ });
+ if(cblob){
+ out=cblob;comp=true;
+ V.toast('success','Video compress ho gaya: '+(f.size/1048576).toFixed(1)+'MB → '+(out.size/1048576).toFixed(2)+'MB');
+ }else{
+ V.toast('error','Video 2.8MB se bada hai aur is browser me compress possible nahi hai — chhota clip (≤15s) try karo',7000);
+ return;
+ }
+ }
+ var nm=out.name||f.name||'reel';
+ if(comp)nm=(f.name||'reel').replace(/\.[^.]+$/,'')+'.'+V.vidExt(out.type||f.type);
+ if(!/\.[a-z0-9]{2,5}$/i.test(nm))nm+='.'+V.vidExt(out.type||f.type);
+ try{ if(!(out instanceof File)&&window.File)out=new File([out],nm,{type:out.type||f.type||'video/webm'}) }catch(e){}
+ self._reel={file:out,dur:Math.round(dur),ext:V.vidExt(out.type||f.type)};
  var p=V.g('relP');
- if(p)p.innerHTML='<span style="font-size:34px"></span><span style="font-size:12.5px;font-weight:700">'+V.esc(f.name||'video')+'</span><span class="mut" style="font-size:11px">'+(f.size/1048576).toFixed(2)+'MB · '+Math.round(dur)+'s</span>';
+ if(p)p.innerHTML='<span style="font-size:34px">🎬</span><span style="font-size:12.5px;font-weight:700">'+V.esc(nm)+'</span><span class="mut" style="font-size:11px">'+(out.size/1048576).toFixed(2)+'MB · '+Math.round(dur)+'s'+(comp?' · compressed':'')+'</span>';
  }catch(e){V.toast('error',e.message||'Video invalid')}
  };
  i.click();
+ },
+ /* v6.4.2 UPLOAD-FIX: client-side reel compression — video ko chhote canvas (≤480px)
+ pe draw karke MediaRecorder se VP8/Opus webm re-encode. Real-time record hota hai
+ (60s reel ≈ ~60s), onProgress se % milta hai. Na fit ho to ek 360p retry pass.
+ Return: chhota Blob, ya null (compress impossible / abhi bhi bada). */
+ compressVideo:async function(file,onProg,targetMB,maxW){
+ try{
+ if(!window.MediaRecorder||!(HTMLCanvasElement.prototype&&HTMLCanvasElement.prototype.captureStream))return null;
+ var TM=targetMB||2.6,MW=maxW||480;
+ var u=URL.createObjectURL(file);
+ var v=document.createElement('video');
+ v.playsInline=true;v.preload='auto';v.src=u;
+ v.style.cssText='position:fixed;left:-1000px;top:0;width:320px;height:180px;opacity:.01;pointer-events:none';
+ document.body.appendChild(v);
+ var done=false;
+ function cleanup(){try{URL.revokeObjectURL(u)}catch(e){}try{v.pause()}catch(e2){}try{v.removeAttribute('src');v.load()}catch(e3){}try{v.remove()}catch(e4){}}
+ await new Promise(function(res,rej){
+ v.onloadedmetadata=function(){res()};
+ v.onerror=function(){rej(new Error('Video read fail'))};
+ setTimeout(function(){rej(new Error('Video load timeout'))},15000);
+ });
+ var vw=v.videoWidth||480,vh=v.videoHeight||854,dur=v.duration||0;
+ if(!dur||!isFinite(dur))dur=30;
+ var sc=Math.min(1,MW/vw);
+ var cw=Math.max(2,Math.round(vw*sc/2)*2),ch=Math.max(2,Math.round(vh*sc/2)*2);
+ var c=document.createElement('canvas');c.width=cw;c.height=ch;
+ var cx=c.getContext('2d');
+ var outBps=Math.max(110000,Math.floor((TM*1048576*8)/Math.max(3,dur))-56000);
+ var mts=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm;codecs=h264,opus','video/webm','video/mp4'];
+ var mime='';
+ for(var mi=0;mi<mts.length;mi++){if(MediaRecorder.isTypeSupported(mts[mi])){mime=mts[mi];break}}
+ if(!mime){cleanup();return null}
+ var cs=c.captureStream(30);
+ try{
+ var es=v.captureStream?v.captureStream():(v.mozCaptureStream?v.mozCaptureStream():null);
+ if(es){var at=es.getAudioTracks();if(at&&at.length)cs.addTrack(at[0])}
+ }catch(e){}
+ var chunks=[];
+ var rec=new MediaRecorder(cs,{mimeType:mime,videoBitsPerSecond:outBps,audioBitsPerSecond:48000});
+ rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+ var fin=new Promise(function(res){
+ rec.onstop=function(){try{res(new Blob(chunks,{type:(mime.split(';')[0])||'video/webm'}))}catch(e){res(null)}}
+ });
+ function draw(){
+ if(done)return;
+ try{cx.drawImage(v,0,0,cw,ch)}catch(e){}
+ if(onProg)try{onProg(Math.min(99,(v.currentTime/(dur||1))*100))}catch(e2){}
+ requestAnimationFrame(draw);
+ }
+ try{await v.play()}catch(e0){try{v.muted=true;await v.play()}catch(e1){cleanup();return null}}
+ rec.start(1000);
+ requestAnimationFrame(draw);
+ await new Promise(function(res){
+ var to=setTimeout(res,(dur+8)*1000);
+ v.onended=function(){clearTimeout(to);setTimeout(res,350)};
+ });
+ done=true;
+ try{rec.stop()}catch(e){}
+ var blob=await fin;
+ cleanup();
+ if(!blob||!blob.size)return null;
+ if(blob.size>TM*1048576&&cw>360){
+ var smaller=await this.compressVideo(blob,onProg,TM*0.8,360);
+ if(smaller&&smaller.size<=TM*1048576)return smaller;
+ return null;
+ }
+ return blob;
+ }catch(e){
+ done=true;
+ console.warn('compressVideo fail:',e);
+ return null;
+ }
  },
  reelThumb:async function(file){
  /* first-frame → JPEG dataURL (thumb grid ke liye) */
@@ -3644,7 +3737,7 @@ const Reels={
  for(var i=0;i<D.length;i++){
  var rid=D[i].id,p=D[i].val||{};
  cells+='<div class="rv-cell" data-rid="'+rid+'">'
- +'<video src="'+V.esc(p.videoUrl||'')+'" '+(p.thumbUrl?'poster="'+V.esc(p.thumbUrl)+'" ':'')+'loop playsinline preload="metadata" '+(mute?'muted':'')+'></video>'
+ +'<video src="'+V.esc(p.videoUrl||'')+'" '+(p.thumbUrl?'poster="'+V.esc(p.thumbUrl)+'" ':'')+'loop playsinline preload="auto" '+(mute?'muted':'')+'></video>'
  +'<div class="rv-shade" aria-hidden="true"></div>'
  +'<div class="rv-prog" aria-hidden="true"><i></i></div>'
  +'<button type="button" class="rv-mute" aria-label="Mute">'+(mute?'<svg><use href=#i-mute></use></svg>':'<svg><use href=#i-speaker></use></svg>')+'</button>'
@@ -3677,19 +3770,53 @@ const Reels={
  });
  var track=w.querySelector('#rvTrack');
  var vids=w.querySelectorAll('.rv-cell video');
+ var mutedAll=mute;
+ /* v6.4.2 AUTOPLAY-FIX: mobile Chrome/WebView SOUND-wala autoplay block karte hain —
+ play() reject hota tha aur catch me kuch nahi tha → reel hamesha frozen rehti thi.
+ Ab: pehle sound ke saath try → reject ho to auto-MUTE karke dobara play
+ (muted autoplay hamesha allowed hai) → mute icons sync + pref save. */
+ function _syncMute(){
+ vids.forEach(function(v){try{v.muted=mutedAll}catch(e){}});
+ w.querySelectorAll('.rv-mute').forEach(function(x){x.innerHTML=mutedAll?'<svg><use href=#i-mute></use></svg>':'<svg><use href=#i-speaker></use></svg>'});
+ }
+ this._syncMuteUI=_syncMute;
+ this._mutePlay=function(v){
+ try{v.muted=true}catch(e){}
+ if(!mutedAll){mutedAll=true;try{localStorage.setItem('vexaReelMute','1')}catch(e2){}_syncMute()}
+ try{var p2=v.play();return (p2&&p2.then)?p2.then(function(){return true}).catch(function(){return false}):true}catch(e2){return false}
+ };
+ this._tryPlay=function(v){
+ if(!v)return Promise.resolve(false);
+ var pr=null;
+ try{pr=v.play()}catch(e){pr=null}
+ if(pr&&pr.then)return pr.then(function(){return true}).catch(function(){return self._mutePlay(v)});
+ return self._mutePlay(v);
+ };
  var IO=new IntersectionObserver(function(ents){
  ents.forEach(function(en){
  var v=en.target;
- if(en.isIntersecting&&en.intersectionRatio>.6){v.play().catch(function(){})}
+ if(en.isIntersecting&&en.intersectionRatio>.6){self._tryPlay(v)}
  else{try{v.pause()}catch(e){}}
  });
  },{root:track,threshold:[0,.6,1]});
  vids.forEach(function(v){IO.observe(v)});
  this._io=IO;
+ /* first reel turant start (IO async fire hota hai — direct bhi try karo) */
+ var _sc=track.children[start];
+ if(_sc)this._tryPlay(_sc.querySelector('video'));
  for(var j=0;j<vids.length;j++){
  (function(v){
  var cell=v.closest('.rv-cell'),bar=cell.querySelector('.rv-prog i');
  v.addEventListener('timeupdate',function(){try{if(v.duration)bar.style.width=(v.currentTime/v.duration*100)+'%'}catch(e){}});
+ /* v6.4.2: video load/decode fail — clear message overlay (blank black screen nahi) */
+ v.addEventListener('error',function(){
+ if(cell.querySelector('.rv-vload'))return;
+ var er=document.createElement('div');
+ er.className='rv-vload';
+ er.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#fff;background:rgba(0,0,0,.55);font-size:12.5px;text-align:center;padding:0 20px;z-index:3';
+ er.innerHTML='<div style="font-size:26px">⚠️</div><div style="font-weight:700">Video load nahi hua</div><div style="opacity:.75">Internet check karke reel dobara kholo</div>';
+ cell.appendChild(er);
+ },{once:true});
  var lt=0;
  cell.addEventListener('click',function(e){
  if(e.target.closest('.rv-rail,.rv-mute,.rvu,.rvcap a'))return;
@@ -3703,18 +3830,16 @@ const Reels={
  }
  lt=now;
  setTimeout(function(){
- if(lt&&Date.now()-lt>=300){lt=0;if(v.paused)v.play().catch(function(){});else try{v.pause()}catch(e){}}
+ if(lt&&Date.now()-lt>=300){lt=0;if(v.paused)self._tryPlay(v);else try{v.pause()}catch(e){}}
  },330);
  });
  })(vids[j]);
  }
- var mutedAll=mute;
  w.querySelectorAll('.rv-mute').forEach(function(b){
  b.addEventListener('click',function(e){
  e.stopPropagation();
  mutedAll=!mutedAll;
- vids.forEach(function(v){v.muted=mutedAll});
- w.querySelectorAll('.rv-mute').forEach(function(x){x.innerHTML=mutedAll?'<svg><use href=#i-mute></use></svg>':'<svg><use href=#i-speaker></use></svg>'});
+ _syncMute();
  try{localStorage.setItem('vexaReelMute',mutedAll?'1':'0')}catch(e){}
  });
  });
@@ -4795,20 +4920,57 @@ const Calls={
  if(!chk.ok)return V.toast('warning',chk.msg);
  this.start(uid,type);
  },
+ /* v6.4.2 CAMERA FIX: front camera (facingMode:'user') — pehle `video:true` se
+ Android par aksar BACK camera khulta tha. Constraint reject ho to plain
+ request pe fallback. API missing ho to clear error. */
+ getMedia:async function(wantVideo){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){throw new Error('Camera/Mic API available nahi hai (HTTPS + modern browser chahiye)')}
+ var ac={audio:{echoCancellation:true,noiseSuppression:true},video:wantVideo?{facingMode:'user',width:{ideal:640},height:{ideal:480}}:false};
+ try{ return await navigator.mediaDevices.getUserMedia(ac) }
+ catch(e){
+ if(wantVideo){try{ return await navigator.mediaDevices.getUserMedia({audio:true,video:true}) }catch(e2){throw e}}
+ throw e;
+ }
+ },
+ /* v6.4.2 CALL-SCREEN FIX: media fail hone par bhi call screen khuli rahegi —
+ reason cSt me dikhega + Retry/End buttons (pehle sirf toast aata tha aur
+ screen khulta hi nahi tha, isliye "call screen nahi dikh raha" lagta tha) */
+ _mediaFail:function(e){
+ var nm=(e&&e.name)||'',msg;
+ if(nm==='NotAllowedError'||nm==='PermissionDeniedError')msg='Mic/Camera permission BLOCK hai — settings me allow karke Retry dabao';
+ else if(nm==='NotFoundError'||nm==='DevicesNotFoundError')msg='Camera/Mic device nahi mila is device par';
+ else if(nm==='NotReadableError'||nm==='TrackStartError')msg='Camera/Mic kisi doosre app me busy hai — wo band karke Retry dabao';
+ else msg='Mic/Camera start fail'+((e&&e.message)?(' — '+e.message):'');
+ V.toast('error',msg,6000);
+ var cs=V.g('cSt');if(cs)cs.textContent='Call fail — permission check karo';
+ this.ctrl('fail');
+ },
+ retryFail:function(){
+ var p=this.peer,t=this.type;
+ this.cleanup();
+ Calls.start(p,t);
+ },
  start:async function(peerUid,type){
  var self=this;
  /* FIX: busy-guard — double tap se do peer connection nahi banenge */
  if(this.pc||this.stream){V.toast('warning','Pehle se call active hai');return}
  if(!peerUid||!type){V.toast('error','Call start nahi ho saka');return}
  this.type=type;this.role='caller';this.peer=peerUid;this._endedByMe=false;this._candQ=[];
- try{this.stream=await navigator.mediaDevices.getUserMedia({audio:true,video:(type==='video')})}
- catch(e){V.toast('error','Mic/Camera permission denied');return}
+ /* v6.4.2 CALL-SCREEN FIX: pehle call screen dikhao, USKE BAAD mic/camera maango —
+ pehle getUserMedia fail (permission/camera busy) hote hi screen khulta hi nahi tha
+ aur user ko lagta tha call hi nahi lag raha. Ab screen hamesha khulegi:
+ fail hone par wahi screen reason + Retry/End dikhayegi. */
+ var u={};
+ try{ u=(await V.pubUser(peerUid))||{}; if(!u.profilePhoto){var auto=await V.autoAvatar(peerUid);if(auto){u.profilePhoto=auto}} }catch(e){}
+ this.show(u,'Connecting…');
+ try{
+ this.stream=await this.getMedia(type==='video');
+ this.show(u,'Calling…');
+ }
+ catch(e){ return this._mediaFail(e) }
  /* FIX: signaling error pe call UI hang na ho — full try/catch */
  try{
  this.callId=db.ref('calls').push().key;
- var u=(await V.pubUser(peerUid))||{};
- if(!u.profilePhoto){var auto=await V.autoAvatar(peerUid);if(auto){u.profilePhoto=auto}}
- this.show(u,'Calling…');
  this.pc=new RTCPeerConnection(this.cfg);
  this.stream.getTracks().forEach(function(t){self.pc.addTrack(t,self.stream)});
  /* FIX: remote stream pe .play() — warna awaaz/video nahi aata (autoplay policy) */
@@ -4863,7 +5025,8 @@ const Calls={
  },
  ctrl:function(phase){
  var c=V.g('cCtrl');if(!c)return;
- if(phase==='ringing'&&this.role==='caller'){c.innerHTML='<button class="ccb end" onclick="Calls.end()"><svg><use href=#i-close></use></svg></button>'}
+ if(phase==='fail'){c.innerHTML='<button class="ccb acc" onclick="Calls.retryFail()" title="Dobara try"><svg><use href=#i-phone></use></svg></button><button class="ccb end" onclick="Calls.end()"><svg><use href=#i-close></use></svg></button>'}
+ else if(phase==='ringing'&&this.role==='caller'){c.innerHTML='<button class="ccb end" onclick="Calls.end()"><svg><use href=#i-close></use></svg></button>'}
  else if(phase==='ringing'&&this.role==='callee'){c.innerHTML='<button class="ccb acc" onclick="Calls.accept()"><svg><use href=#i-phone></use></svg></button><button class="ccb end" onclick="Calls.reject()"><svg><use href=#i-close></use></svg></button>'}
  else{c.innerHTML='<button class="ccb" id="mBtn" onclick="Calls.mute()"><svg><use href=#i-mic></use></svg></button><button class="ccb" id="spkBtn" onclick="Calls.toggleSpeaker()"><svg><use href=#i-speaker></use></svg></button><button class="ccb end" onclick="Calls.end()"><svg><use href=#i-close></use></svg></button>'
  +(this.type==='video'?'<button class="ccb" id="cBtn" onclick="Calls.cam()"><svg><use href=#i-camera></use></svg></button><button class="ccb ss" id="ssB" onclick="Calls.shareScreen()" title="Screen share"><svg><use href=#i-monitor></use></svg></button>':'');
@@ -4928,8 +5091,12 @@ const Calls={
  accept:async function(){
  var self=this;
  var cs=V.g('cSt');if(cs)cs.textContent='Connecting…';
- try{this.stream=await navigator.mediaDevices.getUserMedia({audio:true,video:(this.type==='video')})}
- catch(e){V.toast('error','Permission denied');return this.reject()}
+ try{ this.stream=await this.getMedia(this.type==='video') }
+ catch(e){
+ var nm=(e&&e.name)||'';
+ V.toast('error',(nm==='NotAllowedError'?'Mic/Camera permission block hai — settings me allow karo':(nm==='NotReadableError'?'Camera doosre app me busy hai':'Mic/Camera nahi khula'))+' — call cancel ho gayi',5000);
+ return this.reject();
+ }
  var vs=V.g('vslf');
  if(vs){
  vs.srcObject=this.stream;
