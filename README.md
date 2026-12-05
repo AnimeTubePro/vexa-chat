@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://animetubepro.github.io/vexa-chat/">🌐 Open VEXA Live Website</a> ·
-  <a href="https://www.mediafire.com/file/wa0l16rgnyd0y5v/app-release.apk/file">📱 Download VEXA Android APK</a> ·
+  <a href="https://betadrop.app/install/?i=FtLFYJ">📱 Download VEXA Android APK</a> ·
   <a href="https://github.com/AnimeTubePro/vexa-chat">Source Repository</a> ·
   <a href="CHANGES.md">Changelog</a>
 </p>
