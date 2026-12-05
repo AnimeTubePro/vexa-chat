@@ -69,7 +69,8 @@
 .bni::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%) scaleX(0);width:26px;height:2.5px;border-radius:99px;
  background:var(--v5-gr);transition:transform .25s var(--v5-ease)}
 .bni.act::before{transform:translateX(-50%) scaleX(1)}
-.scarea{scroll-behavior:smooth}
+/* v6.4.0 FIX(P3): .scarea se scroll-behavior:smooth HATAYA — programmatic
+ smooth scrolls user ki ungli/mouse se ladte the, scroll atka hua feel deta tha */
 #chatV .shell,#gpan .shell,#callO .shell{background:rgba(9,11,16,.9)}
 
 /* ═══ D · SIDEBAR (new DOM — desktop + tablet) ═══ */

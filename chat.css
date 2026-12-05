@@ -445,8 +445,8 @@ body.chatpage .topb{
  border-bottom:1px solid var(--bd);
 }
 body.chatpage .topb .tsearch{display:none}
-body.chatpage #app{padding-top:0;height:100dvh}
-body.chatpage #scrArea{margin:0!important;padding:0!important;height:calc(100dvh - 64px);overflow:hidden;position:relative;z-index:2}
+body.chatpage #app{padding-top:0;height:100vh;height:100dvh}
+body.chatpage #scrArea{margin:0!important;padding:0!important;height:calc(100vh - 64px);height:calc(100dvh - 64px);overflow:hidden;position:relative;z-index:2}
 
 /* Screenshot-bug fix #1: chat page par sirf chat/calls section —
  home/posts/profile kabhi leak nahi honge (default bhi chat hi rahega) */
@@ -459,7 +459,7 @@ body.chatpage #sc-calls.act{display:block!important;height:100%;overflow-y:auto}
 /* Screenshot-bug fix #2: mobile-mode 480px shell strip — chat page par
  shell HAMESHA full-width desktop jaisa (mode class ignore) */
 body.chatpage #app > .shell{
- height:100dvh!important;
+ height:100vh!important;height:100dvh!important;
  border-radius:0!important;
  background:transparent!important;
  backdrop-filter:none!important;
@@ -493,7 +493,7 @@ body.chatpage #callsL .clrow:last-child{border-bottom:none}
  body.chatpage.v5-mode-desktop .scarea,body.chatpage.v5-mode-desktop .topb{width:100%!important}
  body.chatpage.v5-mode-desktop #sc-chat.act{
   display:flex!important;gap:12px;
-  height:calc(100dvh - 64px - 16px);
+  height:calc(100vh - 80px);height:calc(100dvh - 64px - 16px);
   padding:8px 14px 14px;
  }
  /* tabs rail — glass card */
@@ -581,7 +581,7 @@ body.chatpage #callsL .clrow:last-child{border-bottom:none}
  body.chatpage:not(.v5-mode-desktop) #sc-chat{
   display:flex;flex-direction:column;
   /* v5.9.1: bnav (64px + safe-area) ab chat list view me visible — height uske UPAR tak */
-  height:calc(100dvh - 64px - var(--nav,64px) - env(safe-area-inset-bottom,0px));
+  height:calc(100vh - 64px - var(--nav,64px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - 64px - var(--nav,64px) - env(safe-area-inset-bottom,0px));
  }
  body.chatpage:not(.v5-mode-desktop) #sc-chat .clwrap{flex:1;overflow-y:auto;padding:8px 10px 20px}
  body.chatpage:not(.v5-mode-desktop) #chatV{
@@ -671,3 +671,79 @@ body.chatpage .empo .ei{
 }
 body.chatpage .empo .et{font-size:21px;font-weight:800;color:var(--txt)}
 body.chatpage .empo .ex{font-size:14px;color:var(--tx2)}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   v6.2.0 OVERLAP FIXES — mobile · tablet · desktop
+   BUG: thread khulne par app topbar (.topb · z-300) thread ke apne header
+   (.chd — back button + peer name + call buttons) ke UPAR chad jata tha,
+   kyunki #chatV .scarea (z-2) stacking context ke andar band tha.
+   Mobile/tablet par back button hi nahi dikhta tha = user thread me phas jata tha.
+   FIX: thread-open par app topbar HIDE (thread ka apna header full-screen
+   dikhta hai — Instagram-app style) + .scarea stacking raise (safety net).
+   Thread close (ChatUI.close) par topbar wapas aa jata hai.
+   ═══════════════════════════════════════════════════════════════════ */
+body.chatpage.thread-open:not(.v5-mode-desktop) .topb{display:none!important}
+body.chatpage.thread-open:not(.v5-mode-desktop) #scrArea{height:100vh!important;height:100dvh!important;z-index:420!important}
+/* tablet grid: topbar ki 64px row bhi collapse — main row puri height le */
+body.chatpage.thread-open.v5-mode-tablet .shell{grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"main"!important}
+
+/* thread header hamesha top par — koi panel usko cover na kare */
+#chatV .chd{z-index:5}
+
+/* FIX: mobile thread composer safe-area ke saath flush bottom — neeche
+   khaali strip na bache (bnav thread-open par already hidden hai) */
+body.chatpage.thread-open:not(.v5-mode-desktop) #chatV{bottom:0!important}
+
+/* small phones: thread header compact — messages ka area maximize */
+@media(max-width:420px){
+ #chatV .chd{height:54px;padding-top:0}
+ #chatV .chd .ava{width:36px;height:36px}
+ #chatV .chd .bico{width:36px;height:36px}
+ #chatV .chd .backb{width:36px;height:36px;font-size:17px}
+ #chatV .chn{font-size:14px}
+}
+
+/* v6.2.0: unread badge RED (chat.css tokens ke baad load hota hai — yahin
+   override zaroori hai warna purple hi dikhta hai) */
+.cru{background:linear-gradient(135deg,#ff6b81,#e63757);box-shadow:0 2px 10px rgba(241,108,124,.45)}
+
+/* v6.2.0: tablet 76px icon-rail me labels/logo-text truncate hote the
+   ("Ho...", "Fee...") — proper icon-only rail banao */
+body.v5-mode-tablet .v5-side .v5s-label,body.v5-mode-tablet .v5-side .v5s-head-txt,
+body.v5-mode-tablet .v5-side .v5-modeseg,body.v5-mode-tablet .v5-side .v5s-tag{display:none}
+body.v5-mode-tablet .v5-side .v5s-head{justify-content:center;padding:4px 0 12px}
+body.v5-mode-tablet .v5-side .v5s-sec{text-align:center;padding:10px 0 6px;letter-spacing:.1em}
+body.v5-mode-tablet .v5-side .v5ni{justify-content:center;padding:11px 0}
+body.v5-mode-tablet .v5-side .v5ni .v5s-ico{width:auto;text-align:center}
+
+/* v6.2.0: thread open backdrop dark — peechhe ka list/tabs clear nahi dikhe
+   (pehle 55% dim tha, list ki rows lunch raheti thi) */
+body.chatpage.thread-open:not(.v5-mode-desktop) #chatV{background:rgba(3,6,16,.88)!important}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   v6.3.0 SCROLL FIXES — "scroll nahi ho pa raha" ka poora ilaaj
+   1) FLEX SCROLL CHAIN: overflow-y wale flex children ko min-height:0 —
+      bina iske iOS Safari / Android Chrome par flex item apna natural
+      height le leta hai aur scroll TUUT jata hai (classic bug).
+   2) Har scroll container par touch momentum + overscroll contain.
+   3) Chat/calls views ke scroll containers ka block-axis safety.
+   ═══════════════════════════════════════════════════════════════════ */
+/* 1. flex scroll chain — thread messages */
+#chatV .shell > *{min-height:0}
+#chatV .cmsgs{min-height:0;-webkit-overflow-scrolling:touch}
+/* list (mobile + desktop dock) */
+#sc-chat{min-height:0}
+#sc-chat .clwrap{min-height:0;-webkit-overflow-scrolling:touch}
+body.chatpage.v5-mode-desktop #chatV{min-height:0}
+/* calls view */
+#sc-calls.act{min-height:0;-webkit-overflow-scrolling:touch}
+#sc-calls .clwrap{min-height:0}
+/* emoji / game panel / modal / quick menu */
+.emoP,.gpb,.qmenu,.mbox{-webkit-overflow-scrolling:touch}
+/* 2. horizontal rails — tabs wapas smooth scroll (scrollbar hidden already) */
+#sc-chat .ctabs{-webkit-overflow-scrolling:touch}
+/* 3. iOS input focus par viewport shrink — composer scroll trap fix */
+#chatV .cinp{flex-shrink:0}
+#chatV .chd{flex-shrink:0}

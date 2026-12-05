@@ -1,3 +1,80 @@
+# VEXA v6.4.1 — MODAL SCROLL ROOT-CAUSE FIX + BAAKI RAW-CODE LEAKS
+
+**05 December 2026** — user report: "settings me abhi bhi scroll nahi ho raha, Edit Profile me kuch bhi scroll nahi ho raha, sare jaga same issue" + "<svg> code bhut jaga dikh raha hai".
+
+## SCROLL — ASLI ROOT CAUSE (ab pakka fix)
+- **`vexa-tokens.css` me `.mbox{overflow:hidden}` tha** — ye file `style.css` ke BAAD load hoti hai, isliye style.css ke `overflow-y:auto` ko override kar deta tha → **Edit Profile, Settings, Privacy, App Lock… HAR modal me scroll mar gaya tha** (content 2700px, dikhta sirf 745px, scroll kabhi nahi hota tha).
+- Fix: `overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch` — modal scroll wapas.
+- Belt&suspenders: `.mov` overlay par bhi `overflow-y:auto;touch-action:pan-y` + `.mbox{margin:auto}` (lamba content top se scroll hota hai, center-cut nahi hota).
+- Verify: mbox computed overflow `hidden` → `auto`, scrollTop 400 stick ✅
+
+## RAW CODE — BAAKI LEAK PATHS (v6.4.0 me toast fix hua tha, ye naye the)
+1. **Modal TITLES (sabse bada):** `V.mOpen()` title `textContent` se set hota tha → Guide Book, Group Info, Support, App Lock, Privacy Center, Storage Check… **30+ modals ka title raw code dikhata tha**. FIX: naya `V.iconTitle()` — leading icon HTML me render, baaki text escaped (XSS safe).
+2. **Topbar title:** Police/Support pages par `titles` map ke svg entries `textContent` me jaate the. FIX: `topTitle.innerHTML=V.iconTitle(...)`.
+3. **Notifications:** DB me stored `title`/`body` (jaise Recovery Entry Request) svg ke saath save the aur `V.esc()` se raw dikhte the. FIX: naya `V.plain()` helper — display se pehle tags strip.
+4. Verify: title me icon render ✅, raw text gayab ✅ · node --check PASS
+
+## VERSION
+- V6VER + Ver.CURRENT + package.json → **6.4.1** · index/forgot/login/signup `?v=6.4.1`
+
+# VEXA v6.4.0 — RAW CODE UI FIX + GROUP CHAT (NAYA FEATURE) + SCROLL HARDENING
+
+**05 December 2026** — user request: "sare codes me error hai… bhut jaga ese style ke code dikh rahe hain" + "fonts aur baki jagah scrolling me error hai" + "jaha jaha scroll ka kaam hai waha wo kaam kare" + "problems ki list banao aur step by step fix karo" + group chat kaam nahi kar raha tha.
+
+## PROBLEM LIST (AUDIT RESULT)
+1. **P1 — Raw code UI me:** `V.toast()` apne hi icon markup ko `V.esc()` se escape kar raha tha → 45 toasts raw dikhte the (`<svg><use href=#i-lock></use></svg> App Lock ON — PIN`). FIX: icon-prefix trusted strings ab HTML render, dynamic strings ab bhi escaped (XSS safe).
+2. **P2 — Group chat MISSING tha:** Guide Book "Group chat" promise karta tha lekin ChatUI sirf 1:1 chat karta tha — group ka koi code hi nahi tha. FIX: pura group chat naya.
+3. **P3 — Scroll:** `.scarea` par `overflow-x:auto` (horizontal pan-lock risk) + `scroll-behavior:smooth` (programmatic vs touch fight) + scroll containers par explicit `touch-action` missing. Sab fix.
+4. **P4 — Fonts:** audit PASS — Inter/Space Grotesk/JetBrains Mono Google Fonts + `--f-b/--f-d/--fb/--fc/--v5-font-*` sab defined with fallbacks. Koi fix nahi chahiye.
+5. **P5 — JS syntax/empty code:** `node --check` sab 9 JS files PASS, koi TODO/stub/empty function nahi mila.
+
+## GROUP CHAT (NAYA — PURA KAAM KARTA HAI)
+- **RTDB model:** `groups/{gid}` (name/owner/members) · `groupMsgs/{gid}/{mid}` (senderName ke saath) · `chats/{gid}` meta (group:true, unread per user) · `chatIdx/{uid}/chats/{gid}` {group:true}
+- **Create:** Chat list me "👥 New Group" button → naam + usernames (comma se, `usernames/` index se resolve) → group ban ke sabke chat list me
+- **Open:** group row click → `ChatUI.openGroup()` — group avatar (letter), naam, live member count, typing indicator, messages `groupMsgs/` se
+- **Send:** `ChatUI.pushToG()` — sab members ko chatIdx update + unread txn + notification (mute respect karta hai)
+- **Bubbles:** group me sender ka naam bhi dikhta hai (`.msnm`)
+- **Group Info:** header tap → members list + Owner badge + Add member (username se) + Remove member (owner) + Leave Group
+- **List:** group rows group avatar + unread badge + tab filters (All/Unread/Archived) me kaam karte hain
+
+## SCROLL HARDENING (P3)
+- `.scarea` par `overflow-x:hidden` — horizontal overflow vertical scroll ko lock nahi kar sakta
+- `vexa-v5-layout.css` se `.scarea{scroll-behavior:smooth}` HATAYA — smooth programmatic scrolls user ki ungli se ladte the
+- 18 scrollable regions par explicit `touch-action:pan-y` (vertical) / `pan-x` (horizontal rails: ctabs, scats) — Android WebView/iOS Safari me guaranteed pan
+- Global `img,video,canvas{max-width:100%}` — feed me koi content horizontal overflow nahi dega
+- Reels `.rv-track` par bhi `touch-action:pan-y`
+
+## VERSION
+- `V6VER` + `Ver.CURRENT` + package.json → **6.4.0** · index.html/forgot/login/signup `?v=6.4.0` (13 strings)
+- Firebase Rules NOTE: `groups` aur `groupMsgs` nodes par authenticated read/write allow karna (agar rules per-node locked hain)
+
+# VEXA v6.3.0 — SCROLL FIX (SAB VIEWS) + MISSING ICONS + FULL COLOR PASS
+
+**05 December 2026** — user request: "scroll nahi ho pa rha use bhi sare code me fix karo" + "jaha jaha jo icon or button missing hai use dalo" + "button sab me colour add karo" + "pura data update karo".
+
+## SCROLL FIXES (mobile + tablet + desktop)
+1. **FLEX SCROLL CHAIN (root cause):** `min-height:0` missing tha overflow-y wale flex children par — iOS Safari/Android Chrome par flex item natural height le leta hai aur scroll tut jata hai. Ab `#chatV .shell>*`, `.cmsgs`, `.clwrap`, `#sc-calls.act`, `#chatV` sab par `min-height:0`.
+2. **dvh FALLBACKS:** 6 jagah `100dvh` bina `vh` fallback ke thi (chatpage #app/#scrArea, shell, desktop dock, list height, thread-open) — purane browsers me declaration drop = content unreachable. Har jagah pehle `vh` line + phir `dvh` override.
+3. **TOUCH MOMENTUM:** `.cmsgs`, `.clwrap`, `.emoP`, `.gpb`, `.qmenu`, `.mbox`, `.ctabs`, `#sc-calls.act` par `-webkit-overflow-scrolling:touch`.
+4. **V.go SCROLL RESET:** section switch par `#scrArea` scrollTop 0 — naya view hamesha top se; chat/calls se bahar jaate hi thread overlay + `thread-open` class saaf (overlap leak fix).
+5. Composer/header `flex-shrink:0` — keyboard shrink par scroll trap nahi.
+
+## MISSING ICONS ADD
+- Sidebar **Collapse** button ka khali icon span → `#i-side`
+- QFAB **Reload App** ka khali span → `#i-reload`
+- Text-only buttons ab icons ke saath: Edit (`#i-edit`), Unblock ×2 (`#i-check`), Accept (`#i-check`), Reject (`#i-close`), Draft (`#i-file`), OFF karo (`#i-bell`), Open in Drive (`#i-drive`), Remove (`#i-close`) — script.js + vexa-upgrade.js
+
+## FULL COLOR PASS (sab buttons)
+- **Send button** ab YELLOW→ORANGE gradient (dark UI pop) · **Create FAB** ORANGE→PINK · **QFAB (+)** YELLOW→ORANGE · Game eye CYAN tint
+- **Chat/Home switch** purple→pink gradient · Music prev/next CYAN, stop RED tints
+- **Bottom nav** — har tab ka apna ACTIVE accent (posts=pink, search=cyan, chat=green, games=orange, profile=violet)
+- **QFAB menu** — 16 items har icon apna rang (red/yellow/green/cyan/pink/orange cycle)
+- Auth pages cache strings bhi v6.3.0
+
+## VERSION/DATA UPDATE
+- index.html + login/signup/forgot `?v=6.3.0` · package.json `6.3.0` · CHANGES.md entry · FIX-NOTES-v6.3.0.md
+- Verify: node --check PASS (script.js, vexa-upgrade.js) · live scroll probes (posts/notif/chatlist/thread/calls) PASS · mobile+desktop screenshots
+
 # VEXA v5.4.1 — EMOJI-WHERE-NEEDED + MESSAGE UI v2 + BUG SWEEP
 
 **04 December 2026** — user request: "jaha zarurat hai waha emoji, baaki nahi" + "message UI mobile/desktop dono me proper" + "pura code bug fix karo (css/js/html)".

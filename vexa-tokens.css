@@ -131,7 +131,12 @@ h1,h2,h3,.stit,.mtitle{letter-spacing:-.015em}
  border:1px solid var(--bd);
  background:linear-gradient(180deg,var(--bg3),var(--bg2));
  box-shadow:var(--e3);
- overflow:hidden;
+ /* v6.4.1 FIX(P3-root): yahan overflow:hidden tha — style.css ke overflow-y:auto
+ ko override kar deta tha (ye file baad me load hoti hai) → Edit Profile,
+ Settings, SAB modals me scroll mar gaya tha. Ab scroll wapas: */
+ overflow-y:auto;
+ overflow-x:hidden;
+ -webkit-overflow-scrolling:touch;
 }
 .mov{backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);background:rgba(6,7,12,.62)}
 .mhd{border-bottom:1px solid var(--bd);background:rgba(255,255,255,.015)}
@@ -229,3 +234,144 @@ button[class]{-webkit-appearance:none;appearance:none;font:inherit;color:inherit
   scroll-behavior:auto !important;
  }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   v6.2.0 BUTTON COLOR PACK — purple ke saath ab red · yellow · green ·
+   cyan · pink · orange variants bhi. .btn par class laga do, ho gaya.
+   ═══════════════════════════════════════════════════════════════════ */
+.btn.brd{background:linear-gradient(135deg,#ff6b81,#e63757);color:#fff;border:none;box-shadow:0 2px 12px rgba(241,108,124,.35)}
+.btn.byel{background:linear-gradient(135deg,#ffd166,#f2a93b);color:#221503;border:none;box-shadow:0 2px 12px rgba(242,184,102,.32)}
+.btn.bgrn{background:linear-gradient(135deg,#3ddba4,#1db981);color:#04140d;border:none;box-shadow:0 2px 12px rgba(54,201,149,.32)}
+.btn.bcyan{background:linear-gradient(135deg,#43d9f5,#2e9bff);color:#04121d;border:none;box-shadow:0 2px 12px rgba(67,217,245,.32)}
+.btn.bpnk{background:linear-gradient(135deg,#f472b6,#db2777);color:#fff;border:none;box-shadow:0 2px 12px rgba(244,114,182,.35)}
+.btn.borg{background:linear-gradient(135deg,#ffa94d,#f76707);color:#221203;border:none;box-shadow:0 2px 12px rgba(255,169,77,.32)}
+@media(hover:hover){
+ .btn.brd:hover{box-shadow:0 4px 20px rgba(241,108,124,.5)}
+ .btn.byel:hover{box-shadow:0 4px 20px rgba(242,184,102,.48)}
+ .btn.bgrn:hover{box-shadow:0 4px 20px rgba(54,201,149,.48)}
+ .btn.bcyan:hover{box-shadow:0 4px 20px rgba(67,217,245,.48)}
+ .btn.bpnk:hover{box-shadow:0 4px 20px rgba(244,114,182,.5)}
+ .btn.borg:hover{box-shadow:0 4px 20px rgba(255,169,77,.48)}
+}
+
+/* Icon-button tints (.bico) — chat header/composer ke chhote buttons */
+.bico.tred{background:var(--dns);color:var(--dn)}
+.bico.tyel{background:rgba(242,184,102,.16);color:var(--wn);font-weight:800}
+.bico.tgrn{background:var(--oks);color:var(--ok)}
+.bico.tcy{background:var(--cyl);color:var(--cy)}
+.bico.tpk{background:rgba(244,114,182,.14);color:#f472b6}
+@media(hover:hover){
+ .bico.tyel:hover{background:rgba(242,184,102,.28);color:#ffd166}
+ .bico.tcy:hover{background:rgba(67,217,245,.26);color:#7ce7ff}
+ .bico.tpk:hover{background:rgba(244,114,182,.26);color:#ff9bd4}
+ .bico.tgrn:hover{background:rgba(54,201,149,.26)}
+}
+
+/* Unread badge — ab RED (pehle purple tha; unread ka standard red hai) */
+.cru{background:linear-gradient(135deg,#ff6b81,#e63757);box-shadow:0 2px 10px rgba(241,108,124,.45)}
+
+/* Home quick tiles — har tile ka icon apna accent (orange/green/cyan/pink/red/yellow) */
+.qgrid .qt:nth-child(1) .qi{color:#ffa94d}
+.qgrid .qt:nth-child(2) .qi{color:#3ddba4}
+.qgrid .qt:nth-child(3) .qi{color:#43d9f5}
+.qgrid .qt:nth-child(4) .qi{color:#f472b6}
+.qgrid .qt:nth-child(5) .qi{color:#929bac}
+.qgrid .qt:nth-child(6) .qi{color:#ff6b81}
+.qgrid .qt:nth-child(7) .qi{color:#ffd166}
+.qgrid .qt:nth-child(1) .ql{color:rgba(255,169,77,.75)}
+.qgrid .qt:nth-child(2) .ql{color:rgba(61,219,164,.75)}
+.qgrid .qt:nth-child(3) .ql{color:rgba(67,217,245,.75)}
+.qgrid .qt:nth-child(4) .ql{color:rgba(244,114,182,.75)}
+.qgrid .qt:nth-child(6) .ql{color:rgba(255,107,129,.75)}
+.qgrid .qt:nth-child(7) .ql{color:rgba(255,209,102,.75)}
+
+/* ═══════════════════════════════════════════════════════════════════
+   v6.3.0 FULL COLOR PASS — har button/par ab apna rang
+   ═══════════════════════════════════════════════════════════════════ */
+/* Chat SEND button — ab YELLOW→ORANGE (dark UI par sabse zyada pop) */
+.csend{background:linear-gradient(135deg,#ffd166,#f2a93b)!important;color:#221503!important;box-shadow:0 4px 18px rgba(242,184,102,.42)!important}
+.csend:active{transform:scale(.9)}
+
+/* Create-post FAB — ORANGE→PINK */
+.pfab{background:linear-gradient(135deg,#ffa94d,#f4509e)!important;box-shadow:0 6px 22px rgba(244,80,158,.4)!important}
+
+/* Quick-access FAB (+) — YELLOW→ORANGE */
+.qfab{background:linear-gradient(135deg,#ffd166,#f76707)!important;box-shadow:0 6px 22px rgba(255,169,77,.45)!important}
+
+/* Game panel eye button — cyan tint */
+.feye{background:var(--cyl)!important;color:var(--cy)!important;border:1px solid rgba(67,217,245,.3)!important}
+
+/* Bottom nav — har tab ka apna ACTIVE accent */
+.bni[data-sc=posts].act{color:#f472b6}
+.bni[data-sc=search].act{color:#43d9f5}
+.bni[data-sc=chat].act{color:#3ddba4}
+.bni[data-sc=games].act{color:#ffa94d}
+.bni[data-sc=profile].act{color:#a78bfa}
+.bni[data-sc=home].act{color:#a78bfa}
+
+/* QFAB quick menu — har item ka icon apna rang (tint background ke saath) */
+.qmenu .qmi:nth-child(1) span{color:#43d9f5}
+.qmenu .qmi:nth-child(2) span{color:#3ddba4}
+.qmenu .qmi:nth-child(3) span{color:#43d9f5}
+.qmenu .qmi:nth-child(4) span{color:#f472b6}
+.qmenu .qmi:nth-child(5) span{color:#3ddba4}
+.qmenu .qmi:nth-child(6) span{color:#ffd166}
+.qmenu .qmi:nth-child(7) span{color:#ff6b81}
+.qmenu .qmi:nth-child(8) span{color:#ffd166}
+.qmenu .qmi:nth-child(9) span{color:#43d9f5}
+.qmenu .qmi:nth-child(10) span{color:#929bac}
+.qmenu .qmi:nth-child(11) span{color:#a78bfa}
+.qmenu .qmi:nth-child(12) span{color:#f472b6}
+.qmenu .qmi:nth-child(13) span{color:#ffa94d}
+.qmenu .qmi:nth-child(14) span{color:#a78bfa}
+.qmenu .qmi:nth-child(15) span{color:#43d9f5}
+.qmenu .qmi:nth-child(16) span{color:#ff6b81}
+.qmenu .qmi span svg{width:16px;height:16px;stroke:currentColor}
+
+/* Topbar icon buttons — halka tint variety */
+.topb .bico#moonBtn{color:#a78bfa}
+.v5-switch{background:linear-gradient(135deg,#7c5cff,#f4509e)!important;box-shadow:0 4px 16px rgba(124,92,255,.4)!important}
+
+/* Music panel controls — prev/next cyan (tgrn play, tred stop classes HTML me) */
+.mp-ctrl .bico.tcy{background:var(--cyl);color:var(--cy)}
+.mp-ctrl .bico.tred{background:var(--dns);color:var(--dn)}
+
+/* Auth pages ke primary buttons bhi (login/signup/forgot shared .btn system) */
+.btn.bp{box-shadow:0 2px 12px rgba(124,92,255,.3)!important}
+
+/* ═══════════════════════════════════════════════════════════════════
+ v6.4.0 — P3 SCROLL HARDENING: har scrollable region par explicit
+ touch-action (Android WebView/iOS Safari reliability) + overflow guard
+ ═══════════════════════════════════════════════════════════════════ */
+.scarea,.cmsgs,.clwrap,.gpb,.mp-list,.emoP,.qmenu,.mbox,.gblist,
+#chatL,#callL,#localL,.v5-side,.v5-right,#authBox{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ctabs,.scats{touch-action:pan-x;overscroll-behavior-x:contain}
+.rv-track{touch-action:pan-y}
+img,video,canvas{max-width:100%}
+.crow,.srow,.urow{max-width:100%}
+
+/* ═══ v6.4.0 — P2 GROUP CHAT UI ═══ */
+.msnm{font-size:10.5px;font-weight:700;color:var(--cy);margin-bottom:2px}
+.ngb{background:linear-gradient(135deg,rgba(124,92,255,.30),rgba(0,190,255,.16));border:1px solid rgba(124,92,255,.45);color:#fff;font-weight:700}
+.ngb svg{width:14px;height:14px}
+.ava.cava-g{background:linear-gradient(135deg,var(--p1),var(--p2))!important;color:#fff!important;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
+#cvAva.g{background:linear-gradient(135deg,var(--p1),var(--p2))!important;color:#fff!important;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.ghead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.ghi{min-width:0}
+.gava{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;flex-shrink:0}
+.gname{font-weight:800;font-size:16px}
+.gsub{font-size:12px;color:var(--tx3)}
+.grow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd)}
+.gri{flex:1;min-width:0}
+.grn{font-weight:700;font-size:13.5px}
+.own{font-size:10px;font-weight:700;color:var(--wn)}
+.gbtn{font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--dns);color:var(--dn);cursor:pointer;border:none;font-family:inherit}
+.btn.bdanger{background:var(--dn);color:#fff!important}
+
+/* ═══ v6.4.1 — MODAL SCROLL belt&suspenders + icon-title sizing ═══
+Overlay-level scroll bhi (kuch WebViews me inner scroll fail hota hai) +
+margin:auto (lamba content top se scroll ho, center-cut na ho) */
+.mov{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.mbox{margin:auto}
+.mtitle svg{width:18px;height:18px;vertical-align:-3px;fill:currentColor}
+#topTitle svg{width:17px;height:17px;vertical-align:-3px;fill:currentColor}

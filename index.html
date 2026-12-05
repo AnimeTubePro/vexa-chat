@@ -16,27 +16,27 @@
 <link rel="preconnect" href="https://firebaseio.com">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="https://www.gstatic.com">
-<link rel="prefetch" href="chat.html">
+<!-- v6.2.0: chat.html prefetch GAYA — chat ab alag page nahi, index.html ke andar hi view hai -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="style.css?v=6.1.0">
+<link rel="stylesheet" href="style.css?v=6.4.1">
 <!-- ═══ V5 DESIGN GENERATION 2050 — token re-skin (loads after legacy layers) ═══ -->
-<link rel="stylesheet" href="redesign.css?v=6.1.0">
-<link rel="stylesheet" href="vault.css?v=6.1.0">
-<link rel="stylesheet" href="vexa-v5.css?v=6.1.0">
-<link rel="stylesheet" href="vexa-v5-layout.css?v=6.1.0">
-<link rel="stylesheet" href="vexa-tokens.css?v=6.1.0">
-<link rel="stylesheet" href="chat.css?v=6.1.0">
-<script defer src="script.js?v=6.1.0"></script>
+<link rel="stylesheet" href="redesign.css?v=6.4.1">
+<link rel="stylesheet" href="vault.css?v=6.4.1">
+<link rel="stylesheet" href="vexa-v5.css?v=6.4.1">
+<link rel="stylesheet" href="vexa-v5-layout.css?v=6.4.1">
+<link rel="stylesheet" href="vexa-tokens.css?v=6.4.1">
+<link rel="stylesheet" href="chat.css?v=6.4.1">
+<script defer src="script.js?v=6.4.1"></script>
 <!-- ═══ V5 UI ENGINE — mode switcher · sidebar · shortcuts (script.js ke baad) ═══ -->
-<script defer src="vexa-ui.js?v=6.1.0"></script>
-<script defer src="services/vexa-vault.js?v=6.1.0"></script>
-<script defer src="services/vexa-drive.js?v=6.1.0"></script>
-<script defer src="services/vault-ui.js?v=6.1.0"></script>
-<script defer src="services/vexa-temp.js?v=6.1.0"></script>
+<script defer src="vexa-ui.js?v=6.4.1"></script>
+<script defer src="services/vexa-vault.js?v=6.4.1"></script>
+<script defer src="services/vexa-drive.js?v=6.4.1"></script>
+<script defer src="services/vault-ui.js?v=6.4.1"></script>
+<script defer src="services/vexa-temp.js?v=6.4.1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" id="v5iconSprite">
@@ -417,7 +417,7 @@ function v5pwStrength(v){
  <button type="button" data-m="desktop"><svg><use href="#i-monitor"/></svg> Desktop</button>
  <button type="button" data-m="mobile"><svg><use href="#i-monitor"/></svg> Mobile</button>
  </div>
- <div class="v5ni" data-v5act="side" role="button" tabindex="0" aria-label="Collapse sidebar" style="margin-top:8px"><span class="v5s-ico"></span><span class="v5s-label">Collapse</span></div>
+ <div class="v5ni" data-v5act="side" role="button" tabindex="0" aria-label="Collapse sidebar" style="margin-top:8px"><span class="v5s-ico"><svg><use href="#i-side"/></svg></span><span class="v5s-label">Collapse</span></div>
  <div class="v5s-tag">VEXA v5.0 · Gen 2050</div>
  </div>
  </aside>
@@ -437,10 +437,10 @@ function v5pwStrength(v){
  <div class="mp-count" id="mpLocCount"></div>
  </div>
  <div class="mp-ctrl">
- <button type="button" class="bico" onclick="Music.prev()" aria-label="Previous"><svg><use href="#i-prev"/></svg></button>
- <button type="button" class="bico ok mp-play" id="mpPlay" onclick="Music.togglePlay()" aria-label="Play/Pause">▶</button>
- <button type="button" class="bico" onclick="Music.next()" aria-label="Next"><svg><use href="#i-next"/></svg></button>
- <button type="button" class="bico" onclick="Music.stop()" aria-label="Stop"><svg><use href="#i-stop"/></svg></button>
+ <button type="button" class="bico tcy" onclick="Music.prev()" aria-label="Previous" title="Previous"><svg><use href="#i-prev"/></svg></button>
+ <button type="button" class="bico ok mp-play" id="mpPlay" onclick="Music.togglePlay()" aria-label="Play/Pause" title="Play/Pause">▶</button>
+ <button type="button" class="bico tcy" onclick="Music.next()" aria-label="Next" title="Next"><svg><use href="#i-next"/></svg></button>
+ <button type="button" class="bico tred" onclick="Music.stop()" aria-label="Stop" title="Stop"><svg><use href="#i-stop"/></svg></button>
  </div>
  <div class="mp-vol"><svg><use href="#i-speaker"/></svg> <input type="range" id="mpVol" min="0" max="100" value="80" aria-label="Volume"></div>
  </div>
@@ -492,7 +492,7 @@ function v5pwStrength(v){
  <div class="stit lr-row">Nearby Users <button type="button" class="lrbtn" id="lrBtn" onclick="Local.reload()" aria-label="Refresh nearby"><svg><use href="#i-refresh"/></svg></button></div>
  <div id="localL"></div></div></section>
  <section class="scr" id="sc-chat">
- <div class="ctabs"><div class="sgi sel" data-t="all" role="button" tabindex="0" onclick="ChatUI.tab('all')">All</div><div class="sgi" data-t="unread" role="button" tabindex="0" onclick="ChatUI.tab('unread')">Unread</div><div class="sgi" data-t="locked" role="button" tabindex="0" onclick="ChatUI.tab('locked')"><svg><use href="#i-lock"/></svg> Locked</div><div class="sgi" data-t="arch" role="button" tabindex="0" onclick="ChatUI.tab('arch')"><svg><use href="#i-folder"/></svg> Archived</div></div>
+ <div class="ctabs"><div class="sgi sel" data-t="all" role="button" tabindex="0" onclick="ChatUI.tab('all')">All</div><div class="sgi" data-t="unread" role="button" tabindex="0" onclick="ChatUI.tab('unread')">Unread</div><div class="sgi" data-t="locked" role="button" tabindex="0" onclick="ChatUI.tab('locked')"><svg><use href="#i-lock"/></svg> Locked</div><div class="sgi" data-t="arch" role="button" tabindex="0" onclick="ChatUI.tab('arch')"><svg><use href="#i-folder"/></svg> Archived</div><div class="sgi ngb" role="button" tabindex="0" onclick="Group.createModal()"><svg><use href="#i-users"/></svg> New Group</div></div>
  <div class="clwrap" id="chatL"></div></section>
  <section class="scr" id="sc-calls">
  <div class="ctabs"><div class="sgi sel" data-f="all" role="button" tabindex="0" onclick="CallsUI.filter('all')">All</div><div class="sgi" data-f="missed" role="button" tabindex="0" onclick="CallsUI.filter('missed')">Missed</div><div class="sgi" data-f="in" role="button" tabindex="0" onclick="CallsUI.filter('in')">Incoming</div><div class="sgi" data-f="out" role="button" tabindex="0" onclick="CallsUI.filter('out')">Outgoing</div></div>
@@ -568,7 +568,7 @@ function v5pwStrength(v){
  <div class="qmi" role="button" tabindex="0" onclick="QFab.music()"><span><svg><use href="#i-music"/></svg></span>Music Player</div>
  <div class="qmi" role="button" tabindex="0" onclick="QFab.calm()"><span><svg><use href="#i-moon"/></svg></span>Calm Mode</div>
  <div class="qmi" role="button" tabindex="0" onclick="QFab.links()"><span><svg><use href="#i-link"/></svg></span>ATP Links</div>
- <div class="qmi" role="button" tabindex="0" onclick="QFab.reload()"><span></span>Reload App</div>
+ <div class="qmi" role="button" tabindex="0" onclick="QFab.reload()"><span><svg><use href="#i-reload"/></svg></span>Reload App</div>
  </div>
  </div>
 </div>
@@ -578,18 +578,18 @@ function v5pwStrength(v){
  <button type="button" class="backb" onclick="ChatUI.close()" aria-label="Back">←</button>
  <div class="ava sm" id="cvAva" style="cursor:pointer" onclick="ChatUI.viewProfile()" role="button" tabindex="0" aria-label="Open profile"></div>
  <div class="chi" onclick="ChatUI.viewProfile()" role="button" tabindex="0" style="cursor:pointer"><div class="chn" id="cvName">—</div><div class="chs" id="cvSt"></div></div>
- <button type="button" class="bico" onclick="Calls.startWith(ChatUI.peerUid,'voice')" aria-label="Voice call"><svg><use href="#i-phone"/></svg></button>
- <button type="button" class="bico" onclick="Calls.startWith(ChatUI.peerUid,'video')" aria-label="Video call"><svg><use href="#i-video"/></svg></button>
+ <button type="button" class="bico tgrn" onclick="Calls.startWith(ChatUI.peerUid,'voice')" aria-label="Voice call" title="Voice call"><svg><use href="#i-phone"/></svg></button>
+ <button type="button" class="bico tcy" onclick="Calls.startWith(ChatUI.peerUid,'video')" aria-label="Video call" title="Video call"><svg><use href="#i-video"/></svg></button>
  <button type="button" class="bico" onclick="ChatUI.opts()" aria-label="Chat options">⋮</button>
  </header>
  <div class="emoP" id="emoP"></div>
  <div class="cmsgs" id="cmsgs"></div>
  <div class="cinp">
  <button type="button" class="bico" onclick="VexaUI.sendFile()" aria-label="Attach file" title="File bhejo — Drive upload"><svg><use href="#i-attach"/></svg></button>
- <button type="button" class="bico" onclick="VexaUI.sendFromDrive()" aria-label="Send from Google Drive" title="Drive se file bhejo"><svg><use href="#i-cloud"/></svg></button>
+ <button type="button" class="bico tcy" onclick="VexaUI.sendFromDrive()" aria-label="Send from Google Drive" title="Drive se file bhejo"><svg><use href="#i-cloud"/></svg></button>
  <button type="button" class="bico" onclick="ChatUI.emoji()" aria-label="Emoji" title="Emoji"><svg><use href="#i-calm"/></svg></button>
- <button type="button" class="bico" onclick="ChatUI.gif()" aria-label="Stickers" title="Stickers">GIF</button>
- <button type="button" class="bico vexa-video-btn" onclick="VexaUI.videoTap()" aria-label="Video message" title="Drive video bhejo"><svg><use href="#i-reel"/></svg></button>
+ <button type="button" class="bico tyel" onclick="ChatUI.gif()" aria-label="Stickers" title="Stickers">GIF</button>
+ <button type="button" class="bico vexa-video-btn tpk" onclick="VexaUI.videoTap()" aria-label="Video message" title="Drive video bhejo"><svg><use href="#i-reel"/></svg></button>
  <textarea class="inp" id="cInput" rows="1" placeholder="Message..." enterkeyhint="send" oninput="ChatUI.grow(this);ChatUI.typing()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();ChatUI.send()}"></textarea>
  <button type="button" class="csend" onclick="ChatUI.send()" aria-label="Send" title="Send"><svg><use href="#i-send"/></svg></button>
  </div>

@@ -329,7 +329,7 @@ const VexaDrive={
  +(shared?'':'<span class="vmsg-w"> Private file — owner ne share nahi kiya</span>')
  +'</div>'
  +'<div class="vmsg-a">'
- +'<a class="btn bds2 bsm" href="'+this.driveUrl(fid)+'" target="_blank" rel="noopener">↗ Open in Drive</a>'
+ +'<a class="btn bds2 bsm" href="'+this.driveUrl(fid)+'" target="_blank" rel="noopener"><svg><use href=#i-drive></use></svg> Open in Drive</a>'
  +(vd.by===V.uid&&!shared?'<button class="btn bg bsm" onclick="VexaDrive.shareThis(\''+fid+'\')"> Allow viewing</button>':'')
  +'</div></div>';
  },
@@ -394,7 +394,7 @@ const VexaSec={
  try{
  (mf.enrolledFactors||[]).forEach(function(f){
  enrolledItems+='<div class="sesc"><div class="si2"><div class="sesd"> '+(f.displayName||'Phone')+'</div><div class="sesm">'+V.esc(f.phoneNumber||f.uid||'')+'</div></div>'
- +'<button class="btn bds2 bsm" onclick="VexaSec.twoFaUnenroll(\''+(f.uid||'')+'\')">Remove</button></div>';
+ +'<button class="btn bds2 bsm" onclick="VexaSec.twoFaUnenroll(\''+(f.uid||'')+'\')"><svg><use href=#i-close></use></svg> Remove</button></div>';
  });
  }catch(e){}
  }

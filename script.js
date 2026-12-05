@@ -2,7 +2,7 @@
 Naya version upload karte waqt YE AUR Ver.CURRENT DONO badlo (same number rakho) */
 (function(){
 try{
- var V6VER='6.1.0';
+ var V6VER='6.4.1';
  var seen=localStorage.getItem('vexaVer');
  if(seen&&seen!==V6VER){
   localStorage.setItem('vexaVer',V6VER);
@@ -44,7 +44,7 @@ const ATP_LINKS=[
 
 /* ═══════════ APP VERSION SYSTEM v3 — Firebase-driven APK link ═══════════ */
 const Ver={
- CURRENT:'6.1.0', /* <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> APK BUILD KARTE WAQT YE NUMBER BADLO <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> */
+ CURRENT:'6.4.1', /* <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> APK BUILD KARTE WAQT YE NUMBER BADLO <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> */
  get:function(){return this.CURRENT},
  cmp:function(a,b){
  var pa=String(a||'').split('.').map(function(x){return parseInt(x,10)||0});
@@ -345,8 +345,10 @@ const ATP={
  renderLinks:function(){
  var c=document.getElementById('lnkCard');if(!c)return;
  var h='<div class="lkt"><svg><use href=#i-link></use></svg> AnimeTubePro</div><div class="lkb">';
- ATP_LINKS.forEach(function(l){
- h+='<button type="button" class="btn bg" onclick="window.open(\''+l.url+'\',\'_blank\',\'noopener\')">'+l.name+'</button>';
+ /* v6.2.0: link buttons ab colorful — cyan/yellow/green/pink/red/orange cycle */
+ var _lc=['bcyan','byel','bgrn','bpnk','brd','borg'];
+ ATP_LINKS.forEach(function(l,i){
+ h+='<button type="button" class="btn '+_lc[i%_lc.length]+'" onclick="window.open(\''+l.url+'\',\'_blank\',\'noopener\')">'+l.name+'</button>';
  });
  h+='</div>';
  c.innerHTML=h;
@@ -1063,6 +1065,9 @@ let auth=null,db=null,sb=null,sgb=null,me=null;
 const V={
  g:function(id){return document.getElementById(id)},
  esc:function(s){var d=document.createElement('div');d.textContent=String(s==null?'':s);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;')},
+ /* v6.4.1 FIX(P1d): DB me stored strings (notif title/body) kabhi-kabhi markup ke
+ saath save hote hain — display se pehle tags strip (plain text) */
+ plain:function(s){return String(s==null?'':s).replace(/<[^>]*>/g,'').trim()},
  async sha(s){
  try{
  if(typeof crypto!=='undefined'&&crypto.subtle){
@@ -1079,7 +1084,11 @@ const V={
  try{
  var ic={success:'',error:'<svg><use href=#i-close></use></svg>',warning:'<svg><use href=#i-warn></use></svg>',info:'ℹ'};
  var e=document.createElement('div');e.className='toast '+t;
- e.innerHTML='<span>'+(ic[t]||'ℹ')+'</span><span>'+V.esc(m)+'</span>';
+ /* v6.4.0 FIX(P1): apne hi <svg> icons toasts me RAW CODE ban ke dikh rahe the
+ ("<svg><use href=#i-lock></use></svg> App Lock ON — PIN") — icon-prefix wale
+ trusted strings ab HTML render; dynamic strings ab bhi escaped (XSS safe) */
+ var mTrusted=/^<svg><use href=#i-[\w-]+><\/use><\/svg>/.test(m);
+ e.innerHTML='<span>'+(ic[t]||'ℹ')+'</span><span>'+(mTrusted?m:V.esc(m))+'</span>';
  var c=V.g('tcont');if(c)c.appendChild(e);
  try{if(t==='error')SFX.err();else if(t==='success')SFX.ok();else SFX.click()}catch(e2){}
  setTimeout(function(){e.classList.add('out');setTimeout(function(){e.remove()},250)},ms);
@@ -1167,10 +1176,19 @@ const V={
  pwToggle:function(id,btn){var el=V.g(id);el.type=(el.type==='password')?'text':'password';btn.innerHTML=(el.type==='password')?'<svg><use href=#i-eye></use></svg>':'';btn.setAttribute('aria-pressed',el.type==='password'?'false':'true');btn.setAttribute('aria-label',el.type==='password'?'Show password':'Hide password')},
  safeId:function(v){return String(v==null?'':v).replace(/[^A-Za-z0-9_-]/g,'')},
  showAuth:function(id){['sLogin','sSignup','sCodes','sRec','sCodeLogin','sHelp'].forEach(function(s){V.g(s).classList.add('hidden')});V.g(id).classList.remove('hidden')},
- mOpen:function(t,b,f){V.g('mTitle').textContent=t;V.g('mBody').innerHTML=b;V.g('mFt').innerHTML=f||'';V.g('mFt').style.display=f?'flex':'none';V.g('modal').classList.add('open')},
+ /* v6.4.1 FIX(P1b): modal titles textContent the → "<svg>…</svg> Title" RAW CODE
+ ban ke dikhta tha (Guide Book, Group Info, Support, App Lock, Privacy… sab).
+ iconTitle: leading trusted icon HTML me render, baaki text escaped (XSS safe) */
+ iconTitle:function(t){
+ var s=String(t==null?'':t);
+ var m=/^<svg><use href=#i-([\w-]+)><\/use><\/svg>\s*/.exec(s);
+ if(m)return '<svg><use href="#i-'+m[1]+'"></use></svg>'+V.esc(s.slice(m[0].length));
+ return V.esc(s);
+ },
+ mOpen:function(t,b,f){V.g('mTitle').innerHTML=this.iconTitle(t);V.g('mBody').innerHTML=b;V.g('mFt').innerHTML=f||'';V.g('mFt').style.display=f?'flex':'none';V.g('modal').classList.add('open')},
  mClose:function(){try{if(V._cmUnsub){V._cmUnsub();V._cmUnsub=null}}catch(e){}V.g('modal').classList.remove('open')},
  toChat:function(uid){/* v5.9.0 MERGE: chat in-app hi khulta hai — koi page navigation nahi */try{ChatUI.openWith(uid)}catch(e){}},
- toCall:function(uid,type){if(window.IS_CHAT_PAGE){Calls.startWith(uid,type)}else{try{location.href='chat.html?to='+encodeURIComponent(uid||'')+'&call='+(type||'voice')}catch(e){}}},
+ toCall:function(uid,type){/* v6.2.0: alag page (chat.html) navigation GAYA — calls ab hamesha in-app khulte hain */try{Calls.startWith(uid,type||'voice')}catch(e){V.toast('warning','Call start nahi ho paya')}},
  go:function(sc){
  /* v5.9.0 MERGE: chat/calls ab INDEX ke andar hi views hain — chat.html redirect GAYA (zero loading) */
  /* v5.9.0: chat view pe Instagram layout (chat.css body.chatpage rules) + switch label swap + URL */
@@ -1185,9 +1203,16 @@ const V={
  }catch(e){}
  document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('act')});
  var el=V.g('sc-'+sc);if(el)el.classList.add('act');
+ /* v6.3.0 SCROLL FIX: section switch par scroll top par reset — purani
+ scroll position me naya section "stuck" ya beech me dikhta tha */
+ try{var _sa=V.g('scrArea');if(_sa&&_sa.scrollTop>0){_sa.style.scrollBehavior='auto';_sa.scrollTop=0;setTimeout(function(){_sa.style.scrollBehavior=''},0)}}catch(e){}
+ /* v6.3.0: chat/calls se bahar jaate hi thread overlay + thread-open saaf —
+ koi purana overlay agle view par overlap na kare */
+ if(sc!=='chat'&&sc!=='calls'){try{var _cv=V.g('chatV');if(_cv)_cv.classList.remove('open');document.body.classList.remove('thread-open')}catch(e){}}
  document.querySelectorAll('.bni').forEach(function(n){n.classList.toggle('act',n.dataset.sc===sc)});
  var titles={home:'ATP × VEXA',search:'Search',local:'Local Scan',chat:'Chats',calls:'Calls',games:'Games',notif:'Notifications',profile:'Profile',police:'<svg><use href=#i-police></use></svg> Police',support:'<svg><use href=#i-support></use></svg> Support',privacy:'Privacy Policy',terms:'Terms of Service'};
- var tt=V.g('topTitle');if(tt)tt.textContent=titles[sc]||'ATP × VEXA';
+ /* v6.4.1 FIX(P1c): topTitle bhi textContent tha — Police/Support titles me svg raw dikhta tha */
+ var tt=V.g('topTitle');if(tt)tt.innerHTML=this.iconTitle(titles[sc]||'ATP × VEXA');
  if(sc==='home')Posts.load();
  if(sc==='chat')ChatUI.load();
  if(sc==='calls')CallsUI.load();
@@ -1955,7 +1980,7 @@ const Privacy={
  var us=await Promise.all(keys.map(function(k){return V.pubUser(k)}));
  var h=keys.map(function(k,i){
  var u=us[i]||{displayName:k};
- return '<div class="urow">'+V.ava(u,'sm')+'<div class="uinf"><div class="unm">'+V.esc(u.displayName)+'</div></div><button class="btn bg bsm" onclick="Privacy.editRestr(\''+k+'\')">Edit</button></div>';
+ return '<div class="urow">'+V.ava(u,'sm')+'<div class="uinf"><div class="unm">'+V.esc(u.displayName)+'</div></div><button class="btn bg bsm" onclick="Privacy.editRestr(\''+k+'\')"><svg><use href=#i-edit></use></svg> Edit</button></div>';
  }).join('');
  V.mOpen(' Restricted Users',h);
  }catch(e){V.mOpen(' Restricted Users','<div class="empo"><div class="ei"><svg><use href=#i-users></use></svg></div><div class="et">🚫 No restricted users</div></div>')}
@@ -1987,7 +2012,7 @@ const Privacy={
  var us=await Promise.all(keys.map(function(k){return V.pubUser(k)}));
  var h=keys.map(function(k,i){
  var u=(us[i]&&us[i].val())||{displayName:k};
- return '<div class="urow">'+V.ava(u,'sm')+'<div class="uinf"><div class="unm">'+V.esc(u.displayName)+'</div></div><button class="btn bds2 bsm" onclick="Privacy.unblock(\''+k+'\')">Unblock</button></div>';
+ return '<div class="urow">'+V.ava(u,'sm')+'<div class="uinf"><div class="unm">'+V.esc(u.displayName)+'</div></div><button class="btn bds2 bsm" onclick="Privacy.unblock(\''+k+'\')"><svg><use href=#i-check></use></svg> Unblock</button></div>';
  }).join('');
  V.mOpen(' Blocked Users',h);
  }catch(e){V.mOpen(' Blocked Users','<div class="empo"><div class="ei"></div><div class="et">🚫 No blocked users</div></div>')}
@@ -2643,7 +2668,7 @@ const Profile={
  }else if(blockedMe){
  mainBtns='<button class="btn bds2" disabled><svg><use href=#i-ban></use></svg> Aap block ho</button>';
  }else if(blk){
- mainBtns='<button class="btn bds2" onclick="Profile.unblock(\''+uid+'\')">Unblock</button>';
+ mainBtns='<button class="btn bds2" onclick="Profile.unblock(\''+uid+'\')"><svg><use href=#i-check></use></svg> Unblock</button>';
  }else{
  mainBtns='<button class="btn '+(fol?'bo':'bp')+'" id="folB" onclick="Follow.toggle(\''+uid+'\',document.getElementById(\'folB\'))">'+(fol?' Following':'Follow')+'</button>'
  +'<button class="btn bg" onclick="V.toChat(\''+uid+'\')"><svg><use href=#i-chat></use></svg> Message</button>';
@@ -3305,7 +3330,7 @@ const Posts={
  +'<div class="songrow" id="cmpSong" onclick="Posts.songPick()" role="button" tabindex="0"><span class="sri"><svg><use href=#i-music></use></svg></span><div class="srf"><div class="srt" id="cmpSongT"><svg><use href=#i-music></use></svg> Add Song</div><div class="srs" id="cmpSongS">Insta jaisa — post ke saath audio chuno</div></div><span class="sra">›</span></div>'
  +'<div class="fld"><textarea class="txta" id="cmpC" placeholder="Write a caption... use #hashtags" maxlength="500"></textarea><div class="ccount"><span id="cmpCc">0</span>/500</div></div>'
  +'<div class="fld"><label class="flbl">Privacy</label><div class="seg" id="cmpPr"><div class="sgi sel" data-v="everyone"><svg><use href=#i-globe></use></svg> Everyone</div><div class="sgi" data-v="followers"><svg><use href=#i-users></use></svg> Followers</div><div class="sgi" data-v="onlyme"><svg><use href=#i-lock></use></svg> Only Me</div></div></div>',
- '<button class="btn bg" onclick="Posts.draft()">Draft</button><button class="btn bp" id="cmpGo" onclick="Posts.publish()">Post</button>');
+ '<button class="btn bg" onclick="Posts.draft()"><svg><use href=#i-file></use></svg> Draft</button><button class="btn bp" id="cmpGo" onclick="Posts.publish()">Post</button>');
  V.g('cmpC').addEventListener('input',function(e){V.g('cmpCc').textContent=e.target.value.length});
  document.querySelectorAll('#cmpPr .sgi').forEach(function(el){
  el.onclick=function(){document.querySelectorAll('#cmpPr .sgi').forEach(function(x){x.classList.remove('sel')});el.classList.add('sel')};
@@ -3799,7 +3824,7 @@ window.Reels=Reels;
 
 /* ================= CHAT — index-based FAST load + rules-safe fallback ================= */
 const ChatUI={
- peerUid:null,chatId:null,_unlocked:{},replyTo:null,tabC:'all',unsubs:[],_tt:null,
+ peerUid:null,chatId:null,gid:null,_isGroup:false,_gname:null,_gcnt:0,_unlocked:{},replyTo:null,tabC:'all',unsubs:[],_tt:null,
 
  openWith:async function(uid){
  if(!uid)return;
@@ -3846,6 +3871,7 @@ const ChatUI={
  this.unsubs.forEach(function(fn){try{fn()}catch(e){}});
  this.unsubs=[];
  var ph=u.profilePhoto||'';
+ V.g('cvAva').classList.remove('g'); /* v6.4.0: group avatar class hata do (1:1 open) */
  if(ph){
  if(ph.indexOf('data:')===0){V.g('cvAva').style.backgroundImage='url('+ph+')'}
  else{V.g('cvAva').style.backgroundImage="url('"+ph+"')"}
@@ -3894,6 +3920,8 @@ const ChatUI={
 
  /* chat header → profile (listeners clean + game panel band) */
  viewProfile:function(){
+ /* v6.4.0: group thread me header tap = Group Info modal (1:1 me profile) */
+ if(this.gid){return Group.info()}
  var uid=this.peerUid;
  if(!uid){V.toast('warning','Profile load nahi hua');return}
  try{Games.close()}catch(e){}
@@ -3932,6 +3960,99 @@ const ChatUI={
  this.unsubs.push(function(){r.off('value',cb)});
  },
 
+ /* ═══ v6.4.0 GROUP CHAT — 1:1 paths untouched, group ke apne paths ═══
+ RTDB: groups/{gid} {name,owner,members:{uid:true}} · groupMsgs/{gid}/{mid}
+ chats/{gid} meta (group:true) · chatIdx/{uid}/chats/{gid} {group:true} */
+ openGroup:async function(gid){
+ if(!gid||!V.uid)return;
+ var g=await db.ref('groups/'+gid).get().catch(function(){return null});
+ if(!g||!g.exists())return V.toast('error','Group nahi mila — net check karo');
+ var gv=g.val()||{};
+ if(!(gv.members&&gv.members[V.uid])){try{await db.ref('groups/'+gid+'/members/'+V.uid).set(true)}catch(e){}}
+ this.unsubs.forEach(function(fn){try{fn()}catch(e){}});
+ this.unsubs=[];
+ this.gid=gid;this.peerUid=null;this.chatId=null;this._isGroup=true;this._gname=gv.name||'Group';this._gcnt=Object.keys(gv.members||{}).length;
+ V.g('cvAva').classList.add('g');
+ V.g('cvAva').style.backgroundImage='';V.g('cvAva').textContent=(gv.name||'G').charAt(0).toUpperCase();
+ V.g('cvName').innerHTML=V.esc(gv.name||'Group');
+ var self=this;
+ var setCnt=function(){V.g('cvSt').innerHTML=self._gcnt+' members';V.g('cvSt').className='chs'};
+ setCnt();
+ var mCb=function(s){self._gcnt=s.numChildren();setCnt()};
+ try{db.ref('groups/'+gid+'/members').on('value',mCb);this.unsubs.push(function(){db.ref('groups/'+gid+'/members').off('value',mCb)})}catch(e){}
+ var tCb=function(s){var any=false;s.forEach(function(c){if(c.val()===true&&c.key!==V.uid)any=true});if(any){V.g('cvSt').innerHTML='<span class="typd"><i></i><i></i><i></i></span> typing…'}else setCnt()};
+ try{db.ref('typing/'+gid).on('value',tCb);this.unsubs.push(function(){db.ref('typing/'+gid).off('value',tCb)})}catch(e){}
+ V.g('cmsgs').innerHTML='';
+ if(!V.g('jmpB')){
+ var jb=document.createElement('button');
+ jb.id='jmpB';jb.type='button';jb.innerHTML='<svg><use href=#i-download></use></svg>';jb.setAttribute('aria-label','Neeche jao');
+ jb.onclick=function(){var w2=V.g('cmsgs');if(w2)w2.scrollTo({top:w2.scrollHeight,behavior:'smooth'});jb.classList.remove('show')};
+ var sh=V.g('chatV');if(sh)sh.appendChild(jb);
+ }
+ if(!this._jmpL){
+ this._jmpL=true;
+ V.g('cmsgs').addEventListener('scroll',function(){
+ var jb=V.g('jmpB'),w2=V.g('cmsgs');if(!jb||!w2)return;
+ if((w2.scrollHeight-w2.scrollTop-w2.clientHeight)<160)jb.classList.remove('show');
+ });
+ }
+ V.g('chatV').classList.add('open');
+ try{document.body.classList.add('thread-open')}catch(e){}
+ V.g('feye').classList.add('show');
+ this.listenMsgsG();
+ this.emojiInit();
+ },
+
+ listenMsgsG:function(){
+ var self=this;
+ var r=db.ref('groupMsgs/'+this.gid).limitToLast(150);
+ var cb=r.on('value',function(s){
+ var w=V.g('cmsgs');if(!w)return;
+ var nearB=(w.scrollHeight-w.scrollTop-w.clientHeight)<160;
+ var savedTop=w.scrollTop;
+ w.innerHTML='';
+ var lastD='';
+ s.forEach(function(m){
+ var v=m.val();
+ var d=V.dateDiv(v.createdAt||Date.now());
+ if(d!==lastD){w.insertAdjacentHTML('beforeend','<div class="ddiv">'+d+'</div>');lastD=d}
+ w.insertAdjacentHTML('beforeend',self.bubble(m.key,v));
+ });
+ if(!s.exists())w.innerHTML='<div class="empo" style="margin:auto"><div class="ei"><svg><use href=#i-users></use></svg></div><div class="et">Group ready!</div><div class="ex">Pehla message bhejo — sabko dikhega</div></div>';
+ var jb=V.g('jmpB');
+ if(nearB){w.scrollTop=w.scrollHeight;if(jb)jb.classList.remove('show')}
+ else{w.scrollTop=Math.min(savedTop,Math.max(0,w.scrollHeight-w.clientHeight));if(jb)jb.classList.add('show')}
+ try{db.ref('chats/'+self.gid+'/unread/'+V.uid).set(0)}catch(e){}
+ });
+ this.unsubs.push(function(){r.off('value',cb)});
+ },
+
+ pushToG:async function(text,reply){
+ var gid=this.gid;
+ if(!gid)return;
+ var mid=db.ref('groupMsgs/'+gid).push().key;
+ var o={senderId:V.uid,senderName:(me&&me.displayName)||'User',text:text,type:'text',createdAt:firebase.database.ServerValue.TIMESTAMP};
+ if(reply){o.replyTo=reply.id;o.replyToName=reply.name;o.replyToText=reply.text}
+ await db.ref('groupMsgs/'+gid+'/'+mid).set(o);
+ var now=firebase.database.ServerValue.TIMESTAMP;
+ var gname=(this._gname||'Group').slice(0,40);
+ await db.ref('chats/'+gid).update({group:true,name:gname,lastMessage:text.slice(0,80),lastSender:V.uid,updatedAt:now});
+ try{db.ref('groups/'+gid).update({lastMessage:text.slice(0,80),updatedAt:now})}catch(e){}
+ try{db.ref('chatIdx/'+V.uid+'/chats/'+gid).set({group:true,updatedAt:Date.now()})}catch(e){}
+ var self=this;
+ var ms=await db.ref('groups/'+gid+'/members').get().catch(function(){return null});
+ if(!ms||!ms.exists())return;
+ ms.forEach(function(x){
+ var k=x.key;
+ if(k===V.uid)return;
+ try{db.ref('chatIdx/'+k+'/chats/'+gid).set({group:true,updatedAt:Date.now()})}catch(e){}
+ db.ref('chats/'+gid+'/unread/'+k).transaction(function(n){return (n||0)+1});
+ db.ref('users/'+k+'/muted/'+gid).get().then(function(mu){
+ if(!mu||!mu.exists()){try{db.ref('notifs/'+k+'/notifications').push({type:'message',from:V.uid,fromName:self._gname||'Group',text:text.slice(0,50),read:false,at:Date.now()})}catch(e){}}
+ }).catch(function(){});
+ });
+ },
+
  bubble:function(id,m){
  var meM=(m.senderId===V.uid);
  var fid=V.safeId(m.fileId); /* <svg><use href=#i-lock></use></svg>v5 SEC-04: fileId strict charset — attribute injection band */
@@ -3942,6 +4063,8 @@ const ChatUI={
  if(meM)meta+='<span class="tick'+(m.seen?' rd':'')+'"><svg><use href=#i-check></use></svg>'+(m.seen?'<svg><use href=#i-check></use></svg>':'')+'</span>';
  return '<div class="mrow '+(meM?'me':'them')+'" data-mid="'+id+'">'
  +'<div class="mbub" ondblclick="ChatUI.reactBar(\''+id+'\')">'
+ /* v6.4.0: group bubbles me sender ka naam */
+ +(this.gid&&!meM&&m.senderName?'<div class="msnm">'+V.esc(m.senderName)+'</div>':'')
  +(m.replyToName?'<div class="mq" onclick="ChatUI.jump(\''+m.replyTo+'\')">↩ '+V.esc(m.replyToName)+': '+V.esc(m.replyToText||'')+'</div>':'')
  +(m.deleted?'<span class="mdel"><svg><use href=#i-ban></use></svg> deleted</span>'
  :(m.type==='image'&&fid)?'<div class="mfile"><img class="mimg" src="'+VexaUI.thumb(fid)+'" alt="photo" onclick="VexaUI.dl(\''+fid+'\')"></div>'
@@ -4005,11 +4128,13 @@ const ChatUI={
 
  send:function(){
  var t=V.g('cInput').value.trim();
- if(!t||!this.chatId)return;
+ if(!t||(!this.chatId&&!this.gid))return; /* v6.4.0 FIX: group thread me chatId null hota hai — gid bhi check */
  V.g('cInput').value='';V.g('cInput').style.height='auto';
  var rt=this.replyTo;
  this.replyTo=null;
- this.pushTo(this.peerUid,t,rt).catch(function(){
+ /* v6.4.0: group thread → groupMsgs path, warna 1:1 */
+ var pr=this.gid?this.pushToG(t,rt):this.pushTo(this.peerUid,t,rt);
+ pr.catch(function(){
  V.toast('error','Message send fail — net check karo');
  V.g('cInput').value=t;
  });
@@ -4034,10 +4159,11 @@ const ChatUI={
  },
 
  typing:function(){
- if(!this.chatId)return;
+ var key=this.gid||this.chatId; /* v6.4.0: group typing bhi */
+ if(!key)return;
  clearTimeout(this._tt);
- try{db.ref('typing/'+this.chatId+'/'+V.uid).set(true)}catch(e){}
- var cid=this.chatId;
+ try{db.ref('typing/'+key+'/'+V.uid).set(true)}catch(e){}
+ var cid=key;
  this._tt=setTimeout(function(){try{db.ref('typing/'+cid+'/'+V.uid).set(false)}catch(e){}},1600);
  },
  grow:function(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px'},
@@ -4482,6 +4608,8 @@ const ChatUI={
  close:function(){
  this.unsubs.forEach(function(fn){try{fn()}catch(e){}});
  this.unsubs=[];
+ this.gid=null;this._isGroup=false;this._gname=null;this._gcnt=0;
+ var _ca=V.g('cvAva');if(_ca)_ca.classList.remove('g');
  V.g('chatV').classList.remove('open');
  /* v5.9.2: panels wapas (chat list view) */
  try{document.body.classList.remove('thread-open')}catch(e){}
@@ -4532,12 +4660,22 @@ const ChatUI={
  }
  if(idxS&&idxS.exists()&&idxS.numChildren()>0){
  var entries=[];
- idxS.forEach(function(x){entries.push({cid:x.key,peer:(x.val()&&x.val().peer)||null,at:(x.val()&&x.val().updatedAt)||0})});
+ idxS.forEach(function(x){var xv=x.val()||{};entries.push({cid:x.key,peer:xv.peer||null,grp:!!xv.group,at:xv.updatedAt||0})});
  var metas=await Promise.all(entries.map(function(e){
  return db.ref('chats/'+e.cid).get().catch(function(){return null});
  }));
  for(var i=0;i<entries.length;i++){
  var m=(metas[i]&&metas[i].val())||{};
+ if(entries[i].grp){
+ /* v6.4.0: group row — chats/{gid} meta se (name/lastMessage/unread) */
+ arr.push({id:entries[i].cid,peer:null,grp:true,val:{
+ group:true,name:m.name||'Group',
+ lastMessage:m.lastMessage||'',lastSender:m.lastSender||'',
+ unread:(m.unread&&m.unread[V.uid])||0,
+ updatedAt:(m.updatedAt||entries[i].at||0)
+ }});
+ continue;
+ }
  var part={};part[V.uid]=true;
  if(entries[i].peer)part[entries[i].peer]=true;
  arr.push({id:entries[i].cid,peer:entries[i].peer,val:{
@@ -4578,13 +4716,15 @@ const ChatUI={
  for(var j=0;j<arr.length;j++){
  try{
  var c0=arr[j],cid0=c0.id,other0=c0.peer;
+ var isArch=!!arch[cid0];
+ if(tab==='arch'&&!isArch)continue;
+ if(tab!=='arch'&&isArch)continue;
+ /* v6.4.0: group rows — peer nahi hota, direct push */
+ if(c0.grp){rows0.push({cid:cid0,other:null,grp:true,c:c0.val});continue}
  if(!other0){
  for(var k2 in (c0.val.participants||{})){if(k2!==V.uid)other0=k2}
  }
  if(!other0)continue;
- var isArch=!!arch[cid0];
- if(tab==='arch'&&!isArch)continue;
- if(tab!=='arch'&&isArch)continue;
  var un0=(c0.val.unread&&c0.val.unread[V.uid])||0;
  if(tab==='unread'&&!un0)continue;
  if(tab==='locked'&&!locks[cid0])continue;
@@ -4596,7 +4736,8 @@ const ChatUI={
  return;
  }
  var us=await Promise.all(rows0.map(function(o){
- return V.pubUser(o.other);
+ /* v6.4.0: group rows ke liye pubUser nahi — null resolve */
+ return o.grp?Promise.resolve(null):V.pubUser(o.other).catch(function(){return null});
  }));
  /* <svg><use href=#i-heart></use></svg>TEMP: temp account ki list me sirf owner/admin rows rakho */
  if(typeof me!=='undefined'&&me&&me.tempRecovery){
@@ -4618,6 +4759,13 @@ const ChatUI={
  var o2=rows0[q],u2=us[q]||{displayName:'User'};
  var cid2=o2.cid,c2=o2.c;
  var un2=(c2.unread&&c2.unread[V.uid])||0;
+ /* v6.4.0: group row render — group avatar + name */
+ if(o2.grp){
+ h+='<div class="crow" onclick="ChatUI.openGroup(\''+cid2+'\')"><div class="ava md cava-g">'+V.esc((c2.name||'G').charAt(0).toUpperCase())+'</div>'
+ +'<div class="cri"><div class="crt"><div class="crn">'+V.esc(c2.name||'Group')+'</div><div class="crtm">'+V.timeAgo(c2.updatedAt)+'</div></div>'
+ +'<div class="crb"><div class="crp">'+(c2.lastSender===V.uid?'You: ':'')+V.esc(c2.lastMessage||'Group chat')+'</div>'+(un2?'<span class="cru">'+un2+'</span>':'')+'</div></div></div>';
+ continue;
+ }
  h+='<div class="crow" onclick="V.toChat(\''+o2.other+'\')">'+V.ava(u2,'md')
  +'<div class="cri"><div class="crt"><div class="crn">'+V.nameB(u2)+(locks[cid2]?' <svg><use href=#i-lock></use></svg>':'')+(muted[cid2]?' ':'')+'</div><div class="crtm">'+V.timeAgo(c2.updatedAt)+'</div></div>'
  +'<div class="crb"><div class="crp">'+(c2.lastSender===V.uid?'You: ':'')+V.esc(c2.lastMessage||'Say hi ')+'</div>'+(un2?'<span class="cru">'+un2+'</span>':'')+'</div></div></div>';
@@ -5510,7 +5658,7 @@ const Notif={
  if(!n.read)unread.push(nid);
  /* <svg><use href=#i-notif></use></svg>v4.4: OFF kiya hua type list me nahi dikhega (phir bhi read mark ho jata hai) */
  if(!Notif.on(n.type))continue;
- var txt=n.title?'<b>'+V.esc(n.title)+'</b><br>'+V.esc(n.body||''):
+ var txt=n.title?'<b>'+V.esc(V.plain(n.title))+'</b><br>'+V.esc(V.plain(n.body||'')):
  n.type==='follow'?'<b>'+V.esc(n.fromName)+'</b> followed you':
  n.type==='follow_request'?'<b>'+V.esc(n.fromName)+'</b> requested to follow':
  n.type==='follow_accepted'?'<b>'+V.esc(n.fromName)+'</b> accepted your request':
@@ -5519,11 +5667,11 @@ const Notif={
  n.type==='message'?'<svg><use href=#i-chat></use></svg> <b>'+V.esc(n.fromName)+'</b>: '+V.esc(n.text||''):
  n.type==='call'?'<svg><use href=#i-phone></use></svg> Call from <b>'+V.esc(n.fromName)+'</b>':
  n.type==='game'?'<svg><use href=#i-games></use></svg> <b>'+V.esc(n.fromName)+'</b> invited you':
- n.type==='recovery_request'?'<svg><use href=#i-key></use></svg> <b>'+V.esc(n.title||'Recovery')+'</b><br>'+V.esc(n.body||''):
- n.type==='help_request'?'<svg><use href=#i-support></use></svg> <b>'+V.esc(n.title||'Help')+'</b><br>'+V.esc(n.body||''):
+ n.type==='recovery_request'?'<svg><use href=#i-key></use></svg> <b>'+V.esc(V.plain(n.title||'Recovery'))+'</b><br>'+V.esc(V.plain(n.body||'')):
+ n.type==='help_request'?'<svg><use href=#i-support></use></svg> <b>'+V.esc(V.plain(n.title||'Help'))+'</b><br>'+V.esc(V.plain(n.body||'')):
  'Notification';
  var act='';
- if(n.type==='follow_request')act='<button class="btn bp bsm mt8" onclick="Follow.accept(\''+V.safeId(n.from)+'\',this)">Accept</button> <button class="btn bds2 bsm mt8" onclick="Follow.reject(\''+V.safeId(n.from)+'\',this)">Reject</button>';
+ if(n.type==='follow_request')act='<button class="btn bp bsm mt8" onclick="Follow.accept(\''+V.safeId(n.from)+'\',this)"><svg><use href=#i-check></use></svg> Accept</button> <button class="btn bds2 bsm mt8" onclick="Follow.reject(\''+V.safeId(n.from)+'\',this)"><svg><use href=#i-close></use></svg> Reject</button>';
  if(n.type==='game')act='<button class="btn bp bsm mt8" onclick="Games.openFromNotif(\''+V.safeId(n.gameId)+'\',\''+V.safeId(n.gameType||'ttt')+'\',\''+V.safeId(n.from)+'\')">Play</button>';
  h+='<div class="nrow '+(n.read?'':'unr')+'" onclick="Notif.open2(\''+V.safeId(n.type||'')+'\',\''+V.safeId(n.from||'')+'\')"><div class="nri">'+(this.icons[n.type]||'<svg><use href=#i-notif></use></svg>')+'</div><div class="nrx"><div class="nrt">'+txt+'</div>'+act+'<div class="nrtm">'+V.timeAgo(n.at)+'</div></div>'+(n.read?'':'<div class="nrud"></div>')+'</div>'; /* <svg><use href=#i-lock></use></svg>v5 SEC-12 */
  }
@@ -5906,7 +6054,7 @@ const VexaLock={
  V.toast('info','Purana lock hata diya — naya set karo');
  },
  disableAsk:function(){
- V.mOpen('<svg><use href=#i-ban></use></svg> App Lock OFF','<div class="snote">Confirm karne ke liye apna '+this.mName()+' daalo:</div><input class="inp mt8" id="lkOff" type="password" autocomplete="off" placeholder="'+this.mName()+'">','<button class="btn bds2" onclick="VexaLock.disableGo()">OFF karo</button><button class="btn" onclick="V.mClose()">Cancel</button>');
+ V.mOpen('<svg><use href=#i-ban></use></svg> App Lock OFF','<div class="snote">Confirm karne ke liye apna '+this.mName()+' daalo:</div><input class="inp mt8" id="lkOff" type="password" autocomplete="off" placeholder="'+this.mName()+'">','<button class="btn bds2" onclick="VexaLock.disableGo()"><svg><use href=#i-bell></use></svg> OFF karo</button><button class="btn" onclick="V.mClose()">Cancel</button>');
  },
  disableGo:async function(){
  var v=V.g('lkOff');var h=await this.hash(v?v.value:'');
@@ -7602,4 +7750,115 @@ try{V._bootWatchdog()}catch(e){}
 /* ═══ v5.9.0 MERGE: #chatV ko #sc-chat ke andar — Instagram 3-column layout dono pages pe (idempotent) ═══ */
 try{var _mcv=document.getElementById('chatV'),_mcs=document.getElementById('sc-chat');
 if(_mcv&&_mcs&&_mcv.parentElement!==_mcs)_mcs.appendChild(_mcv)}catch(e){}
+
+/* ════════════════════════════════════════════════════════════════════
+ v6.4.0 GROUP CHAT UI — create / info / add / remove / leave
+ (thread open/send ChatUI.openGroup + ChatUI.pushToG karte hain)
+ Guide Book promised "Group chat" — ab sach me kaam karega.
+ ════════════════════════════════════════════════════════════════════ */
+const Group={
+ createModal:function(){
+ var h='<div class="fld"><label class="flbl">Group ka naam</label><input class="inp" id="gName" maxlength="40" placeholder="jaise: Squad 2050"></div>'
+ +'<div class="fld"><label class="flbl">Members ke usernames (comma se — optional)</label><input class="inp" id="gMems" placeholder="raja, piyush, amit" autocomplete="off" autocapitalize="none"></div>'
+ +'<div class="snote"><svg><use href=#i-users></use></svg> Members baad me bhi add kar sakte ho — group open karke header pe tap karo.</div>';
+ V.mOpen('<svg><use href=#i-users></use></svg> New Group',h,'<button class="btn bbk" onclick="V.mClose()">Cancel</button><button class="btn bp" onclick="Group.create()"><svg><use href=#i-plus></use></svg> Create</button>');
+ setTimeout(function(){var el=V.g('gName');if(el)el.focus()},80);
+ },
+ create:async function(){
+ var nameEl=V.g('gName');
+ var name=(nameEl&&nameEl.value.trim())||'';
+ if(!name)return V.toast('warning','Group ka naam likho');
+ var memIn=(V.g('gMems')&&V.g('gMems').value.trim())||'';
+ var members={};members[V.uid]=true;
+ var miss=[];
+ if(memIn){
+ var parts=memIn.split(/[,\s]+/);
+ for(var i=0;i<parts.length;i++){
+ var u=parts[i].replace(/^@/,'').toLowerCase();
+ if(!u)continue;
+ try{
+ var s=await db.ref('usernames/'+u).get();
+ if(s&&s.exists())members[s.val()]=true;else miss.push(u);
+ }catch(e){miss.push(u)}
+ }
+ if(miss.length)V.toast('warning','Ye usernames nahi mile: '+miss.join(', '),4200);
+ }
+ var gid=db.ref('groups').push().key;
+ var now=firebase.database.ServerValue.TIMESTAMP;
+ try{
+ await db.ref('groups/'+gid).set({name:name.slice(0,40),owner:V.uid,ownerName:(me&&me.displayName)||'User',members:members,createdAt:now,updatedAt:now,lastMessage:'Group created',lastSender:V.uid});
+ await db.ref('chats/'+gid).set({group:true,name:name.slice(0,40),participants:members,lastMessage:'Group created',lastSender:V.uid,updatedAt:now});
+ for(var k in members){try{db.ref('chatIdx/'+k+'/chats/'+gid).set({group:true,updatedAt:Date.now()})}catch(e){}}
+ }catch(e){return V.toast('error','Group create fail: '+(e.message||e))}
+ V.mClose();
+ V.toast('success','<svg><use href=#i-users></use></svg> Group ban gaya — chat list me dikh raha hai');
+ ChatUI.tab('all');
+ },
+ info:async function(){
+ var gid=ChatUI.gid;
+ if(!gid)return V.toast('warning','Pehle koi group kholo');
+ V.mOpen('<svg><use href=#i-users></use></svg> Group Info','<div class="spn" style="margin:18px auto"></div>');
+ var g=await db.ref('groups/'+gid).get().catch(function(){return null});
+ if(!g||!g.exists()){V.mClose();return V.toast('error','Group nahi mila')}
+ var gv=g.val()||{};
+ var ids=Object.keys(gv.members||{});
+ var users=await Promise.all(ids.map(function(u){return V.pubUser(u).catch(function(){return null})}));
+ var h='<div class="ghead"><div class="gava">'+V.esc((gv.name||'G').charAt(0).toUpperCase())+'</div><div class="ghi"><div class="gname">'+V.esc(gv.name||'Group')+'</div><div class="gsub">'+ids.length+' members</div></div></div>';
+ for(var i=0;i<ids.length;i++){
+ var u=users[i]||{displayName:'User'};
+ h+='<div class="grow">'+V.ava(u,'md')
+ +'<div class="gri"><div class="grn">'+V.nameB(u)+(ids[i]===gv.owner?' <span class="own">👑 Owner</span>':'')+(ids[i]===V.uid?' (you)':'')+'</div></div>'
+ +(gv.owner===V.uid&&ids[i]!==V.uid?'<button class="gbtn" onclick="Group.remove(\''+ids[i]+'\')">Remove</button>':'')
+ +'</div>';
+ }
+ if(gv.owner===V.uid){
+ h+='<div class="fld mt8"><label class="flbl">Member add karo (username)</label><div style="display:flex;gap:8px"><input class="inp" id="gAddU" placeholder="username" autocomplete="off" autocapitalize="none"><button class="btn bp" onclick="Group.add()">Add</button></div></div>';
+ }
+ h+='<button class="btn bdanger mt8" style="width:100%" onclick="Group.leave()">Leave Group</button>';
+ V.mOpen('<svg><use href=#i-users></use></svg> Group Info',h);
+ },
+ add:async function(){
+ var gid=ChatUI.gid;
+ var el=V.g('gAddU');
+ var u=(el&&el.value.trim().replace(/^@/,'').toLowerCase())||'';
+ if(!u||!gid)return V.toast('warning','Username likho');
+ try{
+ var s=await db.ref('usernames/'+u).get();
+ if(!s||!s.exists())return V.toast('error','Username nahi mila: '+u);
+ var uid=s.val();
+ var gs=(await db.ref('groups/'+gid+'/members').get()).val()||{};
+ if(gs[uid])return V.toast('info','Ye member pehle se hai');
+ await db.ref('groups/'+gid+'/members/'+uid).set(true);
+ try{db.ref('chatIdx/'+uid+'/chats/'+gid).set({group:true,updatedAt:Date.now()})}catch(e){}
+ V.mClose();
+ V.toast('success','<svg><use href=#i-plus></use></svg> Member add ho gaya');
+ this.info();
+ }catch(e){V.toast('error','Add fail: '+(e.message||e))}
+ },
+ remove:async function(uid){
+ var gid=ChatUI.gid;
+ if(!gid||!uid)return;
+ try{
+ await db.ref('groups/'+gid+'/members/'+uid).set(null);
+ try{db.ref('chatIdx/'+uid+'/chats/'+gid).set(null)}catch(e){}
+ V.mClose();
+ V.toast('success','Member remove ho gaya');
+ this.info();
+ }catch(e){V.toast('error','Remove fail: '+(e.message||e))}
+ },
+ leave:async function(){
+ var gid=ChatUI.gid;
+ if(!gid)return;
+ try{
+ await db.ref('groups/'+gid+'/members/'+V.uid).set(null);
+ try{db.ref('chatIdx/'+V.uid+'/chats/'+gid).set(null)}catch(e){}
+ V.mClose();
+ ChatUI.close();
+ ChatUI.tab('all');
+ V.toast('info','Group chhod diya');
+ }catch(e){V.toast('error','Leave fail: '+(e.message||e))}
+ }
+};
+window.Group=Group;
+
 

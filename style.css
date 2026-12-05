@@ -133,7 +133,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--ac)} /* NEW */
 /* FIX: safe-area-top — PWA mein header notch ke neeche chala jata tha */
 .topb .bico{width:36px;height:36px;font-size:15px}
 .topt{font-size:16px;font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.scarea{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:relative;background:transparent} /* PERF: scroll chaining off */
+.scarea{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:relative;background:transparent} /* PERF: scroll chaining off · v6.4.0: overflow-x hidden — horizontal pan-lock se vertical scroll block nahi hoga */
 .scr{display:none;animation:si .22s}.scr.act{display:block}
 @keyframes si{from{opacity:0;transform:translateY(6px)}}
 .pgc{padding:14px 14px calc(140px + env(safe-area-inset-bottom))}
