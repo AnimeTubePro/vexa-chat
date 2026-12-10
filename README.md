@@ -1,9 +1,5 @@
 # VEXA — AnimeTubePro Studio
 
-<p align="center">
-  <img src="logo-v44.png" alt="VEXA logo" width="112">
-</p>
-
 <h1 align="center">VEXA</h1>
 <p align="center"><strong>BEYOND SOCIAL. BEYOND 2050.</strong></p>
 <p align="center">A social, messaging and communication web app by AnimeTubePro Studio.</p>
