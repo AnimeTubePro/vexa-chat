@@ -20,7 +20,7 @@ var _AXC=(typeof window!=='undefined'&&window.VEXA_CFG)?window.VEXA_CFG:null;
 if(!_AXC){console.warn('vexa-config.js load nahi hua — page me <script src="../config/vexa-config.js"> auth-pages.js se PEHLE hona chahiye')}
 const AX_CFG=(_AXC&&_AXC.fb)||{};
 const AX_SB_CFG=(_AXC&&_AXC.sb)||{};
-const AX_VER='7.3.4';
+const AX_VER='7.3.6';
 
 const AX={
  auth:null,db:null,sb:null,
@@ -333,8 +333,13 @@ const AX={
  var btn=this.g('suBtn');
  if(btn){btn.disabled=true;btn.textContent='Creating...'}
  try{
- var uS=await this.db.ref('usernames/'+u).get();
- if(uS.exists())throw{code:'uname'};
+ /* v7.3.5 SIGNUP BULLETPROOF (user: "Something went wrong — account nahi ban raha"):
+ ye read PRE-AUTH hai — rules/permission fail hote hi poora signup abort ho jata
+ tha. Ab read fail → check SKIP, account creation HAMESHA aage badhega
+ (username genuinely taken ho to post-auth claim fail hoga — warn, account banta hai). */
+ var uS=null;
+ try{uS=await this.db.ref('usernames/'+u).get()}catch(_ue){uS=null}
+ if(uS&&uS.exists())throw{code:'uname'};
  var cred=await this.auth.createUserWithEmailAndPassword(em,pw);
  var uid=cred.user.uid;
  var photo='';

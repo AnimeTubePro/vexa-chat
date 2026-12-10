@@ -1,3 +1,53 @@
+# VEXA v7.3.6 — IN-APP SIGNUP + VAULT RECOVERY FIX (pre-auth DENIED flows)
+
+**09 December 2026** — user report: "account aur vault me bhi same error" (Something went wrong).
+
+## 🚨 ROOT CAUSE (2 alag bugs)
+1. **In-app signup** (script.js ka apna signup screen) me wahi purana fatal pre-auth read tha — v7.3.5 fix sirf auth-pages.js (pages/signup.html) me gaya tha, script.js wala reh gaya: `usernames/{u}.get()` auth se pehle → PERMISSION_DENIED → "Something went wrong".
+2. **Vault recovery** (login screen → codes → staff approval): POORA flow PRE-AUTH chalta hai — step1 `devData` read (auth-only → denied), requestEntry NESTED `recoveryRequests/{uid}/{reqId}` write (rules flat $reqId + tempUid validate — structure hi match nahi + auth==null) → denied, staff-notif pushes denied (aur title svg markup validate len>30 bhi fail).
+
+## ✅ FIX
+**CODE:**
+- In-app signup: username check fail-safe (read fail → SKIP — account kabhi block nahi)
+- Rec.step1: devData read fail-safe (deviceTrusted=false, flow continue)
+- requestEntry: FLAT structure + tempUid/mode/status (rules validate pass) + write fail → clear error message, silent hang band
+- Staff notif pushes: try/catch + short title (rules len<=30)
+- Listener: recoveryRequests/{reqId}/status (flat — pre-auth read ✓)
+
+**RULES (recoveryRequests restructure):**
+- $rid/.read → true (sirf uid/devName/status — harmless)
+- $rid/.write → create-open(!data.exists) || staff || owner-self
+- **status child → sirf STAFF write** (self-approval escalation block — security)
+- validate relaxed: hasChildren(['status'])
+
+## VERSION
+- V6VER + Ver.CURRENT + AX_VER + package.json → **7.3.6** · pages `?v=7.3.6`
+
+---
+
+# VEXA v7.3.5 — SIGNUP FIX ("Something went wrong" — pre-auth reads DENIED the)
+
+**09 December 2026** — user report: "Something went wrong. Try again — account nahi ban raha naya".
+
+## 🚨 ROOT CAUSE (asli wajah)
+Signup me username availability check **auth se PEHLE** chalta hai:
+`usernames/{u}.get()` — par us waqt user **authenticated hi nahi hota** (account to ban hi nahi!), aur rules me `usernames/.read = auth != null` tha → **PERMISSION_DENIED** → generic error → signup hamesha fail.
+
+## ✅ FIX (dono taraf — belt & suspenders)
+**RULES (3 pre-auth reads open — sab safe):**
+- `usernames/.read` → `true` (name→uid mapping only — signup check + forgot lookup)
+- `recoveryCheck/$uid/.read` → `true` (sirf one-way SHA-256 hashes — forgot flow)
+- `webLogin/$codeHash/.read` → `true` (256-bit hashed 5-min one-time codes — code login)
+
+**CODE (signup bulletproof — rules bhool jao to bhi chalega):**
+- Username check ab fail-safe: DB read fail → **SKIP**, account creation kabhi block nahi
+- Genuinely taken username post-auth claim me fail hoga → sirf warn, account phir bhi banta hai
+
+## VERSION
+- V6VER + Ver.CURRENT + AX_VER + package.json → **7.3.5** · pages `?v=7.3.5`
+
+---
+
 # VEXA v7.3.4 — RULES GOLD (177/177 paths covered — 0 gaps, auto-verified)
 
 **09 December 2026** — user request: "sare code ke according best rules set karo — account bane, message send, follow, call — kisi tarah ka error na aaye".

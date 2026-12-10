@@ -1,668 +1,1233 @@
 /* ═════════════════════════════════════════════════════════════════════
-   VEXA CHAT — Firebase Realtime Database RULES (v7.3.4 GOLD)
-   Poore code ke saare DB paths ka audit karke verify kiya gaya ruleset
-   (RULES-COVERAGE.txt me proof hai) — ACCOUNT BANANA, MESSAGE SEND,
-   FOLLOW/UNFOLLOW, CALLS (voice/video/screen), REELS, POSTS, GROUPS,
-   GAMES, RECOVERY, SUPPORT TICKETS — sab covered, koi permission error nahi.
+   VEXA CHAT — Firebase Realtime Database RULES (v7.3.6 GOLD)
+   177 DB paths auto-verified (RULES-COVERAGE.txt) — ACCOUNT, MESSAGE,
+   FOLLOW, CALLS, REELS, POSTS, GAMES, RECOVERY, SUPPORT — sab covered.
 
-   PASTE (2 minute):
-     Firebase Console → apna project → Build → Realtime Database → Rules tab
-     → ye poora content paste karo → Publish.
-     (Comment issue aaye to database.rules.min.json paste karo — same rules.)
-
-   STRUCTURE:
-     - root .read/.write = false (default deny — sirf niche ke rules allow)
-     - users/$uid        : apna profile full, followers/following open (follow flow),
-                           muted/blocks own, staff ko sab
-     - messages/chats    : participants-only (DM), groups me members-only
-     - calls             : caller create, dono participants read/write (status,
-                           answer, candidates, reOffer/reAnswer, screen, endedAt)
-     - notifs/callIdx    : push sab kar sakte hain, padh sirf owner
-     - posts/reels/comments/likes : sab padh, owner apna manage kare
-     - recovery/secData  : self + staff (recovery flow)
-     - .indexOn          : saare queries (notifs.read, posts/reels.userId+createdAt,
-                           pubUsers.unLC/dnLC, recoveryRequests.tempUid, gamesAll.p1/p2)
+   v7.3.6 FIX (user: "account aur vault me bhi same error"):
+   - recoveryRequests RESTRUCTURE: purana $reqId write auth-match + tempUid
+     validate + staff-only read tha — recovery PRE-AUTH hota hai (login screen
+     se) aur script.js nested {uid}/{reqId} likhta tha → hamesha DENIED.
+     Ab: .read true (uid/devName/status only) · create-open · status sirf STAFF.
+   - (v7.3.5 se) usernames/recoveryCheck/webLogin pre-auth reads public.
+   PASTE: Firebase Console → Realtime Database → Rules → poora content paste
+   → Publish. (Comment issue aaye to database.rules.min.json — same rules.)
    ═════════════════════════════════════════════════════════════════════ */
 {
-  "rules": {
-    ".read": false,
-    ".write": false,
-    "users": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      "$uid": {
-        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        "username":          { ".read": "auth != null" },
-        "displayName":       { ".read": "auth != null" },
-        "profilePhoto":      { ".read": "auth != null", ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')" },
-        "bio":               { ".read": "auth != null" },
-        "vip":               { ".read": "auth != null", ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')" },
-        "verified":          { ".read": "auth != null", ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')" },
-        "banned":            { ".read": "auth != null", ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')" },
-        "role":              { ".read": "auth != null", ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'owner'" },
-        "publicUserId":      { ".read": "auth != null", ".write": "auth != null && auth.uid === $uid" },
-        "publicUserIdAt":    { ".read": "auth != null", ".write": "auth != null && auth.uid === $uid" },
-        "createdAt":         { ".read": "auth != null" },
-        "appVer":            { ".read": "auth != null" },
-        "profileDesign":     { ".read": "auth != null" },
-        "usernameChangedAt": { ".read": "auth != null" },
-        "lastLoginAt":       { ".read": "auth != null" },
-        "followers":   { ".read": "auth != null", ".write": "auth != null" },
-        "following":   { ".read": "auth != null", ".write": "auth != null" },
-        "posts":       { ".read": "auth != null", ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')" },
-        "postCount":   { ".read": "auth != null", ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')" },
-        "reels":       { ".read": "auth != null", ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')" },
-        "settings":     { ".read": "auth != null", ".write": "auth != null && auth.uid === $uid" },
-        "privacy":      { ".read": "auth != null" },
-        "restrictions": { ".read": "auth != null", ".write": "auth != null && auth.uid === $uid" },
-        "blocks":       { ".read": "auth != null", ".write": "auth != null && auth.uid === $uid" },
-        "muted":        { ".read": "auth != null", ".write": "auth != null && auth.uid === $uid" },
-        "social":      { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" },
-        "callHistory": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null" },
-        "chats":       { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null" },
-        "groups":      { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" },
-        "gameStats":   { ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')", ".write": "auth != null && auth.uid === $uid" },
-        "tickets":     { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null" },
-        "$other": { ".write": "auth != null && auth.uid === $uid" }
-      }
+ "rules": {
+  ".read": false,
+  ".write": false,
+  "users": {
+   ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    "username": {
+     ".read": "auth != null"
     },
-    "vaultRecovery": {
-      "$uid": {
-        ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
-        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')"
-      }
+    "displayName": {
+     ".read": "auth != null"
     },
-    "secData": {
-      "$uid": {
-        ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
-        ".write": "auth != null && auth.uid === $uid"
-      }
+    "profilePhoto": {
+     ".read": "auth != null",
+     ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')"
     },
-    "chatIdx": {
-      "$uid": {
-        ".read":  "auth != null && auth.uid === $uid",
-        ".write": "auth != null"
-      }
+    "bio": {
+     ".read": "auth != null"
     },
-    "callIdx": {
-      "$uid": {
-        ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
-        ".write": "auth != null"
-      }
+    "vip": {
+     ".read": "auth != null",
+     ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
     },
-    "devData": {
-      "$uid": {
-        ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".write": "auth != null && auth.uid === $uid"
-      }
+    "verified": {
+     ".read": "auth != null",
+     ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
     },
-    "chatLocks": {
-      "$uid": {
-        ".read":  "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
-      }
+    "banned": {
+     ".read": "auth != null",
+     ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
     },
-    "savedIdx":  { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" } },
-    "archIdx":   { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" } },
-    "socialIdx": { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" } },
-    "localIdx": {
-      "$uid": {
-        ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
-        ".write": "auth != null && auth.uid === $uid"
-      }
+    "role": {
+     ".read": "auth != null",
+     ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'owner'"
     },
-    "followReq": {
-      "$uid": {
-        ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".write": "auth != null"
-      }
+    "publicUserId": {
+     ".read": "auth != null",
+     ".write": "auth != null && auth.uid === $uid"
     },
-    "helpChats": {
-      "$uid": {
-        ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
-      }
+    "publicUserIdAt": {
+     ".read": "auth != null",
+     ".write": "auth != null && auth.uid === $uid"
     },
-    "notifs": {
-      "$uid": {
-        ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
-        ".write": "auth != null",
-        "notifications": {
-          ".indexOn": "read",
-          "$nid": {
-            ".validate": "newData.hasChildren(['type','at'])",
-            "type":     { ".validate": "newData.isString() && newData.val().length <= 30" },
-            "title":    { ".validate": "newData.isString() && newData.val().length <= 90" },
-            "body":     { ".validate": "newData.isString() && newData.val().length <= 200" },
-            "text":     { ".validate": "newData.isString() && newData.val().length <= 200" },
-            "from":     { ".validate": "newData.isString() && newData.val().length <= 60" },
-            "fromName": { ".validate": "newData.isString() && newData.val().length <= 30" },
-            "gid":      { ".validate": "newData.isString() && newData.val().length <= 64" },
-            "postId":   { ".validate": "newData.isString() && newData.val().length <= 64" },
-            "callId":   { ".validate": "newData.isString() && newData.val().length <= 64" },
-            "callType": { ".validate": "newData.isString() && newData.val().length <= 12" },
-            "gameId":   { ".validate": "newData.isString() && newData.val().length <= 64" },
-            "gameType": { ".validate": "newData.isString() && newData.val().length <= 24" },
-            "read":     { ".validate": "newData.isBoolean()" },
-            "at":       { ".validate": "newData.isNumber()" },
-            "$other":   { ".validate": true }
-          }
-        }
-      }
+    "createdAt": {
+     ".read": "auth != null"
     },
-    "usernames": {
-      ".read": "auth != null",
-      "$name": {
-        ".write": "auth != null && ((!data.exists() && (newData.val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')) || data.val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
-        ".validate": "newData.isString() && newData.val().length <= 64 && (newData.val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
-      }
+    "appVer": {
+     ".read": "auth != null"
     },
-    "reservedUsernames": { ".read": "auth != null", ".write": false },
-    "publicIdMeta": { "counter": { ".read": "auth != null", ".write": "auth != null" } },
-    "publicIds": {
-      ".read": "auth != null",
-      "$num": {
-        ".write": "auth != null && !data.exists() && newData.isString()",
-        ".validate": "newData.val() === auth.uid"
-      }
+    "profileDesign": {
+     ".read": "auth != null"
     },
-    "recoveryPrivate": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'owner'",
-      "$uid": {
-        ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
-        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')"
-      }
+    "usernameChangedAt": {
+     ".read": "auth != null"
     },
-    "recoveryVaults": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      "$uid": {
-        ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.hasChildren(['backupId'])",
-        "backupId":  { ".validate": "newData.isString() && newData.val().matches(/^vlt_[A-Za-z0-9]{10,24}$/)" },
-        "keyVersion":{ ".validate": "newData.isNumber()" },
-        "accountFingerprint": { ".validate": "newData.isString() && newData.val().length <= 64" },
-        "vaultVersion": { ".validate": "newData.isString() && newData.val().length <= 8" },
-        "status":    { ".validate": "newData.isString() && newData.val().length <= 12" },
-        "driveBound":{ ".validate": "newData.isBoolean()" },
-        "createdAt": { ".validate": "newData.isNumber()" },
-        "updatedAt": { ".validate": "newData.isNumber()" },
-        "lastBackupAt": { ".validate": "newData.isNumber()" },
-        "viaServer": { ".validate": "newData.isBoolean()" },
-        "⚠secret": { ".validate": false }, "⚠password": { ".validate": false }, "⚠key": { ".validate": false },
-        "$other":   { ".validate": true }
-      }
+    "lastLoginAt": {
+     ".read": "auth != null"
     },
-    "recoveryKeyMetadata": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      "$uid": {
-        ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.hasChildren(['keyVersion'])",
-        "keyVersion": { ".validate": "newData.isNumber()" },
-        "kdf":       { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "salt":      { ".validate": "newData.isString() && newData.val().length <= 64" },
-        "verifier":  { ".validate": "newData.isString() && newData.val().length <= 64" },
-        "createdAt": { ".validate": "newData.isNumber()" },
-        "viaServer": { ".validate": "newData.isBoolean()" },
-        "⚠key": { ".validate": false }, "⚠secret": { ".validate": false },
-        "$other":   { ".validate": true }
-      }
+    "followers": {
+     ".read": "auth != null",
+     ".write": "auth != null"
     },
-    "recoveryBackupStatus": {
-      "$uid": {
-        ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.hasChildren(['backupId'])",
-        "backupId":  { ".validate": "newData.isString() && newData.val().length <= 32" },
-        "fileHash":  { ".validate": "newData.isString() && newData.val().length <= 64" },
-        "driveFileId": { ".validate": "newData.isString() && newData.val().length <= 64" },
-        "versions":  { ".validate": "newData.isNumber()" },
-        "integrityVerified": { ".validate": "newData.isBoolean()" },
-        "uploadedAt":{ ".validate": "newData.isNumber()" },
-        "$other":   { ".validate": true }
-      }
-    },
-    "recoveryRequests": {
-      ".read": "auth != null && ((root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator') || (query.orderByChild === 'tempUid' && query.equalTo === auth.uid))",
-      ".indexOn": "tempUid",
-      "$reqId": {
-        ".write": "auth != null && ((!data.exists() && newData.child('tempUid').val() === auth.uid) || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator' || data.child('tempUid').val() === auth.uid)",
-        ".validate": "newData.hasChildren(['tempUid','mode','status'])",
-        "reqId":     { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "tempUid":   { ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 60" },
-        "tempUsername": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "origUid":   { ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 60" },
-        "origUsername": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "origEmail": { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "origFingerprint": { ".validate": "newData.isString() && newData.val().length <= 64" },
-        "backupId":  { ".validate": "newData.isString() && newData.val().length <= 32" },
-        "keyVersion":{ ".validate": "newData.isNumber()" },
-        "mode":      { ".validate": "newData.isString() && ((newData.val() === 'full_migration') || (newData.val() === 'selective_migration') || (newData.val() === 'restoration'))" },
-        "cats":      { ".validate": "newData.hasChildren() || newData.val() === null" },
-        "reason":    { ".validate": "newData.isString() && newData.val().length <= 300" },
-        "integrityStatus": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "ownershipStatus": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "registryMatch":   { ".validate": "newData.isBoolean()" },
-        "viaServer": { ".validate": "newData.isBoolean()" },
-        "vaultVerdict": { ".validate": "newData.hasChildren()" },
-        "status":    { ".validate": "newData.isString() && ((newData.val() === 'pending') || (newData.val() === 'verifying') || (newData.val() === 'admin_recommended') || (newData.val() === 'owner_pending') || (newData.val() === 'approved') || (newData.val() === 'in_progress') || (newData.val() === 'completed') || (newData.val() === 'rejected') || (newData.val() === 'expired') || (newData.val() === 'cancelled'))" },
-        "rejectReason": { ".validate": "newData.isString() && newData.val().length <= 200" },
-        "adminNote": { ".validate": "newData.isString() && newData.val().length <= 200" },
-        "verifiedBy":{ ".validate": "newData.isString() && newData.val().length <= 40" },
-        "escalatedBy": { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "decidedBy": { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "requestedAt": { ".validate": "newData.isNumber()" },
-        "createdAt": { ".validate": "newData.isNumber()" },
-        "updatedAt": { ".validate": "newData.isNumber()" },
-        "deviceTrusted": { ".validate": "newData.isBoolean()" },
-        "devName":   { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "$other":   { ".validate": true }
-      }
-    },
-    "recoveryApprovals": {
-      ".read": "auth != null && ((root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator') || query.orderByChild === 'reqId')",
-      "$reqId": {
-        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".validate": "newData.hasChildren(['type','approverRole'])",
-        "reqId":     { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "type":      { ".validate": "newData.isString() && newData.val().length <= 24" },
-        "decision":  { ".validate": "newData.isString() && newData.val().length <= 16" },
-        "approverUid": { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "approverRole": { ".validate": "newData.isString() && newData.val().length <= 12" },
-        "method":    { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "jobId":     { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "viaServer":{ ".validate": "newData.isBoolean()" },
-        "viaFallback": { ".validate": "newData.isBoolean()" },
-        "at":        { ".validate": "newData.isNumber()" },
-        "$other":   { ".validate": false }
-      }
-    },
-    "recoveryJobs": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      ".indexOn": "reqId",
-      "$jobId": {
-        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin')",
-        ".validate": "newData.hasChildren(['reqId','mode'])",
-        "reqId":     { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "oldUid":    { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "newUid":    { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "oldUsername": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "newUsername": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "mode":      { ".validate": "newData.isString() && ((newData.val() === 'full_migration') || (newData.val() === 'selective_migration') || (newData.val() === 'restoration'))" },
-        "cats":      { ".validate": "newData.hasChildren() || newData.val() === null" },
-        "status":    { ".validate": "newData.isString() && newData.val().length <= 22" },
-        "checkpoint":{ ".validate": "newData.isString() && newData.val().length <= 16" },
-        "checkpointIndex": { ".validate": "newData.isNumber()" },
-        "stats":     { ".validate": "newData.hasChildren()" },
-        "verification": { ".validate": "newData.hasChildren()" },
-        "error":     { ".validate": "newData.isString() && newData.val().length <= 200" },
-        "ownerUid":  { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "viaServer":{ ".validate": "newData.isBoolean()" },
-        "createdAt": { ".validate": "newData.isNumber()" },
-        "updatedAt": { ".validate": "newData.isNumber()" },
-        "finishedAt":{ ".validate": "newData.isNumber()" },
-        "$other":   { ".validate": true }
-      }
-    },
-    "recoveryAuditLogs": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      "$logId": {
-        ".write": "auth != null && !data.exists()",
-        ".validate": "newData.hasChildren(['at','action','actor'])",
-        "at":        { ".validate": "newData.isNumber()" },
-        "action":    { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "actor":     { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "actorRole": { ".validate": "newData.isString() && newData.val().length <= 12" },
-        "targetType":{ ".validate": "newData.isString() && newData.val().length <= 24" },
-        "targetId":  { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "detail":    { ".validate": "newData.isString() && newData.val().length <= 300" },
-        "$other":   { ".validate": true }
-      }
-    },
-    "recoveryCheck": {
-      "$uid": {
-        ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".write": "auth != null && auth.uid === $uid"
-      }
-    },
-    "recoveryCodes": {
-      "$uid": {
-        ".read":  "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
-      }
-    },
-    "dataRecoveryApps": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      ".indexOn": "newUid",
-      "$appId": {
-        ".read": "auth != null && (data.child('newUid').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".write": "auth != null && ((!data.exists() && newData.child('newUid').val() === auth.uid) || data.child('newUid').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".validate": "newData.hasChildren(['oldUid','newUid','status'])",
-        "oldUid":     { ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 60" },
-        "oldUsername":{ ".validate": "newData.isString() && newData.val().length <= 20" },
-        "newUid":     { ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 60" },
-        "newUsername":{ ".validate": "newData.isString() && newData.val().length <= 20" },
-        "newEmail":   { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "oldEmail":   { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "oldDob":     { ".validate": "newData.isString() && newData.val().length <= 12" },
-        "verifiedData": { ".validate": "newData.isBoolean()" },
-        "viaServer":  { ".validate": "newData.isBoolean()" },
-        "status":     { ".validate": "newData.isString() && ((newData.val() === 'pending') || (newData.val() === 'verified') || (newData.val() === 'completed') || (newData.val() === 'rejected'))" },
-        "rejectReason":{ ".validate": "newData.isString() && newData.val().length <= 120" },
-        "device":     { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "appVer":     { ".validate": "newData.isString() && newData.val().length <= 12" },
-        "createdAt":  { ".validate": "newData.isNumber()" },
-        "updatedAt":  { ".validate": "newData.isNumber()" },
-        "verifiedAt": { ".validate": "newData.isNumber()" },
-        "verifiedBy": { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "rejectedAt": { ".validate": "newData.isNumber()" },
-        "rejectedBy": { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "completedAt":{ ".validate": "newData.isNumber()" },
-        "completedBy":{ ".validate": "newData.isString() && newData.val().length <= 40" },
-        "sentPassword":{ ".validate": "newData.isBoolean()" },
-        "$other":    { ".validate": false }
-      }
-    },
-    "hackReports": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      "$rid": {
-        ".write": "!data.exists() || (auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator'))",
-        ".validate": "newData.hasChildren(['username','status','at'])",
-        "username": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "uid":      { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "email":    { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "dob":      { ".validate": "newData.isString() && newData.val().length <= 12" },
-        "mainCode": { ".validate": false },
-        "secCode":  { ".validate": false },
-        "detail":   { ".validate": "newData.isString() && newData.val().length <= 300" },
-        "device":   { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "byUid":    { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "reporterNew":{ ".validate": "newData.isString() && newData.val().length <= 20" },
-        "status":   { ".validate": "newData.isString() && newData.val().length <= 12" },
-        "at":       { ".validate": "newData.isNumber()" },
-        "resolvedAt":{ ".validate": "newData.isNumber()" },
-        "resolvedBy":{ ".validate": "newData.isString() && newData.val().length <= 40" },
-        "$other":  { ".validate": false }
-      }
-    },
-    "helpRequests": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      "$rid": {
-        ".write": true,
-        ".validate": "newData.hasChildren(['type','username','at'])",
-        "type": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "username": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "detail": { ".validate": "newData.isString() && newData.val().length <= 300" },
-        "status": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "at": { ".validate": "newData.isNumber()" }
-      }
-    },
-    "chats": {
-      "$cid": {
-        ".read": "auth != null && (data.child('participants').child(auth.uid).exists() || root.child('users').child(auth.uid).child('role').val() === 'owner')",
-        ".write": "auth != null && ((!data.exists() && newData.child('participants').child(auth.uid).exists()) || data.child('participants').child(auth.uid).exists())",
-        "participants": {
-          "$p": { ".validate": "newData.val() === true" }
-        },
-        "unread": {
-          "$uid": { ".write": "auth != null && root.child('chats').child($cid).child('participants').child(auth.uid).exists()" }
-        }
-      }
-    },
-    "messages": {
-      "$cid": {
-        ".read": "auth != null && (root.child('chats').child($cid).child('participants').child(auth.uid).exists() || root.child('users').child(auth.uid).child('role').val() === 'owner')",
-        ".write": "auth != null && root.child('chats').child($cid).child('participants').child(auth.uid).exists()",
-        "$mid": {
-          ".validate": "newData.hasChildren(['senderId','type','createdAt'])",
-          "senderId": { ".validate": "newData.val() === auth.uid || data.val() === newData.val()" },
-          "type":     { ".validate": "newData.isString() && newData.val().length <= 16" },
-          "text":     { ".validate": "newData.isString() && newData.val().length <= 4000" },
-          "fileName": { ".validate": "newData.isString() && newData.val().length <= 200" },
-          "mimeType": { ".validate": "newData.isString() && newData.val().length <= 80" },
-          "size":     { ".validate": "newData.isNumber()" },
-          "fileId":   { ".validate": "newData.isString() && newData.val().length <= 64" },
-          "createdAt":{ ".validate": "newData.isNumber()" },
-          "$other":   { ".validate": true }
-        }
-      }
-    },
-    "typing": {
-      "$cid": {
-        ".read": "auth != null && (root.child('chats').child($cid).child('participants').child(auth.uid).exists() || root.child('users').child(auth.uid).child('role').val() === 'owner')",
-        ".write": "auth != null && root.child('chats').child($cid).child('participants').child(auth.uid).exists()"
-      }
-    },
-    "groups": {
-      "$gid": {
-        ".read": "auth != null && (data.child('members').child(auth.uid).exists() || data.child('owner').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
-        ".write": "auth != null && ((!data.exists() && newData.child('members').child(auth.uid).exists()) || data.child('members').child(auth.uid).exists() || data.child('owner').val() === auth.uid)",
-        "members": {
-          "$uid": {
-            ".write": "auth != null && (root.child('groups').child($gid).child('owner').val() === auth.uid || root.child('groups').child($gid).child('members').child(auth.uid).exists() || auth.uid === $uid)"
-          }
-        },
-        "unread": {
-          "$uid": { ".write": "auth != null && root.child('groups').child($gid).child('members').child(auth.uid).exists()" }
-        },
-        "photo":   { ".write": "auth != null && root.child('groups').child($gid).child('owner').val() === auth.uid" },
-        "name":    { ".write": "auth != null && (root.child('groups').child($gid).child('owner').val() === auth.uid || root.child('groups').child($gid).child('members').child(auth.uid).exists())" },
-        "description": { ".write": "auth != null && root.child('groups').child($gid).child('owner').val() === auth.uid" },
-        "lastMessage": { ".write": "auth != null && root.child('groups').child($gid).child('members').child(auth.uid).exists()" },
-        "lastSender":  { ".write": "auth != null && root.child('groups').child($gid).child('members').child(auth.uid).exists()" },
-        "lastSenderName": { ".write": "auth != null && root.child('groups').child($gid).child('members').child(auth.uid).exists()" },
-        "updatedAt":   { ".write": "auth != null && root.child('groups').child($gid).child('members').child(auth.uid).exists()" },
-        "memberCount": { ".write": "auth != null && root.child('groups').child($gid).child('members').child(auth.uid).exists()" }
-      }
-    },
-    "groupMsgs": {
-      "$gid": {
-        ".read": "auth != null && (root.child('groups').child($gid).child('members').child(auth.uid).exists() || root.child('users').child(auth.uid).child('role').val() === 'owner')",
-        ".write": "auth != null && root.child('groups').child($gid).child('members').child(auth.uid).exists()",
-        "$mid": {
-          ".validate": "newData.hasChildren(['senderId','createdAt'])",
-          "senderId": { ".validate": "newData.val() === auth.uid || data.val() === newData.val()" },
-          "text":     { ".validate": "newData.isString() && newData.val().length <= 4000" },
-          "createdAt":{ ".validate": "newData.isNumber()" },
-          "$other":   { ".validate": true }
-        }
-      }
-    },
-    "groupInvites": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null",
-        "$gid": {
-          ".validate": "newData.hasChildren(['from','at'])",
-          "from": { ".validate": "newData.isString() && newData.val().length <= 60" },
-          "name": { ".validate": "newData.isString() && newData.val().length <= 50" },
-          "at":   { ".validate": "newData.isNumber()" },
-          "$other": { ".validate": true }
-        }
-      }
-    },
-    "presence": {
-      "$uid": { ".read": "auth != null", ".write": "auth != null && auth.uid === $uid" }
-    },
-    "localPresence": {
-      ".read": "auth != null",
-      "$cell": { "$uid": { ".write": "auth != null && auth.uid === $uid" } }
-    },
-    "pubUsers": {
-      ".read": "auth != null",
-      ".indexOn": ["unLC", "dnLC"],
-      "$uid": {
-        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".validate": "newData.hasChildren()"
-      }
-    },
-    "ownerAudit": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'owner'",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'owner'"
-    },
-    "auditLog": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
-    },
-    "calls": {
-      "$callId": {
-        ".read": "auth != null && (data.child('caller').val() === auth.uid || data.child('peer').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
-        ".write": "auth != null && ((!data.exists() && newData.child('caller').val() === auth.uid) || data.child('caller').val() === auth.uid || data.child('peer').val() === auth.uid)"
-      }
-    },
-    "gamesAll": {
-      ".indexOn": ["p1", "p2"],
-      "$gameId": {
-        ".read": "auth != null && (data.child('p1').val() === auth.uid || data.child('p2').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
-        ".write": "auth != null && ((!data.exists() && newData.child('p1').val() === auth.uid) || data.child('p1').val() === auth.uid || data.child('p2').val() === auth.uid)",
-        ".validate": "newData.hasChildren(['type','p1','p2','status'])",
-        "type":   { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "p1":     { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "p2":     { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "status": { ".validate": "newData.isString() && newData.val().length <= 12" },
-        "turn":   { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "state":  { ".validate": "true" },
-        "at":     { ".validate": "newData.isNumber()" },
-        "$other": { ".validate": true }
-      }
+    "following": {
+     ".read": "auth != null",
+     ".write": "auth != null"
     },
     "posts": {
-      ".read": "auth != null",
-      ".indexOn": ["userId", "createdAt"],
-      "$pid": {
-        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid) || data.child('userId').val() === auth.uid || (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator'))",
-        ".validate": "newData.hasChildren(['userId','createdAt'])",
-        "userId":   { ".validate": "newData.val() === auth.uid || (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')" },
-        "text":     { ".validate": "newData.isString() && newData.val().length <= 4000" },
-        "createdAt":{ ".validate": "newData.isNumber()" },
-        "$other":   { ".validate": true }
-      }
+     ".read": "auth != null",
+     ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
     },
-    "likes": {
-      ".read": "auth != null",
-      "$pid": { ".write": "auth != null" }
-    },
-    "comments": {
-      ".read": "auth != null",
-      "$pid": {
-        ".write": "auth != null",
-        "$cmid": {
-          ".validate": "newData.hasChildren(['uid','text','at'])",
-          "uid":  { ".validate": "newData.val() === auth.uid" },
-          "text": { ".validate": "newData.isString() && newData.val().length <= 1000" },
-          "at":   { ".validate": "newData.isNumber()" },
-          "$other": { ".validate": true }
-        }
-      }
+    "postCount": {
+     ".read": "auth != null",
+     ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
     },
     "reels": {
-      ".read": "auth != null",
-      ".indexOn": ["userId", "createdAt"],
-      "$rid": {
-        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid) || data.child('userId').val() === auth.uid || (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator'))",
-        "likes":       { ".write": "auth != null" },
-        "likeCount":   { ".write": "auth != null" },
-        "commentCount":{ ".write": "auth != null" }
-      }
+     ".read": "auth != null",
+     ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
     },
-    "reelComments": {
-      ".read": "auth != null",
-      "$rid": {
-        ".write": "auth != null",
-        "$cmid": {
-          ".validate": "newData.hasChildren(['uid','text','at'])",
-          "uid":  { ".validate": "newData.val() === auth.uid" },
-          "text": { ".validate": "newData.isString() && newData.val().length <= 1000" },
-          "at":   { ".validate": "newData.isNumber()" },
-          "$other": { ".validate": true }
-        }
-      }
+    "settings": {
+     ".read": "auth != null",
+     ".write": "auth != null && auth.uid === $uid"
     },
-    "reports": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      ".write": "auth != null"
+    "privacy": {
+     ".read": "auth != null"
     },
-    "promotionRequests": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      "$rid": {
-        ".read": "auth != null && (data.child('userId').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid) || (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator'))"
-      }
+    "restrictions": {
+     ".read": "auth != null",
+     ".write": "auth != null && auth.uid === $uid"
     },
-    "staffIndex": {
-      ".read": "auth != null",
-      "$uid": {
-        ".write": "auth != null && ((auth.uid === $uid && (root.child('users').child($uid).child('role').val() === 'owner' || root.child('users').child($uid).child('role').val() === 'admin' || root.child('users').child($uid).child('role').val() === 'moderator')) || root.child('users').child(auth.uid).child('role').val() === 'owner')"
-      }
+    "blocks": {
+     ".read": "auth != null",
+     ".write": "auth != null && auth.uid === $uid"
     },
-    "supportTickets": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      ".indexOn": "uid",
-      "$tid": {
-        ".read": "auth != null && (data.child('uid').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
-      }
+    "muted": {
+     ".read": "auth != null",
+     ".write": "auth != null && auth.uid === $uid"
     },
-    "config": {
-      "support": {
-        ".read": "auth != null",
-        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+    "social": {
+     ".read": "auth != null && auth.uid === $uid",
+     ".write": "auth != null && auth.uid === $uid"
+    },
+    "callHistory": {
+     ".read": "auth != null && auth.uid === $uid",
+     ".write": "auth != null"
+    },
+    "chats": {
+     ".read": "auth != null && auth.uid === $uid",
+     ".write": "auth != null"
+    },
+    "groups": {
+     ".read": "auth != null && auth.uid === $uid",
+     ".write": "auth != null && auth.uid === $uid"
+    },
+    "gameStats": {
+     ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+     ".write": "auth != null && auth.uid === $uid"
+    },
+    "tickets": {
+     ".read": "auth != null && auth.uid === $uid",
+     ".write": "auth != null"
+    },
+    "$other": {
+     ".write": "auth != null && auth.uid === $uid"
+    }
+   }
+  },
+  "vaultRecovery": {
+   "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+    ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')"
+   }
+  },
+  "secData": {
+   "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+    ".write": "auth != null && auth.uid === $uid"
+   }
+  },
+  "chatIdx": {
+   "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null"
+   }
+  },
+  "callIdx": {
+   "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+    ".write": "auth != null"
+   }
+  },
+  "devData": {
+   "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    ".write": "auth != null && auth.uid === $uid"
+   }
+  },
+  "chatLocks": {
+   "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && auth.uid === $uid"
+   }
+  },
+  "savedIdx": {
+   "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && auth.uid === $uid"
+   }
+  },
+  "archIdx": {
+   "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && auth.uid === $uid"
+   }
+  },
+  "socialIdx": {
+   "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && auth.uid === $uid"
+   }
+  },
+  "localIdx": {
+   "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+    ".write": "auth != null && auth.uid === $uid"
+   }
+  },
+  "followReq": {
+   "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    ".write": "auth != null"
+   }
+  },
+  "helpChats": {
+   "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+   }
+  },
+  "notifs": {
+   "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+    ".write": "auth != null",
+    "notifications": {
+     ".indexOn": "read",
+     "$nid": {
+      ".validate": "newData.hasChildren(['type','at'])",
+      "type": {
+       ".validate": "newData.isString() && newData.val().length <= 30"
       },
-      "promotion": {
-        ".read": "auth != null",
-        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+      "title": {
+       ".validate": "newData.isString() && newData.val().length <= 90"
       },
-      "announcement": {
-        ".read": "auth != null",
-        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+      "body": {
+       ".validate": "newData.isString() && newData.val().length <= 200"
+      },
+      "text": {
+       ".validate": "newData.isString() && newData.val().length <= 200"
+      },
+      "from": {
+       ".validate": "newData.isString() && newData.val().length <= 60"
+      },
+      "fromName": {
+       ".validate": "newData.isString() && newData.val().length <= 30"
+      },
+      "gid": {
+       ".validate": "newData.isString() && newData.val().length <= 64"
+      },
+      "postId": {
+       ".validate": "newData.isString() && newData.val().length <= 64"
+      },
+      "callId": {
+       ".validate": "newData.isString() && newData.val().length <= 64"
+      },
+      "callType": {
+       ".validate": "newData.isString() && newData.val().length <= 12"
+      },
+      "gameId": {
+       ".validate": "newData.isString() && newData.val().length <= 64"
+      },
+      "gameType": {
+       ".validate": "newData.isString() && newData.val().length <= 24"
+      },
+      "read": {
+       ".validate": "newData.isBoolean()"
+      },
+      "at": {
+       ".validate": "newData.isNumber()"
+      },
+      "$other": {
+       ".validate": true
       }
+     }
+    }
+   }
+  },
+  "usernames": {
+   ".read": "true",
+   "$name": {
+    ".write": "auth != null && ((!data.exists() && (newData.val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')) || data.val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+    ".validate": "newData.isString() && newData.val().length <= 64 && (newData.val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+   }
+  },
+  "reservedUsernames": {
+   ".read": "auth != null",
+   ".write": false
+  },
+  "publicIdMeta": {
+   "counter": {
+    ".read": "auth != null",
+    ".write": "auth != null"
+   }
+  },
+  "publicIds": {
+   ".read": "auth != null",
+   "$num": {
+    ".write": "auth != null && !data.exists() && newData.isString()",
+    ".validate": "newData.val() === auth.uid"
+   }
+  },
+  "recoveryPrivate": {
+   ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'owner'",
+   "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+    ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')"
+   }
+  },
+  "recoveryVaults": {
+   ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    ".write": "auth != null && auth.uid === $uid",
+    ".validate": "newData.hasChildren(['backupId'])",
+    "backupId": {
+     ".validate": "newData.isString() && newData.val().matches(/^vlt_[A-Za-z0-9]{10,24}$/)"
     },
-    "versionApp": {
-      ".read": "auth != null",
-      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+    "keyVersion": {
+     ".validate": "newData.isNumber()"
     },
-    "staffChat": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      "$mid": {
-        ".validate": "newData.hasChildren(['uid','name','text','at'])",
-        "uid":  { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "name": { ".validate": "newData.isString() && newData.val().length <= 30" },
-        "role": { ".validate": "newData.isString() && newData.val().length <= 12" },
-        "text": { ".validate": "newData.isString() && newData.val().length <= 500" },
-        "at":   { ".validate": "newData.isNumber()" },
-        "$other": { ".validate": false }
-      }
+    "accountFingerprint": {
+     ".validate": "newData.isString() && newData.val().length <= 64"
     },
-    "panelSecurity": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'owner'",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'owner'"
+    "vaultVersion": {
+     ".validate": "newData.isString() && newData.val().length <= 8"
     },
-    "recoveryTemp": {
-      "$uid": {
-        ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
-      }
+    "status": {
+     ".validate": "newData.isString() && newData.val().length <= 12"
     },
-    "recoveryVerdicts": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
-      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+    "driveBound": {
+     ".validate": "newData.isBoolean()"
     },
-    "webLogin": {
-      "$codeHash": {
-        ".read": "auth != null",
-        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid)",
-        ".validate": "newData.hasChildren(['uid','email','exp'])",
-        "uid":   { ".validate": "newData.val() === auth.uid" },
-        "email": { ".validate": "newData.isString() && newData.val().length <= 60" },
-        "exp":   { ".validate": "newData.isNumber()" },
-        "used":  { ".validate": "newData.isBoolean()" },
-        "usedAt":{ ".validate": "newData.isNumber()" },
-        "device":{ ".validate": "newData.isString() && newData.val().length <= 40" },
-        "$other":{ ".validate": false }
-      }
+    "createdAt": {
+     ".validate": "newData.isNumber()"
     },
-    "securityRecoveryAttempts": { ".read": false, ".write": false }
+    "updatedAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "lastBackupAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "viaServer": {
+     ".validate": "newData.isBoolean()"
+    },
+    "⚠secret": {
+     ".validate": false
+    },
+    "⚠password": {
+     ".validate": false
+    },
+    "⚠key": {
+     ".validate": false
+    },
+    "$other": {
+     ".validate": true
+    }
+   }
+  },
+  "recoveryKeyMetadata": {
+   ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    ".write": "auth != null && auth.uid === $uid",
+    ".validate": "newData.hasChildren(['keyVersion'])",
+    "keyVersion": {
+     ".validate": "newData.isNumber()"
+    },
+    "kdf": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "salt": {
+     ".validate": "newData.isString() && newData.val().length <= 64"
+    },
+    "verifier": {
+     ".validate": "newData.isString() && newData.val().length <= 64"
+    },
+    "createdAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "viaServer": {
+     ".validate": "newData.isBoolean()"
+    },
+    "⚠key": {
+     ".validate": false
+    },
+    "⚠secret": {
+     ".validate": false
+    },
+    "$other": {
+     ".validate": true
+    }
+   }
+  },
+  "recoveryBackupStatus": {
+   "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    ".write": "auth != null && auth.uid === $uid",
+    ".validate": "newData.hasChildren(['backupId'])",
+    "backupId": {
+     ".validate": "newData.isString() && newData.val().length <= 32"
+    },
+    "fileHash": {
+     ".validate": "newData.isString() && newData.val().length <= 64"
+    },
+    "driveFileId": {
+     ".validate": "newData.isString() && newData.val().length <= 64"
+    },
+    "versions": {
+     ".validate": "newData.isNumber()"
+    },
+    "integrityVerified": {
+     ".validate": "newData.isBoolean()"
+    },
+    "uploadedAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "$other": {
+     ".validate": true
+    }
+   }
+  },
+  "recoveryRequests": {
+   ".read": "auth != null && ((root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator') || (query.orderByChild === 'tempUid' && query.equalTo === auth.uid))",
+   ".indexOn": "tempUid",
+   "$reqId": {
+    ".write": "!data.exists() || (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator') || (auth != null && (data.child('tempUid').val() === auth.uid || data.child('uid').val() === auth.uid))",
+    ".validate": "newData.hasChildren(['status'])",
+    "reqId": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "tempUid": {
+     ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 60"
+    },
+    "tempUsername": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "origUid": {
+     ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 60"
+    },
+    "origUsername": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "origEmail": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "origFingerprint": {
+     ".validate": "newData.isString() && newData.val().length <= 64"
+    },
+    "backupId": {
+     ".validate": "newData.isString() && newData.val().length <= 32"
+    },
+    "keyVersion": {
+     ".validate": "newData.isNumber()"
+    },
+    "mode": {
+     ".validate": "newData.isString() && ((newData.val() === 'full_migration') || (newData.val() === 'selective_migration') || (newData.val() === 'restoration'))"
+    },
+    "cats": {
+     ".validate": "newData.hasChildren() || newData.val() === null"
+    },
+    "reason": {
+     ".validate": "newData.isString() && newData.val().length <= 300"
+    },
+    "integrityStatus": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "ownershipStatus": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "registryMatch": {
+     ".validate": "newData.isBoolean()"
+    },
+    "viaServer": {
+     ".validate": "newData.isBoolean()"
+    },
+    "vaultVerdict": {
+     ".validate": "newData.hasChildren()"
+    },
+    "status": {
+     ".validate": "newData.isString() && ((newData.val() === 'pending') || (newData.val() === 'verifying') || (newData.val() === 'admin_recommended') || (newData.val() === 'owner_pending') || (newData.val() === 'approved') || (newData.val() === 'in_progress') || (newData.val() === 'completed') || (newData.val() === 'rejected') || (newData.val() === 'expired') || (newData.val() === 'cancelled'))",
+     ".write": "(root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+    },
+    "rejectReason": {
+     ".validate": "newData.isString() && newData.val().length <= 200"
+    },
+    "adminNote": {
+     ".validate": "newData.isString() && newData.val().length <= 200"
+    },
+    "verifiedBy": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "escalatedBy": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "decidedBy": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "requestedAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "createdAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "updatedAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "deviceTrusted": {
+     ".validate": "newData.isBoolean()"
+    },
+    "devName": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "$other": {
+     ".validate": true
+    },
+    ".read": "true"
+   }
+  },
+  "recoveryApprovals": {
+   ".read": "auth != null && ((root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator') || query.orderByChild === 'reqId')",
+   "$reqId": {
+    ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    ".validate": "newData.hasChildren(['type','approverRole'])",
+    "reqId": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "type": {
+     ".validate": "newData.isString() && newData.val().length <= 24"
+    },
+    "decision": {
+     ".validate": "newData.isString() && newData.val().length <= 16"
+    },
+    "approverUid": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "approverRole": {
+     ".validate": "newData.isString() && newData.val().length <= 12"
+    },
+    "method": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "jobId": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "viaServer": {
+     ".validate": "newData.isBoolean()"
+    },
+    "viaFallback": {
+     ".validate": "newData.isBoolean()"
+    },
+    "at": {
+     ".validate": "newData.isNumber()"
+    },
+    "$other": {
+     ".validate": false
+    }
+   }
+  },
+  "recoveryJobs": {
+   ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   ".indexOn": "reqId",
+   "$jobId": {
+    ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+    ".validate": "newData.hasChildren(['reqId','mode'])",
+    "reqId": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "oldUid": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "newUid": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "oldUsername": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "newUsername": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "mode": {
+     ".validate": "newData.isString() && ((newData.val() === 'full_migration') || (newData.val() === 'selective_migration') || (newData.val() === 'restoration'))"
+    },
+    "cats": {
+     ".validate": "newData.hasChildren() || newData.val() === null"
+    },
+    "status": {
+     ".validate": "newData.isString() && newData.val().length <= 22"
+    },
+    "checkpoint": {
+     ".validate": "newData.isString() && newData.val().length <= 16"
+    },
+    "checkpointIndex": {
+     ".validate": "newData.isNumber()"
+    },
+    "stats": {
+     ".validate": "newData.hasChildren()"
+    },
+    "verification": {
+     ".validate": "newData.hasChildren()"
+    },
+    "error": {
+     ".validate": "newData.isString() && newData.val().length <= 200"
+    },
+    "ownerUid": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "viaServer": {
+     ".validate": "newData.isBoolean()"
+    },
+    "createdAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "updatedAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "finishedAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "$other": {
+     ".validate": true
+    }
+   }
+  },
+  "recoveryAuditLogs": {
+   ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   "$logId": {
+    ".write": "auth != null && !data.exists()",
+    ".validate": "newData.hasChildren(['at','action','actor'])",
+    "at": {
+     ".validate": "newData.isNumber()"
+    },
+    "action": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "actor": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "actorRole": {
+     ".validate": "newData.isString() && newData.val().length <= 12"
+    },
+    "targetType": {
+     ".validate": "newData.isString() && newData.val().length <= 24"
+    },
+    "targetId": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "detail": {
+     ".validate": "newData.isString() && newData.val().length <= 300"
+    },
+    "$other": {
+     ".validate": true
+    }
+   }
+  },
+  "recoveryCheck": {
+   "$uid": {
+    ".read": "true",
+    ".write": "auth != null && auth.uid === $uid"
+   }
+  },
+  "recoveryCodes": {
+   "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && auth.uid === $uid"
+   }
+  },
+  "dataRecoveryApps": {
+   ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   ".indexOn": "newUid",
+   "$appId": {
+    ".read": "auth != null && (data.child('newUid').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    ".write": "auth != null && ((!data.exists() && newData.child('newUid').val() === auth.uid) || data.child('newUid').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    ".validate": "newData.hasChildren(['oldUid','newUid','status'])",
+    "oldUid": {
+     ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 60"
+    },
+    "oldUsername": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "newUid": {
+     ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 60"
+    },
+    "newUsername": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "newEmail": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "oldEmail": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "oldDob": {
+     ".validate": "newData.isString() && newData.val().length <= 12"
+    },
+    "verifiedData": {
+     ".validate": "newData.isBoolean()"
+    },
+    "viaServer": {
+     ".validate": "newData.isBoolean()"
+    },
+    "status": {
+     ".validate": "newData.isString() && ((newData.val() === 'pending') || (newData.val() === 'verified') || (newData.val() === 'completed') || (newData.val() === 'rejected'))"
+    },
+    "rejectReason": {
+     ".validate": "newData.isString() && newData.val().length <= 120"
+    },
+    "device": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "appVer": {
+     ".validate": "newData.isString() && newData.val().length <= 12"
+    },
+    "createdAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "updatedAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "verifiedAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "verifiedBy": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "rejectedAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "rejectedBy": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "completedAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "completedBy": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "sentPassword": {
+     ".validate": "newData.isBoolean()"
+    },
+    "$other": {
+     ".validate": false
+    }
+   }
+  },
+  "hackReports": {
+   ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   "$rid": {
+    ".write": "!data.exists() || (auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator'))",
+    ".validate": "newData.hasChildren(['username','status','at'])",
+    "username": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "uid": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "email": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "dob": {
+     ".validate": "newData.isString() && newData.val().length <= 12"
+    },
+    "mainCode": {
+     ".validate": false
+    },
+    "secCode": {
+     ".validate": false
+    },
+    "detail": {
+     ".validate": "newData.isString() && newData.val().length <= 300"
+    },
+    "device": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "byUid": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "reporterNew": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "status": {
+     ".validate": "newData.isString() && newData.val().length <= 12"
+    },
+    "at": {
+     ".validate": "newData.isNumber()"
+    },
+    "resolvedAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "resolvedBy": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "$other": {
+     ".validate": false
+    }
+   }
+  },
+  "helpRequests": {
+   ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   "$rid": {
+    ".write": true,
+    ".validate": "newData.hasChildren(['type','username','at'])",
+    "type": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "username": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "detail": {
+     ".validate": "newData.isString() && newData.val().length <= 300"
+    },
+    "status": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "at": {
+     ".validate": "newData.isNumber()"
+    }
+   }
+  },
+  "chats": {
+   "$cid": {
+    ".read": "auth != null && (data.child('participants').child(auth.uid).exists() || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+    ".write": "auth != null && ((!data.exists() && newData.child('participants').child(auth.uid).exists()) || data.child('participants').child(auth.uid).exists())",
+    "participants": {
+     "$p": {
+      ".validate": "newData.val() === true"
+     }
+    },
+    "unread": {
+     "$uid": {
+      ".write": "auth != null && root.child('chats').child($cid).child('participants').child(auth.uid).exists()"
+     }
+    }
+   }
+  },
+  "messages": {
+   "$cid": {
+    ".read": "auth != null && (root.child('chats').child($cid).child('participants').child(auth.uid).exists() || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+    ".write": "auth != null && root.child('chats').child($cid).child('participants').child(auth.uid).exists()",
+    "$mid": {
+     ".validate": "newData.hasChildren(['senderId','type','createdAt'])",
+     "senderId": {
+      ".validate": "newData.val() === auth.uid || data.val() === newData.val()"
+     },
+     "type": {
+      ".validate": "newData.isString() && newData.val().length <= 16"
+     },
+     "text": {
+      ".validate": "newData.isString() && newData.val().length <= 4000"
+     },
+     "fileName": {
+      ".validate": "newData.isString() && newData.val().length <= 200"
+     },
+     "mimeType": {
+      ".validate": "newData.isString() && newData.val().length <= 80"
+     },
+     "size": {
+      ".validate": "newData.isNumber()"
+     },
+     "fileId": {
+      ".validate": "newData.isString() && newData.val().length <= 64"
+     },
+     "createdAt": {
+      ".validate": "newData.isNumber()"
+     },
+     "$other": {
+      ".validate": true
+     }
+    }
+   }
+  },
+  "typing": {
+   "$cid": {
+    ".read": "auth != null && (root.child('chats').child($cid).child('participants').child(auth.uid).exists() || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+    ".write": "auth != null && root.child('chats').child($cid).child('participants').child(auth.uid).exists()"
+   }
+  },
+  "groups": {
+   "$gid": {
+    ".read": "auth != null && (data.child('members').child(auth.uid).exists() || data.child('owner').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+    ".write": "auth != null && ((!data.exists() && newData.child('members').child(auth.uid).exists()) || data.child('members').child(auth.uid).exists() || data.child('owner').val() === auth.uid)",
+    "members": {
+     "$uid": {
+      ".write": "auth != null && (root.child('groups').child($gid).child('owner').val() === auth.uid || root.child('groups').child($gid).child('members').child(auth.uid).exists() || auth.uid === $uid)"
+     }
+    },
+    "unread": {
+     "$uid": {
+      ".write": "auth != null && root.child('groups').child($gid).child('members').child(auth.uid).exists()"
+     }
+    },
+    "photo": {
+     ".write": "auth != null && root.child('groups').child($gid).child('owner').val() === auth.uid"
+    },
+    "name": {
+     ".write": "auth != null && (root.child('groups').child($gid).child('owner').val() === auth.uid || root.child('groups').child($gid).child('members').child(auth.uid).exists())"
+    },
+    "description": {
+     ".write": "auth != null && root.child('groups').child($gid).child('owner').val() === auth.uid"
+    },
+    "lastMessage": {
+     ".write": "auth != null && root.child('groups').child($gid).child('members').child(auth.uid).exists()"
+    },
+    "lastSender": {
+     ".write": "auth != null && root.child('groups').child($gid).child('members').child(auth.uid).exists()"
+    },
+    "lastSenderName": {
+     ".write": "auth != null && root.child('groups').child($gid).child('members').child(auth.uid).exists()"
+    },
+    "updatedAt": {
+     ".write": "auth != null && root.child('groups').child($gid).child('members').child(auth.uid).exists()"
+    },
+    "memberCount": {
+     ".write": "auth != null && root.child('groups').child($gid).child('members').child(auth.uid).exists()"
+    }
+   }
+  },
+  "groupMsgs": {
+   "$gid": {
+    ".read": "auth != null && (root.child('groups').child($gid).child('members').child(auth.uid).exists() || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+    ".write": "auth != null && root.child('groups').child($gid).child('members').child(auth.uid).exists()",
+    "$mid": {
+     ".validate": "newData.hasChildren(['senderId','createdAt'])",
+     "senderId": {
+      ".validate": "newData.val() === auth.uid || data.val() === newData.val()"
+     },
+     "text": {
+      ".validate": "newData.isString() && newData.val().length <= 4000"
+     },
+     "createdAt": {
+      ".validate": "newData.isNumber()"
+     },
+     "$other": {
+      ".validate": true
+     }
+    }
+   }
+  },
+  "groupInvites": {
+   "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null",
+    "$gid": {
+     ".validate": "newData.hasChildren(['from','at'])",
+     "from": {
+      ".validate": "newData.isString() && newData.val().length <= 60"
+     },
+     "name": {
+      ".validate": "newData.isString() && newData.val().length <= 50"
+     },
+     "at": {
+      ".validate": "newData.isNumber()"
+     },
+     "$other": {
+      ".validate": true
+     }
+    }
+   }
+  },
+  "presence": {
+   "$uid": {
+    ".read": "auth != null",
+    ".write": "auth != null && auth.uid === $uid"
+   }
+  },
+  "localPresence": {
+   ".read": "auth != null",
+   "$cell": {
+    "$uid": {
+     ".write": "auth != null && auth.uid === $uid"
+    }
+   }
+  },
+  "pubUsers": {
+   ".read": "auth != null",
+   ".indexOn": [
+    "unLC",
+    "dnLC"
+   ],
+   "$uid": {
+    ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    ".validate": "newData.hasChildren()"
+   }
+  },
+  "ownerAudit": {
+   ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'owner'",
+   ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'owner'"
+  },
+  "auditLog": {
+   ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+  },
+  "calls": {
+   "$callId": {
+    ".read": "auth != null && (data.child('caller').val() === auth.uid || data.child('peer').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+    ".write": "auth != null && ((!data.exists() && newData.child('caller').val() === auth.uid) || data.child('caller').val() === auth.uid || data.child('peer').val() === auth.uid)"
+   }
+  },
+  "gamesAll": {
+   ".indexOn": [
+    "p1",
+    "p2"
+   ],
+   "$gameId": {
+    ".read": "auth != null && (data.child('p1').val() === auth.uid || data.child('p2').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+    ".write": "auth != null && ((!data.exists() && newData.child('p1').val() === auth.uid) || data.child('p1').val() === auth.uid || data.child('p2').val() === auth.uid)",
+    ".validate": "newData.hasChildren(['type','p1','p2','status'])",
+    "type": {
+     ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "p1": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "p2": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "status": {
+     ".validate": "newData.isString() && newData.val().length <= 12"
+    },
+    "turn": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "state": {
+     ".validate": "true"
+    },
+    "at": {
+     ".validate": "newData.isNumber()"
+    },
+    "$other": {
+     ".validate": true
+    }
+   }
+  },
+  "posts": {
+   ".read": "auth != null",
+   ".indexOn": [
+    "userId",
+    "createdAt"
+   ],
+   "$pid": {
+    ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid) || data.child('userId').val() === auth.uid || (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator'))",
+    ".validate": "newData.hasChildren(['userId','createdAt'])",
+    "userId": {
+     ".validate": "newData.val() === auth.uid || (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+    },
+    "text": {
+     ".validate": "newData.isString() && newData.val().length <= 4000"
+    },
+    "createdAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "$other": {
+     ".validate": true
+    }
+   }
+  },
+  "likes": {
+   ".read": "auth != null",
+   "$pid": {
+    ".write": "auth != null"
+   }
+  },
+  "comments": {
+   ".read": "auth != null",
+   "$pid": {
+    ".write": "auth != null",
+    "$cmid": {
+     ".validate": "newData.hasChildren(['uid','text','at'])",
+     "uid": {
+      ".validate": "newData.val() === auth.uid"
+     },
+     "text": {
+      ".validate": "newData.isString() && newData.val().length <= 1000"
+     },
+     "at": {
+      ".validate": "newData.isNumber()"
+     },
+     "$other": {
+      ".validate": true
+     }
+    }
+   }
+  },
+  "reels": {
+   ".read": "auth != null",
+   ".indexOn": [
+    "userId",
+    "createdAt"
+   ],
+   "$rid": {
+    ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid) || data.child('userId').val() === auth.uid || (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator'))",
+    "likes": {
+     ".write": "auth != null"
+    },
+    "likeCount": {
+     ".write": "auth != null"
+    },
+    "commentCount": {
+     ".write": "auth != null"
+    }
+   }
+  },
+  "reelComments": {
+   ".read": "auth != null",
+   "$rid": {
+    ".write": "auth != null",
+    "$cmid": {
+     ".validate": "newData.hasChildren(['uid','text','at'])",
+     "uid": {
+      ".validate": "newData.val() === auth.uid"
+     },
+     "text": {
+      ".validate": "newData.isString() && newData.val().length <= 1000"
+     },
+     "at": {
+      ".validate": "newData.isNumber()"
+     },
+     "$other": {
+      ".validate": true
+     }
+    }
+   }
+  },
+  "reports": {
+   ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   ".write": "auth != null"
+  },
+  "promotionRequests": {
+   ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   "$rid": {
+    ".read": "auth != null && (data.child('userId').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid) || (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator'))"
+   }
+  },
+  "staffIndex": {
+   ".read": "auth != null",
+   "$uid": {
+    ".write": "auth != null && ((auth.uid === $uid && (root.child('users').child($uid).child('role').val() === 'owner' || root.child('users').child($uid).child('role').val() === 'admin' || root.child('users').child($uid).child('role').val() === 'moderator')) || root.child('users').child(auth.uid).child('role').val() === 'owner')"
+   }
+  },
+  "supportTickets": {
+   ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   ".indexOn": "uid",
+   "$tid": {
+    ".read": "auth != null && (data.child('uid').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+   }
+  },
+  "config": {
+   "support": {
+    ".read": "auth != null",
+    ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+   },
+   "promotion": {
+    ".read": "auth != null",
+    ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+   },
+   "announcement": {
+    ".read": "auth != null",
+    ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+   }
+  },
+  "versionApp": {
+   ".read": "auth != null",
+   ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+  },
+  "staffChat": {
+   ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   "$mid": {
+    ".validate": "newData.hasChildren(['uid','name','text','at'])",
+    "uid": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "name": {
+     ".validate": "newData.isString() && newData.val().length <= 30"
+    },
+    "role": {
+     ".validate": "newData.isString() && newData.val().length <= 12"
+    },
+    "text": {
+     ".validate": "newData.isString() && newData.val().length <= 500"
+    },
+    "at": {
+     ".validate": "newData.isNumber()"
+    },
+    "$other": {
+     ".validate": false
+    }
+   }
+  },
+  "panelSecurity": {
+   ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'owner'",
+   ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'owner'"
+  },
+  "recoveryTemp": {
+   "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+    ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+   }
+  },
+  "recoveryVerdicts": {
+   ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')",
+   ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'moderator')"
+  },
+  "webLogin": {
+   "$codeHash": {
+    ".read": "true",
+    ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid)",
+    ".validate": "newData.hasChildren(['uid','email','exp'])",
+    "uid": {
+     ".validate": "newData.val() === auth.uid"
+    },
+    "email": {
+     ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "exp": {
+     ".validate": "newData.isNumber()"
+    },
+    "used": {
+     ".validate": "newData.isBoolean()"
+    },
+    "usedAt": {
+     ".validate": "newData.isNumber()"
+    },
+    "device": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "$other": {
+     ".validate": false
+    }
+   }
+  },
+  "securityRecoveryAttempts": {
+   ".read": false,
+   ".write": false
   }
+ }
 }

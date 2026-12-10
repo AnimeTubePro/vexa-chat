@@ -2,7 +2,7 @@
 Naya version upload karte waqt YE AUR Ver.CURRENT DONO badlo (same number rakho) */
 (function(){
 try{
- var V6VER='7.3.4';
+ var V6VER='7.3.6';
  var seen=localStorage.getItem('vexaVer');
  if(seen&&seen!==V6VER){
   localStorage.setItem('vexaVer',V6VER);
@@ -44,7 +44,7 @@ const ATP_LINKS=[
 
 /* ═══════════ APP VERSION SYSTEM v6 — Firebase-driven APK link ═══════════ */
 const Ver={
- CURRENT:'7.3.4', /* <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> APK BUILD KARTE WAQT YE NUMBER BADLO <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> */
+ CURRENT:'7.3.6', /* <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> APK BUILD KARTE WAQT YE NUMBER BADLO <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> */
  get:function(){return this.CURRENT},
  cmp:function(a,b){
  var pa=String(a||'').split('.').map(function(x){return parseInt(x,10)||0});
@@ -2197,8 +2197,11 @@ const Auth={
  if(!tc)return fail('Accept T&C');
  var btn=V.g('suBtn');btn.disabled=true;btn.textContent='Creating...';
  try{
- var uS=await db.ref('usernames/'+u).get();
- if(uS.exists())throw{code:'uname'};
+ /* v7.3.6 SIGNUP BULLETPROOF (in-app signup bhi — v7.3.5 sirf auth-pages me tha):
+ PRE-AUTH read fail → SKIP check, account creation kabhi block na ho */
+ var uS=null;
+ try{uS=await db.ref('usernames/'+u).get()}catch(_ue){uS=null}
+ if(uS&&uS.exists())throw{code:'uname'};
  var cred=await auth.createUserWithEmailAndPassword(em,pw);
  var uid=cred.user.uid;
  var photo='';
@@ -2387,8 +2390,11 @@ const Rec={
  if(chk.val().dobHash!==dh)return this.err('Invalid recovery information.');
  this.dob=dd+'/'+mm+'/'+yy;
  var devId='dev_'+(await V.sha(V.dev()+navigator.userAgent)).slice(0,16);
- var devSnap=await db.ref('devData/'+this.uid+'/devices/'+devId).get();
- this.deviceTrusted=devSnap.exists();
+ /* v7.3.6 RECOVERY FIX: devData read PRE-AUTH denied ho sakta hai — fail-safe:
+ deviceTrusted=false (6h-rule path) par flow RUKNA NAHI chahiye */
+ var devSnap=null;
+ try{devSnap=await db.ref('devData/'+this.uid+'/devices/'+devId).get()}catch(_de){}
+ this.deviceTrusted=!!(devSnap&&devSnap.exists());
  V.g('rd1').classList.add('done');V.g('rl1').classList.add('done');V.g('rd2').classList.add('now');
  V.g('recS1').classList.add('hidden');V.g('recS2').classList.remove('hidden');
  if(!this.deviceTrusted)V.toast('warning','<svg><use href=#i-warn></use></svg> Device registered nahi — 6-hour rule. Pehle Help Center se "Device Lost" report karo.',7000);
@@ -2425,15 +2431,23 @@ const Rec={
  },
  requestEntry:async function(){
  var devName=V.dev(),trusted=this.deviceTrusted,uidLocal=this.uid;
- var reqId=db.ref('recoveryRequests/'+uidLocal).push().key;
- await db.ref('recoveryRequests/'+uidLocal+'/'+reqId).set({uid:uidLocal,devName:devName,deviceTrusted:trusted,status:'pending',createdAt:Date.now(),sixHourReported:trusted});
+ /* v7.3.6 RECOVERY FIX: FLAT structure (rules recoveryRequests/$rid se match) +
+ tempUid/mode fields (validate) — purana NESTED {uid}/{reqId} write hamesha
+ PERMISSION_DENIED tha. Write fail → clear error, silent hang nahi. */
+ var reqId=db.ref('recoveryRequests').push().key;
+ try{
+ await db.ref('recoveryRequests/'+reqId).set({uid:uidLocal,tempUid:uidLocal,mode:'device',devName:devName,deviceTrusted:trusted,status:'pending',createdAt:Date.now(),sixHourReported:trusted});
+ }catch(_re){
+ console.warn('recovery request fail:',_re);
+ V.mClose();this.err('Request save nahi hui — Firebase me NAYE rules Publish karo (RULES-SETUP.md), phir try karo');return;
+ }
  /* <svg><use href=#i-lock></use></svg>v3.1: users node-wide read REMOVE — staffIndex (public) se staff list */
  var staffSnap=await db.ref('staffIndex').get();
  if(staffSnap.exists()){
  staffSnap.forEach(function(uc){
  var r=(uc.val()||{}).role;
  if(r==='admin'||r==='moderator'||r==='owner'){
- db.ref('notifs/'+uc.key+'/notifications').push({type:'recovery_request',title:'<svg><use href=#i-key></use></svg> Recovery Entry Request',body:'Device: '+devName+' · Trusted: '+(trusted?'YES':'NO — 6h rule!'),read:false,at:Date.now()});
+ try{db.ref('notifs/'+uc.key+'/notifications').push({type:'recovery_request',title:'Recovery Entry Request',body:'Device: '+devName+' · Trusted: '+(trusted?'YES':'NO — 6h rule!'),read:false,at:Date.now()})}catch(_ne){}
  }
  });
  }
@@ -2442,10 +2456,10 @@ const Rec={
  +'<div class="snote mt8" style="text-align:left"><svg><use href=#i-copy></use></svg> Staff approve karega → <b>AUTO-LOGIN</b> + purana <b>password/email/DOB wapas</b> + 24h lock</div>'
  +'<div class="spinner lg" style="margin:16px auto"></div>'
  +'<div class="sm mut mt8">Waiting for staff approval…</div></div>');
- db.ref('recoveryRequests/'+uidLocal+'/'+reqId+'/status').on('value',function(s){
+ db.ref('recoveryRequests/'+reqId+'/status').on('value',function(s){
  var st=s.val();
  if(st==='approved'){
- db.ref('recoveryRequests/'+uidLocal+'/'+reqId+'/status').off('value');
+ db.ref('recoveryRequests/'+reqId+'/status').off('value');
  V.mClose();
  V.mOpen(' APPROVED!','<div class="tc"><div class="spinner lg" style="margin:16px auto"></div><p class="mt8" style="font-weight:700">Auto-login ho raha hai…</p></div>');
  fetch(CF_URL,{
@@ -2480,12 +2494,12 @@ const Rec={
  }).catch(function(){Rec.manualFallback(uidLocal)});
  }
  if(st==='rejected'){
- db.ref('recoveryRequests/'+uidLocal+'/'+reqId+'/status').off('value');
+ db.ref('recoveryRequests/'+reqId+'/status').off('value');
  V.mClose();
  V.mOpen('<svg><use href=#i-close></use></svg> Rejected','<div class="tc"><p>Staff ne reject ki.</p><p class="mt8 sm mut">Help Center se report karo.</p></div>','<button class="btn bp" onclick="V.mClose();V.showAuth(\'sLogin\')">OK</button>');
  }
  if(st==='needs_report'){
- db.ref('recoveryRequests/'+uidLocal+'/'+reqId+'/status').off('value');
+ db.ref('recoveryRequests/'+reqId+'/status').off('value');
  V.mClose();
  V.mOpen('<svg><use href=#i-warn></use></svg> 6-Hour Rule','<div class="tc"><p>Device unregistered hai.</p><p class="mt8 sm mut">6 ghante pehle Help Center se "Device Lost" report karna zaroori tha.</p></div>','<button class="btn bp" onclick="V.mClose();V.showAuth(\'sHelp\')">Help Center</button>');
  }

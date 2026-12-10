@@ -1,6 +1,6 @@
 {
   "name": "vexa-chat-v4",
-  "version": "7.3.4",
+  "version": "7.3.6",
   "description": "AnimeTubePro Studio x VEXA v7.0.0 \u2014 Firebase Storage media, one-time-seen notifications, ICE-queue call fix, full rules rebuild",
   "main": "index.html",
   "scripts": {
