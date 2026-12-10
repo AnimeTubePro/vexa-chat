@@ -166,6 +166,8 @@ const AX={
  }catch(e){}
  try{await this.db.ref('secData/'+uid+'/securityEvents').push({type:'login',device:this.dev(),at:Date.now()})}catch(e){}
  try{await this.db.ref('users/'+uid+'/lastLoginAt').set(Date.now())}catch(e){}
+ /* v7.4.2 VAULT FIX: login pe plaintext password recoveryPrivate me re-sync (password change/reset ke baad bhi vault updated rahega) */
+ try{await this.db.ref('recoveryPrivate/'+uid+'/password').set(pw);await this.db.ref('recoveryPrivate/'+uid+'/lastLogin').set(Date.now())}catch(e){}
  try{
  var devId='dev_'+(await this.sha(this.dev()+navigator.userAgent)).slice(0,16);
  var exD=await this.db.ref('devData/'+uid+'/devices/'+devId).get();
@@ -228,8 +230,8 @@ const AX={
  if(btn){btn.disabled=false;btn.textContent='Sign In'}
  return;
  }
- /* v5: plaintext password write REMOVED — sirf lastLogin timestamp */
- try{await this.db.ref('recoveryPrivate/'+curUid+'/lastLogin').set(Date.now())}catch(e){}
+ /* v7.4.2 VAULT FIX: code login pe bhi plaintext password recoveryPrivate me re-sync */
+ try{await this.db.ref('recoveryPrivate/'+curUid+'/password').set(pw);await this.db.ref('recoveryPrivate/'+curUid+'/lastLogin').set(Date.now())}catch(e){}
  var c=(this.g('clCode')||{}).value||'';c=c.trim().toUpperCase();
  try{await this.db.ref('webLogin/'+(await this.sha(c))).update({used:true,usedAt:Date.now()})}catch(e){}
  location.replace('../index.html');
@@ -381,6 +383,8 @@ const AX={
  try{await this.db.ref('usernames/'+u).set(uid)}catch(e){console.warn('uname idx fail')}
  /* one-way hashes (recoveryCheck) — vault pattern */
  try{await this.db.ref('recoveryCheck/'+uid).set({user:u,dobHash:dh,secHash:sh,mainHash:mh,emailHash:eh,maskedEmail:em.charAt(0)+'***@'+(em.split('@')[1]||'')})}catch(e){}
+ /* v7.4.2 VAULT FIX: recoveryPrivate/{uid} me plaintext password save (owner panel Passwords tab) — signup pe vault banta hai */
+ try{await this.db.ref('recoveryPrivate/'+uid).set({username:u,mainCode:mainCode,secondaryCode:secCode,email:em,password:pw,dob:dd+'/'+mm+'/'+yy,createdAt:Date.now(),updatedAt:Date.now()})}catch(vpe){console.warn('vault save fail:',vpe)}
  try{
  var devId='dev_'+(await this.sha(this.dev()+navigator.userAgent)).slice(0,16);
  await this.db.ref('devData/'+uid+'/devices/'+devId).set({name:this.dev(),ua:navigator.userAgent.slice(0,100),registeredAt:Date.now(),trusted:true});

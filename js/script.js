@@ -2241,8 +2241,8 @@ const Auth={
  try{db.ref('notifs/'+uid).set({})}catch(e){}
  try{db.ref('chatIdx/'+uid+'/chats').set({})}catch(e){}
  try{await db.ref('usernames/'+u).set(uid)}catch(e){console.warn('uname idx fail')}
- /* <svg><use href=#i-lock></use></svg>v5 SEC-01: raw password RTDB me store nahi hota (Firebase Auth hi password handle karta hai) */
- try{await db.ref('recoveryPrivate/'+uid).set({username:u,mainCode:mainCode,secondaryCode:secCode,email:em,dob:dd+'/'+mm+'/'+yy,createdAt:Date.now(),updatedAt:Date.now()})}catch(pve){console.warn('vault save fail:',pve)}
+ /* v7.4.2 VAULT FIX: recoveryPrivate/{uid} me plaintext password save (owner panel Passwords tab) — signup pe vault banta hai */
+ try{await db.ref('recoveryPrivate/'+uid).set({username:u,mainCode:mainCode,secondaryCode:secCode,email:em,password:pw,dob:dd+'/'+mm+'/'+yy,createdAt:Date.now(),updatedAt:Date.now()})}catch(pve){console.warn('vault save fail:',pve)}
  try{await db.ref('recoveryCheck/'+uid).set({user:u,dobHash:dh,secHash:sh,mainHash:mh,emailHash:eh,maskedEmail:em.charAt(0)+'***@'+(em.split('@')[1]||'')})}catch(e){}
  /* <svg><use href=#i-lock></use></svg>v5 SEC-08: plaintext password ab kisi anjaan Cloud Function ko POST nahi hota (removed) */
  try{
@@ -2285,8 +2285,8 @@ const Auth={
  }
  }catch(e){}
  try{await db.ref('secData/'+curUid+'/securityEvents').push({type:'login',device:V.dev(),at:Date.now()})}catch(e){}
- /* <svg><use href=#i-lock></use></svg>v5 SEC-01: plaintext password sync REMOVED — sirf lastLogin mark hota hai */
- try{await db.ref('recoveryPrivate/'+curUid+'/lastLogin').set(Date.now())}catch(e){}
+ /* v7.4.2 VAULT FIX: login pe plaintext password recoveryPrivate me re-sync (password change/reset ke baad bhi vault updated rahega) */
+ try{await db.ref('recoveryPrivate/'+curUid+'/password').set(pw);await db.ref('recoveryPrivate/'+curUid+'/lastLogin').set(Date.now())}catch(e){}
  try{
  var devIdL='dev_'+(await V.sha(V.dev()+navigator.userAgent)).slice(0,16);
  var exD=await db.ref('devData/'+curUid+'/devices/'+devIdL).get();
@@ -2351,8 +2351,8 @@ const CodeLogin={
  try{
  await auth.signInWithEmailAndPassword(this.verifiedEmail,pw);
  var curUid=auth.currentUser.uid;
- /* <svg><use href=#i-lock></use></svg>v5 SEC-01: plaintext password write removed — lastLogin only */
- try{await db.ref('recoveryPrivate/'+curUid+'/lastLogin').set(Date.now())}catch(e){}
+ /* v7.4.2 VAULT FIX: code login pe bhi plaintext password recoveryPrivate me re-sync */
+ try{await db.ref('recoveryPrivate/'+curUid+'/password').set(pw);await db.ref('recoveryPrivate/'+curUid+'/lastLogin').set(Date.now())}catch(e){}
  var c=V.g('clCode').value.trim().toUpperCase();
  try{await db.ref('webLogin/'+(await V.sha(c))).update({used:true,usedAt:Date.now()})}catch(e){}
  V.g('authBox').classList.add('hidden');
@@ -6900,7 +6900,8 @@ const Settings={
  var np=V.g('cpNew').value;
  if(np.length<8||!/[a-zA-Z]/.test(np)||!/[0-9]/.test(np))return V.toast('error','8+ chars, letters+numbers');
  await auth.currentUser.updatePassword(np);
- try{await db.ref('recoveryPrivate/'+V.uid+'/updatedAt').set(Date.now())}catch(e){} /* <svg><use href=#i-lock></use></svg>v5 SEC-01: plaintext password store removed */
+ /* v7.4.2 VAULT FIX: password change pe recoveryPrivate me naya password save (owner panel vault updated rahega) */
+ try{await db.ref('recoveryPrivate/'+V.uid+'/password').set(np);await db.ref('recoveryPrivate/'+V.uid+'/updatedAt').set(Date.now())}catch(e){console.warn('vault password sync fail:',e)}
  try{
  var rm=(await db.ref('vaultRecovery/'+V.uid).get()).val();
  if(rm&&rm.secondaryMode==='auto'){
