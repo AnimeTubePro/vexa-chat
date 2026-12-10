@@ -1,0 +1,759 @@
+/* ═══════════════════════════════════════════════════════════════════
+   VEXA MESSENGER UI v2 — chat.css  (v5.4.9 · 04 Dec 2026)
+   SECTION 1 GLOBAL chat core (bubbles/composer/header/lists/reactions/
+   call-screen) — main app + messenger page dono pe consistent.
+   SECTION 2 body.chatpage chrome + 2-pane dock layout.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ════════════ 1. GLOBAL CHAT CORE ════════════ */
+
+/* ─── Thread header ─── */
+.chd{
+ height:calc(60px + env(safe-area-inset-top,0px));
+ padding-top:env(safe-area-inset-top,0px);
+ flex-shrink:0;
+ display:flex;align-items:center;gap:10px;
+ padding-left:12px;padding-right:12px;
+ /* FIX: blue glass — app background halka dikhe, thoda blue tint */
+ background:rgba(14,17,24,.66);
+ backdrop-filter:blur(16px) saturate(1.2);
+ -webkit-backdrop-filter:blur(16px) saturate(1.2);
+ border-bottom:1px solid var(--bd);
+}
+.chd .chi{flex:1;min-width:0}
+.chn{font-weight:720;font-size:15px;color:var(--tx);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chs{font-size:11.5px;color:var(--ac);margin-top:1.5px;display:flex;align-items:center;gap:5px}
+/* FIX: status dot sirf ONLINE par green — offline/hidden par gray (pehle
+ hamesha green dikhta tha) */
+.chs::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--tx3);flex-shrink:0;opacity:.55}
+.chs.on::before{background:var(--ok);box-shadow:0 0 6px rgba(47,212,126,.6);opacity:1}
+/* FIX: back button — mobile thread se wapas list par (pehle chhup jata tha) */
+.chd .backb{
+ width:40px;height:40px;flex-shrink:0;
+ display:flex;align-items:center;justify-content:center;
+ border:none;border-radius:12px;cursor:pointer;
+ color:var(--tx);background:rgba(255,255,255,.06);
+ font-size:19px;line-height:1;
+ transition:background .15s,transform .15s;
+}
+.chd .backb:active{transform:scale(.9)}
+@media(hover:hover){.chd .backb:hover{background:rgba(255,255,255,.12)}}
+.chd .bico{width:40px;height:40px;color:var(--tx2);flex-shrink:0;border-radius:12px}
+.chd .bico svg{width:19px;height:19px}
+.chd .ava{width:42px;height:42px;border-radius:50%;flex-shrink:0}
+@media(hover:hover){.chd .bico:hover{color:var(--tx);background:var(--hov)}}
+
+/* ─── Messages area ─── */
+.cmsgs{
+ flex:1;overflow-y:auto;overscroll-behavior:contain;
+ padding:16px 16px 8px;
+ display:flex;flex-direction:column;gap:2px;
+}
+.cmsgs::-webkit-scrollbar{width:7px}
+.cmsgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:99px}
+
+/* date divider */
+.ddiv{
+ align-self:center;margin:12px 0 8px;
+ padding:4px 14px;
+ font-size:10.5px;font-weight:680;letter-spacing:.07em;text-transform:uppercase;
+ color:var(--tx2);
+ background:rgba(255,255,255,.06);
+ border:1px solid var(--bd);
+ border-radius:99px;
+}
+
+/* ─── Message rows + bubbles ─── */
+.mrow{
+ display:flex;max-width:78%;
+ margin:1px 0;
+ animation:cmIn .16s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes cmIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.mrow.me{align-self:flex-end}
+.mrow.them{align-self:flex-start}
+/* naya turn — sender change pe bada gap */
+.mrow.me + .mrow.them,.mrow.them + .mrow.me{margin-top:9px}
+
+.mbub{
+ padding:9px 14px 8px;
+ border-radius:20px;
+ background:var(--bg3);
+ border:1px solid var(--bd);
+ color:var(--tx);
+ font-size:14px;line-height:1.48;
+ word-break:break-word;
+ box-shadow:0 1px 3px rgba(0,0,0,.25);
+ position:relative;
+}
+.mrow.them .mbub{border-bottom-left-radius:6px}
+.mrow.me .mbub{
+ background:linear-gradient(135deg,#4a6cf0 0%,#7a5cf5 100%);
+ border-color:transparent;
+ color:#fff;
+ box-shadow:0 3px 14px rgba(124,92,255,.3);
+ border-bottom-right-radius:6px;
+}
+@media(hover:hover){
+ .mrow.them .mbub:hover{border-color:var(--bds)}
+ .mrow.me .mbub:hover{box-shadow:0 4px 18px rgba(124,92,255,.4)}
+}
+
+/* reply quote */
+.mq{
+ margin:-2px -6px 7px;
+ padding:6px 10px;
+ border-left:3px solid rgba(255,255,255,.4);
+ background:rgba(255,255,255,.08);
+ border-radius:9px;
+ font-size:12.3px;line-height:1.35;color:inherit;
+ cursor:pointer;overflow:hidden;
+}
+.mrow.them .mq{border-left-color:rgba(124,92,255,.5);background:rgba(124,92,255,.1)}
+
+/* timestamp + ticks (bubble ke andar inline) */
+.mtm{font-size:9.8px;color:rgba(255,255,255,.72);margin-left:8px;white-space:nowrap;display:inline-flex;align-items:center;vertical-align:baseline}
+.mrow.them .mtm{color:var(--tx3)}
+.tick{display:inline-flex;margin-left:4px}
+.tick svg{width:12px;height:12px}
+.tick.rd{color:#8be9ff}
+
+/* media */
+.mfile{border-radius:14px;overflow:hidden;background:rgba(0,0,0,.22)}
+.mimg{border-radius:14px;max-width:min(290px,62vw);display:block;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.mfile video{border-radius:14px;max-width:min(290px,62vw);display:block}
+.mdel{font-style:italic;color:var(--tx3);font-size:12.5px}
+
+/* reactions on bubble */
+.mrea{
+ display:inline-flex;align-items:center;gap:3px;
+ margin-top:5px;
+ padding:3px 9px;
+ background:rgba(255,255,255,.08);
+ border:1px solid var(--bd);
+ border-radius:99px;
+ font-size:13px;line-height:1;
+}
+.mrow.me .mrea{background:rgba(255,255,255,.18);border-color:transparent}
+
+/* reaction quick bar */
+.mrbar{
+ position:absolute;
+ top:-44px;right:0;
+ display:flex;align-items:center;gap:4px;
+ padding:5px 8px;
+ background:rgba(20,25,35,.96);
+ border:1px solid var(--bds);
+ border-radius:99px;
+ box-shadow:var(--e2);
+ opacity:0;pointer-events:none;
+ transform:translateY(6px) scale(.92);
+ transition:opacity .15s,transform .15s;
+ z-index:6;
+}
+.mrbar.show{opacity:1;pointer-events:auto;transform:none}
+.mrbar span{
+ padding:4px 6px;font-size:19px;line-height:1;cursor:pointer;
+ border-radius:10px;transition:transform .12s,background .12s;
+}
+.mrbar span:hover{transform:scale(1.25);background:rgba(255,255,255,.09)}
+.mrbar span:last-child{font-size:14px;color:var(--tx2)}
+
+/* jump-to-bottom FAB */
+#jmpB{
+ position:absolute;right:18px;bottom:92px;
+ width:42px;height:42px;border-radius:50%;
+ background:var(--bg4);color:var(--tx2);
+ border:1px solid var(--bds);
+ box-shadow:var(--e2);
+ display:flex;align-items:center;justify-content:center;
+ opacity:0;pointer-events:none;transform:translateY(8px);
+ transition:opacity .18s,transform .18s;
+ z-index:5;cursor:pointer;
+}
+#jmpB.show{opacity:1;pointer-events:auto;transform:none}
+#jmpB svg{width:19px;height:19px}
+
+/* ─── Composer ─── */
+.cinp{
+ flex-shrink:0;
+ display:flex;align-items:flex-end;gap:7px;
+ padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
+ /* blue glass — thread card ke saath match */
+ background:rgba(14,17,24,.66);
+ backdrop-filter:blur(16px) saturate(1.2);
+ -webkit-backdrop-filter:blur(16px) saturate(1.2);
+ border-top:1px solid var(--bd);
+}
+.cinp .bico{
+ width:42px;height:42px;flex-shrink:0;
+ color:var(--tx2);border-radius:13px;
+ font-size:12px;font-weight:700;letter-spacing:.02em;
+}
+.cinp .bico svg{width:20px;height:20px}
+@media(hover:hover){.cinp .bico:hover{color:var(--tx);background:var(--hov)}}
+.cinp .inp{
+ flex:1;min-width:0;
+ background:var(--bg3);
+ border:1px solid var(--bds);
+ border-radius:22px;
+ padding:11px 16px;
+ font-size:14px;line-height:1.45;
+ max-height:120px;resize:none;
+ transition:border-color .18s,box-shadow .18s;
+}
+.cinp .inp::placeholder{color:var(--tx3)}
+.cinp .inp:focus{border-color:rgba(124,92,255,.55);box-shadow:0 0 0 3.5px rgba(124,92,255,.14);outline:none}
+.csend{
+ width:46px;height:46px;flex-shrink:0;
+ border:none;border-radius:50%;
+ background:var(--gr);color:#fff;
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:var(--eac);
+ cursor:pointer;
+ transition:transform .15s,box-shadow .15s;
+}
+.csend svg{width:20px;height:20px}
+.csend:active{transform:scale(.9)}
+
+/* ─── EMOJI PANEL v2 — real emojis + category tabs ─── */
+.emoP{
+ position:absolute;
+ bottom:calc(74px + env(safe-area-inset-bottom,0px));
+ left:10px;right:10px;
+ max-height:380px;
+ display:none;flex-direction:column;
+ background:rgba(14,17,24,.97);
+ border:1px solid rgba(124,92,255,.3);
+ border-radius:18px;
+ overflow:hidden;
+ z-index:30;
+ box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.2);
+ animation:emoUp .18s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes emoUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.emoP.open{display:flex}
+.emosearch{flex-shrink:0;padding:10px 10px 0}
+.emosearch .emoq{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:10px;color:var(--tx);font-size:13.5px;padding:8px 12px;outline:none;font-family:inherit}
+.emosearch .emoq:focus{border-color:rgba(124,92,255,.55);background:rgba(255,255,255,.09)}
+.emosearch .emoq::placeholder{color:var(--tx3)}
+.emono{grid-column:1/-1;padding:20px;text-align:center;color:var(--tx3);font-size:13px}
+.emotabs{
+ display:flex;gap:4px;padding:8px 10px;
+ overflow-x:auto;flex-shrink:0;scrollbar-width:none;
+ border-bottom:1px solid var(--bd);
+ background:rgba(255,255,255,.035);
+}
+.emotabs::-webkit-scrollbar{display:none}
+.emotab{
+ border:none;background:transparent;cursor:pointer;
+ color:var(--tx2);font-size:17px;line-height:1;
+ padding:6px 9px;border-radius:10px;flex-shrink:0;
+ transition:background .15s,transform .12s;
+}
+.emotab:active{transform:scale(.88)}
+.emotab.sel{background:rgba(124,92,255,.22);box-shadow:inset 0 0 0 1px rgba(124,92,255,.45)}
+.emogrid{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));
+ gap:2px;padding:8px;overflow-y:auto;flex:1;
+}
+.emogrid span{
+ font-size:23px;text-align:center;cursor:pointer;
+ padding:5px 0;border-radius:9px;line-height:1.25;
+ transition:background .12s,transform .12s;
+}
+.emogrid span:hover{background:rgba(255,255,255,.09)}
+.emogrid span:active{transform:scale(.85)}
+
+/* ─── Chat list rows (main app + messenger) ─── */
+.crow,.clrow{
+ display:flex;align-items:center;gap:12px;
+ padding:11px 12px;margin:2px 0;
+ border-radius:14px;
+ cursor:pointer;
+ border:1px solid transparent;
+ transition:background .18s,border-color .18s;
+}
+@media(hover:hover){.crow:hover,.clrow:hover{background:var(--bg3);border-color:var(--bd)}}
+.crow:active,.clrow:active{transform:scale(.985)}
+.cri,.cli{flex:1;min-width:0}
+.crt,.clt{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.crn,.cln{font-weight:680;font-size:14.5px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crtm{font-size:11px;color:var(--tx3);flex-shrink:0;font-variant-numeric:tabular-nums}
+.crb{display:flex;align-items:center;gap:8px;margin-top:3px}
+.crp{
+ flex:1;min-width:0;font-size:12.8px;color:var(--tx2);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cru{
+ flex-shrink:0;min-width:19px;height:19px;padding:0 6px;
+ display:inline-flex;align-items:center;justify-content:center;
+ background:var(--gr);color:#fff;
+ border-radius:99px;font-size:10.5px;font-weight:750;
+ box-shadow:var(--eac);
+}
+.cls{font-size:11.5px;color:var(--tx3);display:flex;align-items:center;gap:5px}
+.cls svg{width:13px;height:13px}
+.clrow.miss .cln{color:var(--tx2)}
+.clrow.miss .cls{color:var(--dn)}
+
+/* ─── Empty states (emoji-where-needed) ─── */
+.ei{border-radius:20px;background:rgba(255,255,255,.045);border:1px solid var(--bd);font-size:34px;line-height:1;display:flex;align-items:center;justify-content:center}
+.ei svg{width:30px;height:30px}
+.et{font-weight:720;font-size:15.5px;color:var(--tx);margin-top:10px}
+.ex{font-size:12.5px;color:var(--tx3);margin-top:4px}
+
+/* ─── Call screen (global — dono pages) — v7.2.0 INSTA/WHATSAPP VIEW ─── */
+#callO{
+ position:fixed;inset:0;z-index:9000;
+ background:#000;
+ display:none;
+ opacity:0;
+ transition:opacity .22s;
+}
+#callO.open{display:flex;justify-content:center;opacity:1;pointer-events:auto}
+#callO .shell{
+ position:relative;
+ width:100%;max-width:980px;height:100%;
+ background:#000;
+ overflow:hidden;
+}
+/* v7.2.0 CRITICAL FIX: videos HAMESHA rendered — pehle CSS me display sirf
+#callO.vmode par thi aur JS wo class add hi nahi karta tha → DONO side video
+black dikhta tha ("kuch nahi aa raha"). Ab avatar overlay piche rahega. */
+#callO video{display:block;position:absolute;background:#07080d}
+#callO video#vMain{inset:0;width:100%;height:100%;object-fit:cover}
+/* screen share par poora screen content dikhta hai (contain — WhatsApp jaisa) */
+#callO.scr video#vMain{object-fit:contain;background:#000}
+/* PIP — chhota rounded video corner me, tap = swap (Insta/WhatsApp jaisa) */
+#callO video#vPip{
+ right:calc(14px + env(safe-area-inset-right,0px));
+ bottom:calc(112px + env(safe-area-inset-bottom,0px));
+ width:min(124px,26vw);aspect-ratio:3/4;height:auto;
+ object-fit:cover;border-radius:16px;
+ border:1.5px solid rgba(255,255,255,.18);
+ box-shadow:0 10px 30px rgba(0,0,0,.5);
+ z-index:4;cursor:pointer;display:none;
+}
+#callO video#vPip.show{display:block}
+#callO video#vPip:active{transform:scale(.96)}
+/* screen-sharing indicator pill */
+#callO .ssbadge{
+ position:absolute;top:calc(60px + env(safe-area-inset-top,0px));left:50%;
+ transform:translateX(-50%);z-index:5;
+ display:flex;align-items:center;gap:7px;
+ font-size:11px;font-weight:550;letter-spacing:.06em;text-transform:uppercase;
+ color:#fff;background:rgba(124,92,255,.6);
+ border:1px solid rgba(124,92,255,.5);
+ padding:6px 14px;border-radius:99px;
+ pointer-events:none;
+}
+#callO .ssbadge svg{width:14px;height:14px}
+#callO .ssbadge.hidden{display:none}
+#callO .ctop{
+ position:absolute;inset:0;z-index:2;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;pointer-events:none;padding:20px;
+}
+#callO .clbl{
+ position:absolute;top:calc(18px + env(safe-area-inset-top,0px));left:18px;
+ font-size:10.5px;font-weight:550;letter-spacing:.1em;text-transform:uppercase;
+ color:var(--tx2);background:rgba(255,255,255,.14);
+ border:1px solid var(--bd);
+ padding:6px 14px;border-radius:99px;
+ pointer-events:auto;
+}
+#callO .cavw .ava.xl{
+ width:112px;height:112px;border-radius:50%;
+ border:2.5px solid rgba(255,255,255,.14);
+ box-shadow:0 0 0 10px rgba(124,92,255,.09),0 0 60px rgba(124,92,255,.25);
+ animation:cPulse 2.6s ease-in-out infinite;
+}
+@keyframes cPulse{
+ 0%,100%{box-shadow:0 0 0 10px rgba(124,92,255,.09),0 0 60px rgba(124,92,255,.22)}
+ 50%{box-shadow:0 0 0 16px rgba(124,92,255,.05),0 0 80px rgba(124,92,255,.3)}
+}
+#callO .cnm{margin-top:22px;font-size:23px;font-weight:500;letter-spacing:-.01em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)} /* v7.3.3: 780→500 — bold text band */
+#callO .cst{margin-top:6px;font-size:13px;color:var(--tx2)}
+#callO .ctmr{
+ margin-top:12px;font-size:13.5px;font-weight:450;color:#fff;
+ font-variant-numeric:tabular-nums;
+ background:rgba(255,255,255,.07);border:1px solid var(--bds);
+ padding:6px 16px;border-radius:99px;
+}
+#callO .ctmr.hidden{display:none}
+/* v7.2.0: live video aate hi avatar+status gayab — naam+timer rehte hain (Insta) */
+#callO.live .cavw .ava.xl{display:none}
+#callO.live .cst{display:none}
+#callO.live .cnm{margin-top:0}
+#callO .cctrl{
+ position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));
+ transform:translateX(-50%);
+ display:flex;align-items:center;gap:12px;
+ padding:12px 18px;
+ background:rgba(16,18,28,.72);
+ backdrop-filter:blur(16px) saturate(1.2);
+ -webkit-backdrop-filter:blur(16px) saturate(1.2);
+ border:1px solid rgba(255,255,255,.1);
+ border-radius:99px;
+ box-shadow:var(--e3);
+ z-index:5;
+}
+#callO .ccb{
+ width:52px;height:52px;border-radius:50%;
+ border:none;cursor:pointer;
+ display:flex;align-items:center;justify-content:center;
+ background:rgba(255,255,255,.09);color:#fff;
+ transition:background .18s,transform .15s,color .18s;
+}
+#callO .ccb svg{width:22px;height:22px}
+#callO .ccb:active{transform:scale(.92)}
+@media(hover:hover){#callO .ccb:hover{background:rgba(255,255,255,.16)}}
+#callO .ccb.off{background:rgba(241,108,124,.18);color:#ffb3b5}
+#callO .ccb.on{background:rgba(124,92,255,.32);color:#cfc6ff}
+#callO .ccb.end{background:linear-gradient(135deg,#ff5a5f,#e63757);box-shadow:0 4px 18px rgba(241,108,124,.4);width:56px;height:56px}
+
+/* ════════════ 2. MESSENGER PAGE (body.chatpage) — v3 INSTAGRAM-STYLE ════════════
+   • Desktop: tabs rail + list (left glass dock) + thread card (right) — same
+     view, alag panels. Mobile: list full-screen → thread overlay + BACK button.
+   • App BACKGROUND dikhega (mountains + aurora) — thoda BLUE tint ke saath.
+   • FIX: mobile-mode 480px shell clash + home section leak (screenshot bug). */
+
+/* chrome hide — PAR background (`.bg`) keept: user ko apna background chahiye */
+/* v5.8.3: v5Side/v5Right/#splash hide list se hataye — chat page par bhi
+ INDEX ka pura layout (sidebar + right panel) aur loading screen dikhega */
+/* v5.9.1: .bnav is hide-list se NIKALA — mobile chat list view me bottom nav
+ dikhta hai (Instagram-app style). Thread khulne par fixed overlay (z-400) use
+ cover kar deta hai. Desktop pe bnav pehle se hidden (v5-mode-desktop rule). */
+body.chatpage #qfab,
+body.chatpage #qmenu,
+body.chatpage .pfab,
+body.chatpage .p-bubble,
+body.chatpage .p-petal,
+body.chatpage #pload,
+body.chatpage .pload{display:none!important}
+
+body.chatpage{
+ --top:64px;
+ /* dark base + blue glow — mountains .bg upar dikhte hain */
+ background:linear-gradient(180deg,rgba(3,8,26,.42),rgba(2,6,18,.52)),var(--bg1)!important;
+}
+/* BLUE TINT layer — chat ka background halka blue (user request) */
+body.chatpage::before{
+ content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:linear-gradient(160deg,rgba(0,105,255,.13),rgba(124,92,255,.10) 55%,rgba(0,190,255,.08));
+}
+body.chatpage #bg{opacity:.9}
+body.chatpage .fx-layer{z-index:1}
+
+/* topbar — glass strip, background halka dikhe */
+body.chatpage .topb{
+ z-index:300!important;
+ background:rgba(8,12,30,.72)!important;
+ backdrop-filter:blur(16px) saturate(1.15);
+ -webkit-backdrop-filter:blur(16px) saturate(1.15);
+ border-bottom:1px solid var(--bd);
+}
+body.chatpage .topb .tsearch{display:none}
+body.chatpage #app{padding-top:0;height:100vh;height:100dvh}
+body.chatpage #scrArea{margin:0!important;padding:0!important;height:calc(100vh - 64px);height:calc(100dvh - 64px);overflow:hidden;position:relative;z-index:2}
+
+/* Screenshot-bug fix #1: chat page par sirf chat/calls section —
+ home/posts/profile kabhi leak nahi honge (default bhi chat hi rahega) */
+body.chatpage .scr{display:none!important}
+/* v5.8.3: sidebar buttons (Home/Feed/etc.) ab chat page par bhi section switch dikhate hain */
+body.chatpage .scr.act{display:block!important}
+body.chatpage #sc-chat.act{display:flex!important}
+body.chatpage #sc-calls.act{display:block!important;height:100%;overflow-y:auto}
+
+/* Screenshot-bug fix #2: mobile-mode 480px shell strip — chat page par
+ shell HAMESHA full-width desktop jaisa (mode class ignore) */
+body.chatpage #app > .shell{
+ height:100vh!important;height:100dvh!important;
+ border-radius:0!important;
+ background:transparent!important;
+ backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+ border:none!important;
+ box-shadow:none!important;
+ position:relative!important;
+}
+
+/* tabs (mobile horizontal / desktop rail neeche) */
+body.chatpage #sc-chat .ctabs{
+ display:flex;gap:6px;padding:10px 14px 2px;
+ position:sticky;top:0;z-index:5;
+ background:linear-gradient(180deg,var(--bg1) 82%,transparent);
+}
+body.chatpage #sc-chat .ctabs .sgi{padding:8px 16px;font-size:12.5px;color:var(--tx2)}
+body.chatpage #sc-chat .ctabs .sgi.sel{color:#fff}
+body.chatpage #sc-chat .clwrap,body.chatpage #sc-calls .clwrap{padding:14px 14px 24px}
+body.chatpage #sc-calls .clwrap{max-width:720px;margin:0 auto}
+body.chatpage #sc-calls .stit{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:12px}
+body.chatpage #callsL{background:var(--bg2);border:1px solid var(--bd);border-radius:16px;overflow:hidden;box-shadow:var(--e1)}
+body.chatpage #callsL .clrow{border-radius:0;border-bottom:1px solid var(--bd);margin:0;padding:13px 16px}
+body.chatpage #callsL .clrow:last-child{border-bottom:none}
+@media(hover:hover){body.chatpage #callsL .clrow:hover{background:var(--bg3);border-color:transparent}}
+
+/* ─── DESKTOP DOCK (≥980px) — Instagram-web style ───
+ tabs rail + list ek glass card me (left), thread doosra glass card (right) —
+ dono ek hi view ke andar, app background blue tint ke saath dikhta hai. */
+@media(min-width:980px){
+ /* v5.8.3: shell grid override hata diya — ab INDEX wala v5 grid (264 side | main | 300 right) chalega */
+ body.chatpage.v5-mode-desktop .scarea,body.chatpage.v5-mode-desktop .topb{width:100%!important}
+ body.chatpage.v5-mode-desktop #sc-chat.act{
+  display:flex!important;gap:12px;
+  height:calc(100vh - 80px);height:calc(100dvh - 64px - 16px);
+  padding:8px 14px 14px;
+ }
+ /* tabs rail — glass card */
+ body.chatpage.v5-mode-desktop #sc-chat .ctabs{
+  flex-direction:column;width:76px;flex-shrink:0;
+  padding:14px 6px;gap:8px;
+  background:rgba(14,17,24,.62);
+  backdrop-filter:blur(18px) saturate(1.2);
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);
+  border:1px solid rgba(124,92,255,.22);
+  border-radius:22px;
+  overflow-y:auto;scrollbar-width:none;
+  position:static;
+ }
+ body.chatpage.v5-mode-desktop #sc-chat .ctabs::-webkit-scrollbar{display:none}
+ body.chatpage.v5-mode-desktop #sc-chat .ctabs .sgi{
+  width:100%;padding:11px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  font-size:10.5px;color:var(--tx2);
+  background:transparent;box-shadow:none;
+ }
+ body.chatpage.v5-mode-desktop #sc-chat .ctabs .sgi svg{width:17px;height:17px}
+ body.chatpage.v5-mode-desktop #sc-chat .ctabs .sgi.sel{color:#fff;background:rgba(124,92,255,.16);box-shadow:inset 0 0 0 1px rgba(124,92,255,.4)}
+ /* chat list — glass card */
+ body.chatpage.v5-mode-desktop #sc-chat .clwrap{
+  width:300px;flex-shrink:0;height:100%;overflow-y:auto;
+  background:rgba(14,17,24,.62);
+  backdrop-filter:blur(18px) saturate(1.2);
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);
+  border:1px solid rgba(124,92,255,.22);
+  border-radius:22px;
+  padding:10px 10px 20px;
+ }
+ /* thread — v5.8.6 RIGHT FLEX COLUMN (Instagram-web style): #chatV ab #sc-chat ke andar
+ (runtime move) — pura fixed/left:476px overlay GAYA = overlap impossible */
+ body.chatpage.v5-mode-desktop #chatV{
+  position:relative!important;
+  left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  flex:1!important;min-width:0!important;
+  width:auto!important;height:auto!important;
+  background:transparent!important;
+  opacity:1!important;pointer-events:auto!important;
+  transform:none!important;z-index:auto!important;
+ }
+ body.chatpage.v5-mode-desktop #chatV .shell{
+  position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;
+  width:100%!important;max-width:none!important;height:100%!important;
+  margin:0!important;transform:none!important;
+  border-radius:22px!important;
+  border:1px solid rgba(124,92,255,.28)!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)!important;
+  display:flex!important;flex-direction:column!important;
+  overflow:hidden;
+  /* BLUE TINT: dark glass + blue gradients — background halka dikhe */
+  background:
+    linear-gradient(180deg,rgba(0,110,255,.11),rgba(124,92,255,.08) 52%,rgba(0,185,255,.07)),
+    rgba(13,20,44,.68)!important;
+  backdrop-filter:blur(22px) saturate(1.25)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.25)!important;
+ }
+ body.chatpage.v5-mode-desktop #chatV:not(.open){pointer-events:none!important;display:flex!important}
+ body.chatpage.v5-mode-desktop #chatV:not(.open) .shell>*{opacity:0;pointer-events:none}
+ body.chatpage.v5-mode-desktop #chatV:not(.open)::after{
+  content:'';position:absolute;inset:0;border-radius:22px;
+  background:
+    linear-gradient(180deg,rgba(0,110,255,.11),rgba(124,92,255,.08) 52%,rgba(0,185,255,.07)),
+    rgba(13,20,44,.68);
+  backdrop-filter:blur(22px) saturate(1.25);
+  -webkit-backdrop-filter:blur(22px) saturate(1.25);
+  border:1px solid rgba(124,92,255,.28);
+ }
+ body.chatpage.v5-mode-desktop #chatV:not(.open)::before{
+  content:'💬 Select a conversation to start messaging';
+  position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);
+  color:var(--tx2);font-size:14px;font-weight:620;letter-spacing:.03em;
+  text-align:center;z-index:2;max-width:300px;line-height:1.7;
+ }
+ body.chatpage.v5-mode-desktop #chatV.open .shell>*{opacity:1}
+ body.chatpage.v5-mode-desktop #jmpB{right:22px;bottom:96px}
+}
+
+/* ─── MOBILE (v5.10.0: @media all = fallback sab widths pe; desktop class isse specificity se override karta hai) ───
+ list full-screen; thread pura overlay + BACK button (header me). */
+@media all{
+ body.chatpage:not(.v5-mode-desktop) #sc-chat{
+  display:flex;flex-direction:column;
+  /* v5.9.1: bnav (64px + safe-area) ab chat list view me visible — height uske UPAR tak */
+  height:calc(100vh - 64px - var(--nav,64px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - 64px - var(--nav,64px) - env(safe-area-inset-bottom,0px));
+ }
+ body.chatpage:not(.v5-mode-desktop) #sc-chat .clwrap{flex:1;overflow-y:auto;padding:8px 10px 20px}
+ body.chatpage:not(.v5-mode-desktop) #chatV{
+  position:fixed;inset:0;z-index:400;
+  transform:translateY(14px);
+  opacity:0;pointer-events:none;
+  transition:transform .24s cubic-bezier(.32,.72,.34,1),opacity .24s;
+ }
+ body.chatpage:not(.v5-mode-desktop) #chatV.open{transform:none;opacity:1;pointer-events:auto}
+ body.chatpage:not(.v5-mode-desktop) #chatV .shell{
+  position:relative;
+  width:100%;height:100%;max-width:none;border:none;
+  display:flex;flex-direction:column;
+  /* BLUE TINT overlay — mobile par bhi background dikhe */
+  background:
+    linear-gradient(180deg,rgba(0,110,255,.10),rgba(124,92,255,.07) 52%,rgba(0,185,255,.06)),
+    rgba(8,13,32,.78);
+  backdrop-filter:blur(18px) saturate(1.2);
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);
+ }
+ /* back button sirf mobile overlay me zaroori — desktop dock me bhi theek */
+ .chd .backb{display:flex}
+ .mrow{max-width:86%}
+ #jmpB{right:14px;bottom:96px}
+ .emoP{left:8px;right:8px}
+}
+@media(max-width:420px){
+ .cinp{gap:5px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+ .cinp .bico{width:38px;height:38px}
+ .cinp .inp{padding:10px 14px}
+ .csend{width:44px;height:44px}
+ .mbub{font-size:13.6px;padding:8px 13px 7px}
+}
+
+
+/* ═══ v5.9.2 CHAT FLOW POLISH — thread open par panels collapse ═══ */
+@media(min-width:980px){
+ /* DESKTOP: thread open = sidebar + right panel GAYAB, chat full-width */
+ body.chatpage.thread-open.v5-mode-desktop .shell{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"top" "main"!important;
+ }
+ body.chatpage.thread-open.v5-mode-desktop .v5-side,
+ body.chatpage.thread-open.v5-mode-desktop .v5-right{display:none!important}
+}
+@media(min-width:640px) and (max-width:979px){
+ /* TABLET: thread open = 76px side bhi collapse, 820 max-width hat */
+ body.chatpage.thread-open.v5-mode-tablet .shell{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"top" "main"!important;
+  max-width:none!important;
+ }
+ body.chatpage.thread-open.v5-mode-tablet .v5-side{display:none!important}
+}
+@media(max-width:979px){
+ /* MOBILE/TABLET: thread fullscreen + shell CENTER (phone full-width, tablet 720px) */
+ body.chatpage:not(.v5-mode-desktop) #chatV .shell{max-width:720px!important;margin:0 auto!important}
+}
+
+
+/* ═══ v6.1.0 CHAT UI — har size par phone-app jaisa centered column ═══ */
+/* thread OPEN = bnav GAYAB — composer ke upar kabhi nahi chadhega */
+body.thread-open .bnav{display:none!important}
+
+/* LIST view bhi centered 720px column — wide screens par items stretch nahi honge */
+body.chatpage:not(.v5-mode-desktop) #sc-chat .ctabs{max-width:720px;margin-left:auto;margin-right:auto}
+body.chatpage:not(.v5-mode-desktop) #sc-chat .clwrap{max-width:720px;margin-left:auto;margin-right:auto}
+
+/* THREAD = 680px centered column (phone par full-width, wide par phone-app jaisa) */
+body.chatpage:not(.v5-mode-desktop) #chatV .shell{max-width:680px!important;margin:0 auto!important}
+@media(min-width:760px){
+ body.chatpage:not(.v5-mode-desktop) #chatV{background:rgba(3,6,16,.55)}
+ body.chatpage:not(.v5-mode-desktop) #chatV .shell{
+  max-width:680px!important;margin:0 auto!important;
+  border-radius:20px 20px 0 0;border:1px solid var(--bd);border-bottom:none;
+  box-shadow:0 -12px 48px rgba(0,0,0,.45);
+ }
+}
+
+/* EMPTY STATE — Say hi! design (gradient icon tile + typography) */
+body.chatpage .empo{padding:36px 22px}
+body.chatpage .empo .ei{
+ width:88px;height:88px;font-size:44px;opacity:1;
+ border-radius:28px;background:linear-gradient(135deg,var(--p1),var(--p2));
+ display:flex;align-items:center;justify-content:center;margin:0 auto;
+ box-shadow:0 10px 34px rgba(124,92,255,.4);
+}
+body.chatpage .empo .et{font-size:21px;font-weight:800;color:var(--txt)}
+body.chatpage .empo .ex{font-size:14px;color:var(--tx2)}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   v6.2.0 OVERLAP FIXES — mobile · tablet · desktop
+   BUG: thread khulne par app topbar (.topb · z-300) thread ke apne header
+   (.chd — back button + peer name + call buttons) ke UPAR chad jata tha,
+   kyunki #chatV .scarea (z-2) stacking context ke andar band tha.
+   Mobile/tablet par back button hi nahi dikhta tha = user thread me phas jata tha.
+   FIX: thread-open par app topbar HIDE (thread ka apna header full-screen
+   dikhta hai — Instagram-app style) + .scarea stacking raise (safety net).
+   Thread close (ChatUI.close) par topbar wapas aa jata hai.
+   ═══════════════════════════════════════════════════════════════════ */
+body.chatpage.thread-open:not(.v5-mode-desktop) .topb{display:none!important}
+body.chatpage.thread-open:not(.v5-mode-desktop) #scrArea{height:100vh!important;height:100dvh!important;z-index:420!important}
+/* tablet grid: topbar ki 64px row bhi collapse — main row puri height le */
+body.chatpage.thread-open.v5-mode-tablet .shell{grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"main"!important}
+
+/* thread header hamesha top par — koi panel usko cover na kare */
+#chatV .chd{z-index:5}
+
+/* FIX: mobile thread composer safe-area ke saath flush bottom — neeche
+   khaali strip na bache (bnav thread-open par already hidden hai) */
+body.chatpage.thread-open:not(.v5-mode-desktop) #chatV{bottom:0!important}
+
+/* small phones: thread header compact — messages ka area maximize */
+@media(max-width:420px){
+ #chatV .chd{height:54px;padding-top:0}
+ #chatV .chd .ava{width:36px;height:36px}
+ #chatV .chd .bico{width:36px;height:36px}
+ #chatV .chd .backb{width:36px;height:36px;font-size:17px}
+ #chatV .chn{font-size:14px}
+}
+
+/* v6.2.0: unread badge RED (chat.css tokens ke baad load hota hai — yahin
+   override zaroori hai warna purple hi dikhta hai) */
+.cru{background:linear-gradient(135deg,#ff6b81,#e63757);box-shadow:0 2px 10px rgba(241,108,124,.45)}
+
+/* v6.2.0: tablet 76px icon-rail me labels/logo-text truncate hote the
+   ("Ho...", "Fee...") — proper icon-only rail banao */
+body.v5-mode-tablet .v5-side .v5s-label,body.v5-mode-tablet .v5-side .v5s-head-txt,
+body.v5-mode-tablet .v5-side .v5-modeseg,body.v5-mode-tablet .v5-side .v5s-tag{display:none}
+body.v5-mode-tablet .v5-side .v5s-head{justify-content:center;padding:4px 0 12px}
+body.v5-mode-tablet .v5-side .v5s-sec{text-align:center;padding:10px 0 6px;letter-spacing:.1em}
+body.v5-mode-tablet .v5-side .v5ni{justify-content:center;padding:11px 0}
+body.v5-mode-tablet .v5-side .v5ni .v5s-ico{width:auto;text-align:center}
+
+/* v6.2.0: thread open backdrop dark — peechhe ka list/tabs clear nahi dikhe
+   (pehle 55% dim tha, list ki rows lunch raheti thi) */
+body.chatpage.thread-open:not(.v5-mode-desktop) #chatV{background:rgba(3,6,16,.88)!important}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   v6.3.0 SCROLL FIXES — "scroll nahi ho pa raha" ka poora ilaaj
+   1) FLEX SCROLL CHAIN: overflow-y wale flex children ko min-height:0 —
+      bina iske iOS Safari / Android Chrome par flex item apna natural
+      height le leta hai aur scroll TUUT jata hai (classic bug).
+   2) Har scroll container par touch momentum + overscroll contain.
+   3) Chat/calls views ke scroll containers ka block-axis safety.
+   ═══════════════════════════════════════════════════════════════════ */
+/* 1. flex scroll chain — thread messages */
+#chatV .shell > *{min-height:0}
+#chatV .cmsgs{min-height:0;-webkit-overflow-scrolling:touch}
+/* list (mobile + desktop dock) */
+#sc-chat{min-height:0}
+#sc-chat .clwrap{min-height:0;-webkit-overflow-scrolling:touch}
+body.chatpage.v5-mode-desktop #chatV{min-height:0}
+/* calls view */
+#sc-calls.act{min-height:0;-webkit-overflow-scrolling:touch}
+#sc-calls .clwrap{min-height:0}
+/* emoji / game panel / modal / quick menu */
+.emoP,.gpb,.qmenu,.mbox{-webkit-overflow-scrolling:touch}
+/* 2. horizontal rails — tabs wapas smooth scroll (scrollbar hidden already) */
+#sc-chat .ctabs{-webkit-overflow-scrolling:touch}
+/* 3. iOS input focus par viewport shrink — composer scroll trap fix */
+#chatV .cinp{flex-shrink:0}
+#chatV .chd{flex-shrink:0}

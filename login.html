@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="theme-color" content="#070811">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="VEXA — Sign in. Beyond Social. Beyond 2050.">
+<title>Sign In — VEXA</title>
+<link rel="icon" type="image/svg+xml" href="vexa-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vexa-v5.css?v=7.2.0">
+<link rel="stylesheet" href="auth-v5.css?v=7.2.0">
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script defer src="services/auth-pages.js?v=7.2.0"></script>
+</head>
+<body data-page="login"><svg style="display:none" aria-hidden="true"><symbol id="i-eye" viewBox="0 0 24 24"><path fill="currentColor" d="M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7Zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9Zm0-2a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path fill="currentColor" d="M10 3a7 7 0 1 0 4.3 12.5l4.9 4.9 1.4-1.4-4.9-4.9A7 7 0 0 0 10 3Zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6 6.4 5Z"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path fill="currentColor" d="M3 11 21 3l-8 18-2.5-7.5L3 11Z"/></symbol></svg>
+
+<!-- ── DESKTOP SPLIT HERO (≥1080px; mobile pe hidden) ── -->
+<aside class="ax-side" aria-hidden="true">
+ <div class="axh-kick">AnimeTubePro Studio × VEXA</div>
+ <div class="axh-head">Wapas aao <br>Tumhara <em>private space</em> yahin hai.</div>
+ <div class="axh-sub">2FA-protected account, end-to-end private chats, aur ek encrypted <b>.vexa Vault Backup</b> — jiska secret VEXA server pe kabhi nahi jata.</div>
+ <div class="axh-feats">
+ <div class="axh-feat"><i></i><span><b>2FA + Device Security</b> — account sirf tumhara</span></div>
+ <div class="axh-feat"><i></i><span><b>Private Chats &amp; Calls</b> — end se end safe</span></div>
+ <div class="axh-feat"><i></i><span><b>.vexa Vault Backup</b> — ek file se turant restore</span></div>
+ <div class="axh-feat"><i></i><span><b>Games, Feed &amp; Local Scan</b> — sab ek jagah</span></div>
+ </div>
+ <div class="axh-chips"><span class="axh-chip">AES-256-GCM</span><span class="axh-chip">ZERO-KNOWLEDGE</span><span class="axh-chip">GEN 2050</span></div>
+</aside>
+
+<div class="ax-col">
+
+<div class="ax-brand">
+ <svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" focusable="false">
+ <defs>
+ <linearGradient id="axa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7865FF"/><stop offset="1" stop-color="#397BFF"/></linearGradient>
+ <linearGradient id="axb" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#00D9FF"/><stop offset="1" stop-color="#397BFF"/></linearGradient>
+ </defs>
+ <path d="M32 3 57 17.5v29L32 61 7 46.5v-29Z" fill="none" stroke="url(#axa)" stroke-width="2.5" opacity=".9"/>
+ <path d="M19 20 32 47 45 20" fill="none" stroke="url(#axa)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M25.5 20 32 33.5 38.5 20" fill="none" stroke="url(#axb)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+ </svg>
+ <div class="ax-tag">Beyond Social. Beyond 2050.</div>
+</div>
+
+<!-- ── SIGN IN ── -->
+<div class="ax-card" id="cardLogin">
+ <div class="ax-title">Welcome back</div>
+ <div class="ax-sub">Sign in with your email — private network ready</div>
+ <div class="ax-err" id="lgErr" role="alert" aria-live="polite"></div>
+ <div class="ax-fld">
+ <label class="ax-lbl" for="lgEmail">Email</label>
+ <div class="ax-iwrap"><span class="ax-ico"></span>
+ <input type="email" class="ax-inp" id="lgEmail" placeholder="you@email.com" autocomplete="email" inputmode="email" enterkeyhint="next" data-enter="focusPw">
+ </div>
+ </div>
+ <div class="ax-fld">
+ <label class="ax-lbl" for="lgPw">Password</label>
+ <div class="ax-iwrap"><span class="ax-ico"></span>
+ <input type="password" class="ax-inp" id="lgPw" placeholder="••••••••" autocomplete="current-password" enterkeyhint="go" data-enter="login">
+ <button type="button" class="ax-eye" onclick="AX.pwToggle('lgPw',this)" aria-label="Show password"><svg><use href="#i-eye"/></svg></button>
+ </div>
+ </div>
+ <button type="button" class="ax-btn" id="lgBtn" onclick="AX.login()">Sign In</button>
+ <div class="ax-alt">Have a login code? <a id="lgCodeLink" role="button" tabindex="0">Login with Code</a></div>
+ <div class="ax-alt">Password yaad nahi? <a href="forgot.html">Forgot password</a></div>
+ <div class="ax-alt">New to VEXA? <a href="signup.html">Create account</a></div>
+ <div class="ax-alt">.vexa backup hai? <a role="button" tabindex="0" onclick="VXgo('pick')"> Restore .vexa Backup</a></div>
+ <div class="ax-alt">Account kho gaya? <a role="button" tabindex="0" onclick="VXgo('temp')"> Temp Access</a> · <a href="index.html?auth=recovery"> Recovery</a> · <a href="index.html?auth=help"> Help</a></div>
+</div>
+
+<!-- ── LOGIN WITH CODE (6-digit web login code) ── -->
+<div class="ax-card" id="cardCode" style="display:none">
+ <div class="ax-title"> Login with Code</div>
+ <div class="ax-sub">Dusre device ke Settings → Web Login Code se 6-digit code lo</div>
+ <div class="ax-err" id="clErr" role="alert" aria-live="polite"></div>
+ <div id="clStep1">
+ <div class="ax-fld">
+ <label class="ax-lbl" for="clCode">6-Digit Login Code</label>
+ <input class="ax-inp ax-mono" id="clCode" placeholder="ABC123" maxlength="6" style="letter-spacing:.4em;text-transform:uppercase;text-align:center;font-size:20px" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" enterkeyhint="next" data-enter="clVerify">
+ </div>
+ <button type="button" class="ax-btn" id="clBtnV" onclick="AX.clVerify()">Verify Code →</button>
+ </div>
+ <div id="clStep2" style="display:none">
+ <div class="ax-hint" style="margin-bottom:12px"> Verified! Account: <b id="clEmailShow" class="ax-mono"></b></div>
+ <div class="ax-fld">
+ <label class="ax-lbl" for="clPw">Password</label>
+ <div class="ax-iwrap"><span class="ax-ico"></span>
+ <input type="password" class="ax-inp" id="clPw" placeholder="Account password" autocomplete="current-password" enterkeyhint="go" data-enter="clFinish">
+ <button type="button" class="ax-eye" onclick="AX.pwToggle('clPw',this)" aria-label="Show password"><svg><use href="#i-eye"/></svg></button>
+ </div>
+ </div>
+ <button type="button" class="ax-btn" id="clBtn" onclick="AX.clFinish()">Sign In</button>
+ </div>
+ <div class="ax-alt"><a id="clBack" role="button" tabindex="0">← Back to Sign In</a></div>
+</div>
+
+<div class="ax-foot">© AnimeTubePro Studio × VEXA · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></div>
+
+</div><!-- /ax-col -->
+
+<script>
+/* login page helpers — AX.boot() services/auth-pages.js me auto-chalta hai */
+(function(){
+ var focusPw=function(){var p=document.getElementById('lgPw');if(p)p.focus()};
+ window.AX_focusPw=focusPw;
+ /* .vexa recovery deep-links: index.html pe vault-ui.js (VaultUI.boot)
+ aur vexa-temp.js queue consume karte hain — splash hat-te hi Restore
+ picker / Temp Access modal apne aap khul jata hai (pre-login bhi). */
+ window.VXgo=function(kind){
+ try{ sessionStorage.setItem(kind==='pick'?'vexaPickQueue':'vexaTempQueue','1') }catch(e){}
+ location.href='index.html';
+ };
+ var cl=document.getElementById('lgCodeLink');
+ if(cl)cl.addEventListener('click',function(){
+ document.getElementById('cardLogin').style.display='none';
+ document.getElementById('cardCode').style.display='block';
+ var c=document.getElementById('clCode');if(c)c.focus();
+ });
+ var back=document.getElementById('clBack');
+ if(back)back.addEventListener('click',function(){
+ document.getElementById('cardCode').style.display='none';
+ document.getElementById('cardLogin').style.display='block';
+ });
+})();
+</script>
+
+
+<script>
+/* EARLY-CLICK SHIM — login page se "Restore .vexa Backup": vault yahan load nahi hota,
+ to queue flag set hota hai; app (index/chat) boot hone par VaultUI.pick() khud khul jayega */
+function VXgo(mode){
+ try{ sessionStorage.setItem('vexaRestoreQueue','1') }catch(e){}
+ alert('\u23f3 Backup login ke BAAD restore hoga \u2014 abhi login/signup karo, VEXA khulte hi backup chooser khud khulega.');
+}
+</script>
+</body>
+</html>

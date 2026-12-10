@@ -1,0 +1,82 @@
+rules_version = '2';
+
+/* ═══════════════════════════════════════════════════════════════════
+   VEXA CHAT — Firebase STORAGE Security Rules (v7.0.0)
+   ═══════════════════════════════════════════════════════════════════
+   v7.3.1: media SUPABASE FIRST hai — reels/videos → project-3 (vexa-chat-guild),
+   posts → project-2 (vexa-posts), avatars → project-1 (vexa-media).
+   FIREBASE STORAGE = AUTOMATIC FALLBACK (Supabase fail hone par) — rules asa rakh
+   ke fallback har path par chale (guilds/ prefix upar 250MB rule se covered).
+
+   DEPLOY (2 minute):
+     1. Firebase Console → apna project (vexa-b3a1d) → left menu → Storage
+        → agar pehli baar hai to "Get started" dabao (default bucket banega).
+     2. Storage → Rules tab → ye poora file paste karo → Publish.
+     3. App me login karke Settings → Storage Check chalao — "Firebase
+        Storage OK ✓" dikhna chahiye. Phir reel/post upload 100% chalega.
+
+   STRUCTURE (script.js v7.0.0 jo likhta hai):
+     posts/{uid}/...   — post images (image/*)
+     reels/{uid}/...   — reel videos (video/*) + thumbnails (image/jpeg)
+     profile/{uid}/... — avatars (image/jpeg)
+     songs/{uid}/...   — post songs (audio/*)
+     chats/{uid}/...   — chat media (video/image/…)
+   ═══════════════════════════════════════════════════════════════════ */
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    /* upload size limit (MB) */
+    function up(maxMB) {
+      return request.resource != null && request.resource.size <= maxMB * 1024 * 1024;
+    }
+    function mime(re) {
+      return request.resource != null && request.resource.contentType.matches(re);
+    }
+
+    /* ── Avatars — sabko dikhne chahiye, likhna sirf owner ── */
+    match /profile/{uid}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isOwner(uid) && (request.resource == null || (up(8) && mime('image/.*')));
+    }
+
+    /* ── Post images ── */
+    match /posts/{uid}/{allPaths=**} {
+      allow read: if signedIn();
+      allow write: if isOwner(uid) && (request.resource == null || (up(10) && mime('image/.*')));
+    }
+
+    /* ── Reels: video + jpeg thumbnail; delete owner hi karega ── */
+    match /reels/{uid}/{allPaths=**} {
+      allow read: if signedIn();
+      allow write: if isOwner(uid) && (request.resource == null || (up(60) && (mime('video/.*') || mime('image/.*'))));
+    }
+
+    /* ── Post songs (audio) ── */
+    match /songs/{uid}/{allPaths=**} {
+      allow read: if signedIn();
+      allow write: if isOwner(uid) && (request.resource == null || (up(15) && mime('audio/.*')));
+    }
+
+    /* ── Chat media — kisi bhi signed-in user kisi ke saath media bhej sakta hai ── */
+    match /chats/{anyUid}/{allPaths=**} {
+      allow read: if signedIn();
+      allow write: if signedIn() && (request.resource == null || up(60));
+    }
+
+    /* ── Legacy guild/ paths (purane Supabase-style paths agar kisi device se aayen) ── */
+    match /guilds/{allPaths=**} {
+      allow read: if signedIn();
+      allow write: if signedIn() && (request.resource == null || up(250));
+    }
+
+    /* NOTE: Storage Check probe files (posts/.vexa-check-*, reels/.vexa-check-*)
+       upar wale posts/ reels/ rules se hi covered hain — alag rule ki zaroorat
+       nahi (wildcard adhe-segment me allowed nahi hota). */
+  }
+}

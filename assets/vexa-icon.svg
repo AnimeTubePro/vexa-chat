@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="vxA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7865FF"/>
+      <stop offset="1" stop-color="#397BFF"/>
+    </linearGradient>
+    <linearGradient id="vxB" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#00D9FF"/>
+      <stop offset="1" stop-color="#397BFF"/>
+    </linearGradient>
+  </defs>
+  <!-- VEXA emblem: hexagonal shell + geometric V -->
+  <path d="M32 3 57 17.5v29L32 61 7 46.5v-29Z" fill="none" stroke="url(#vxA)" stroke-width="2.5" opacity=".9"/>
+  <path d="M32 8 52.5 20v24L32 56 11.5 44V20Z" fill="#0C0F19" opacity=".55"/>
+  <path d="M19 20 32 47 45 20" fill="none" stroke="url(#vxA)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25.5 20 32 33.5 38.5 20" fill="none" stroke="url(#vxB)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+</svg>

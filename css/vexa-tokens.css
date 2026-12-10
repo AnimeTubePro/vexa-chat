@@ -1,0 +1,377 @@
+/* ═══════════════════════════════════════════════════════════════════
+   VEXA DESIGN SYSTEM v3 — vexa-tokens.css  (v5.7.0 · Dec 2026)
+   Identity: 70% Apple + Linear restraint · 30% futuristic 2050 ambient.
+   Sab CSS layers ke BAAD load hota hai — single source of truth.
+   Palette · Type · Space · Elevation · Surfaces · Components · Motion
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ─── 1. DESIGN TOKENS ──────────────────────────────────────────── */
+:root{
+ /* Surfaces — deep space neutrals (blue-violet tinted, flat & premium) */
+ --bg1:#090B10;
+ --bg2:#0E1118;
+ --bg3:#141923;
+ --bg4:#171D28;
+ --hov:rgba(255,255,255,.045);
+ --act:rgba(255,255,255,.085);
+
+ /* Type — bright core, calm secondaries */
+ --tx:#F5F7FC;
+ --tx2:#929BAC;
+ --tx3:#626D7E;
+ --txt:#ffffff;
+ --f-d:'Space Grotesk','Inter',system-ui,sans-serif;
+ --f-b:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+ --fs-xs:11.5px; --fs-sm:12.5px; --fs-md:14px; --fs-lg:16px; --fs-xl:20px; --fs-2xl:26px;
+
+ /* Accent — violet primary, cyan secondary (restrained use) */
+ --ac:#7c5cff;
+ --ac2:#43D9F5;
+ --ac-deep:#6C5CFF;
+ --acs:rgba(124,92,255,.13);
+
+ /* Status */
+ --ok:#36C995;   --oks:rgba(54,201,149,.13);
+ --in:#43D9F5;
+ --wn:#F2B866;   --wns:rgba(242,184,102,.13);
+ --dn:#F16C7C;   --dns:rgba(241,108,124,.13);
+ --cy:#43D9F5;   --cyl:rgba(67,217,245,.14);
+
+ /* Lines */
+ --bd:rgba(255,255,255,.065);
+ --bds:rgba(255,255,255,.12);
+
+ /* Gradient + motion */
+ --gr:linear-gradient(135deg,var(--p1,#7c5cff),var(--p2,#2e9bff) 55%,var(--p3,#00d9c0));
+ --gr2:linear-gradient(135deg,#7c5cff 0%,#43D9F5 120%);
+ --tr:.18s cubic-bezier(.4,0,.2,1);
+ --tr-spring:.26s cubic-bezier(.34,1.35,.5,1);
+
+ /* Radii scale */
+ --r1:10px; --r2:14px; --r3:20px; --rf:99px;
+
+ /* Spacing scale */
+ --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s7:32px; --s8:40px;
+
+ /* Elevation scale */
+ --e1:0 1px 2px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.22);
+ --e2:0 4px 16px rgba(0,0,0,.34),0 2px 6px rgba(0,0,0,.26);
+ --e3:0 12px 40px rgba(0,0,0,.44),0 4px 12px rgba(0,0,0,.3);
+ --eac:0 6px 22px rgba(124,92,255,.30);
+}
+
+/* ─── 2. BASE ───────────────────────────────────────────────────── */
+*{-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+ background:
+   radial-gradient(1100px 500px at 85% -10%, rgba(124,92,255,.06), transparent 60%),
+   radial-gradient(900px 480px at -10% 30%, rgba(67,217,245,.035), transparent 55%),
+   var(--bg1);
+ color:var(--tx);
+ font-family:var(--f-b);
+ font-feature-settings:"cv02","cv03","cv04";
+ text-rendering:optimizeLegibility;
+ -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(124,92,255,.34);color:#fff}
+
+/* Scrollbars — thin, quiet */
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.09);border-radius:99px;border:2.5px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.17);border:2.5px solid transparent;background-clip:content-box}
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.12) transparent}
+
+/* Keyboard focus — visible ring (a11y) */
+:focus{outline:none}
+:focus-visible{outline:2px solid rgba(124,92,255,.6);outline-offset:2px;border-radius:6px}
+
+/* Typography — display face for headings */
+h1,h2,h3{font-family:var(--f-d)}
+h1,h2,h3,.stit,.mtitle{letter-spacing:-.015em}
+
+/* ─── 3. BUTTONS ────────────────────────────────────────────────── */
+.btn{
+ border-radius:var(--r1);
+ font-weight:650;letter-spacing:.01em;
+ transition:transform var(--tr),box-shadow var(--tr),background var(--tr),border-color var(--tr),opacity var(--tr);
+}
+.btn:active{transform:scale(.972)}
+@media(hover:hover){
+ .btn:hover{box-shadow:var(--e1)}
+ .btn.bp:hover,.btn.bg:hover{box-shadow:var(--eac)}
+}
+.btn.bp,.btn.bg{background:var(--gr);border:none;box-shadow:0 2px 10px rgba(124,92,255,.22)}
+.btn.bds,.btn.bds2{border:1px solid var(--bds);background:var(--bg3)}
+.btn.bds:hover,.btn.bds2:hover{border-color:rgba(255,255,255,.22);background:var(--bg4)}
+.bico{
+ border-radius:12px;
+ display:inline-flex;align-items:center;justify-content:center;
+ transition:background var(--tr),color var(--tr),transform var(--tr);
+}
+.bico:active{transform:scale(.93)}
+@media(hover:hover){.bico:hover{background:var(--hov)}}
+.csend{background:var(--gr);box-shadow:var(--eac);transition:transform var(--tr),box-shadow var(--tr)}
+.csend:active{transform:scale(.9)}
+
+/* ─── 4. INPUTS ─────────────────────────────────────────────────── */
+.inp{
+ background:var(--bg3);
+ border:1px solid var(--bd);
+ border-radius:var(--r1);
+ transition:border-color var(--tr),box-shadow var(--tr),background var(--tr);
+}
+.inp::placeholder{color:var(--tx3)}
+.inp:focus{border-color:rgba(124,92,255,.55);box-shadow:0 0 0 3.5px rgba(124,92,255,.15);background:var(--bg4)}
+
+/* ─── 5. SURFACES ───────────────────────────────────────────────── */
+.mbox{
+ border-radius:var(--r3);
+ border:1px solid var(--bd);
+ background:linear-gradient(180deg,var(--bg3),var(--bg2));
+ box-shadow:var(--e3);
+ /* v6.4.1 FIX(P3-root): yahan overflow:hidden tha — style.css ke overflow-y:auto
+ ko override kar deta tha (ye file baad me load hoti hai) → Edit Profile,
+ Settings, SAB modals me scroll mar gaya tha. Ab scroll wapas: */
+ overflow-y:auto;
+ overflow-x:hidden;
+ -webkit-overflow-scrolling:touch;
+}
+.mov{backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);background:rgba(6,7,12,.62)}
+.mhd{border-bottom:1px solid var(--bd);background:rgba(255,255,255,.015)}
+.mft{border-top:1px solid var(--bd);background:rgba(255,255,255,.015)}
+.mtitle{font-weight:750;letter-spacing:.01em}
+.mclose{border-radius:12px}
+
+.card,.pcard,.pol-doc,.cbox{border-radius:var(--r2);border:1px solid var(--bd);background:var(--bg2);box-shadow:var(--e1)}
+
+/* Glass surface — sophisticated, sparing */
+.glass{background:rgba(20,25,35,.66);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);border:1px solid var(--bd)}
+
+/* Avatars — subtle ring */
+.ava{border:1.5px solid rgba(255,255,255,.1);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.ava.sm,.ava.md,.ava.xl{position:relative}
+
+/* Status dots — futuristic indicator (soft pulse on live dot) */
+.dot-online{box-shadow:0 0 0 3px rgba(54,201,149,.16)}
+
+/* Switch */
+.sw .trk{border-radius:99px;transition:background var(--tr)}
+.sw input:checked+.trk{background:var(--gr)}
+.sw .trk::after{border-radius:50%;transition:transform var(--tr),box-shadow var(--tr);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+
+/* Tabs / segmented (.sgi) */
+.sgi{
+ border-radius:var(--rf);
+ font-weight:640;letter-spacing:.02em;
+ transition:background var(--tr),color var(--tr),box-shadow var(--tr);
+}
+.sgi.sel{background:var(--bg4);color:#fff;box-shadow:inset 0 0 0 1px var(--bds),var(--e1)}
+
+/* Toasts */
+.tcont>div{
+ border-radius:var(--r1);
+ border:1px solid var(--bd);
+ background:rgba(20,25,35,.94);
+ backdrop-filter:blur(12px);
+ box-shadow:var(--e2);
+}
+
+/* Empty states */
+.ei{border-radius:50%;background:rgba(255,255,255,.045);border:1px solid var(--bd)}
+
+/* Modals topbar + nav polish */
+.top{background:rgba(9,11,16,.82);backdrop-filter:blur(14px) saturate(1.15);border-bottom:1px solid var(--bd)}
+.v5side{border-right:1px solid var(--bd)}
+.v5s-item{border-radius:12px;transition:background var(--tr),color var(--tr)}
+.v5s-item.act{background:linear-gradient(90deg,rgba(124,92,255,.16),rgba(124,92,255,.06));box-shadow:inset 2px 0 0 var(--ac)}
+.bnav{background:rgba(9,11,16,.9);backdrop-filter:blur(16px);border-top:1px solid var(--bd)}
+
+/* ─── 9. BUTTON UI SAFETY NET — koi bhi button kabhi khaali/UA-grey na dikhe ─── */
+button[class]{-webkit-appearance:none;appearance:none;font:inherit;color:inherit;cursor:pointer}
+.bico{min-width:36px;min-height:36px}
+.bico svg,.btn svg,.rrow svg,.mclose svg{pointer-events:none}
+.v5ni{min-height:44px} /* touch target */
+
+/* ─── 10. BLANK-UI FIXES — runtime buttons ke icons ke sizes ═── */
+.vexa-video-btn{display:grid;place-items:center;font-size:11px;font-weight:800;letter-spacing:.02em}
+.ax-eye svg{width:18px;height:18px;pointer-events:none}
+.ax-eye.off{opacity:.55}
+.ccb svg{width:22px;height:22px;pointer-events:none}
+
+/* ─── 11. EMOJI QUICK BARS (comments + bio) ─── */
+.emobar{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 2px}
+.ebtn{background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:8px;min-width:32px;height:32px;font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 4px;transition:var(--tr);color:inherit}
+.ebtn:hover{background:rgba(124,92,255,.18);border-color:rgba(124,92,255,.5)}
+
+/* Spinner */
+.spn{border:2.5px solid rgba(255,255,255,.1);border-top-color:var(--ac);border-radius:50%}
+
+/* ─── 6. LOADING SKELETONS (shimmer) ────────────────────────────── */
+.skel{
+ position:relative;overflow:hidden;
+ background:rgba(255,255,255,.055);
+ border-radius:var(--r1);
+}
+.skel::after{
+ content:'';position:absolute;inset:0;transform:translateX(-100%);
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);
+ animation:vexaShimmer 1.5s infinite;
+}
+@keyframes vexaShimmer{100%{transform:translateX(100%)}}
+
+/* ─── 7. VIEW TRANSITION (subtle page fade) ─────────────────────── */
+.vin{animation:vexaIn .24s cubic-bezier(.25,.8,.35,1)}
+@keyframes vexaIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ─── 8. REDUCED MOTION (a11y) ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce){
+ *,*::before,*::after{
+  animation-duration:.01ms !important;
+  animation-iteration-count:1 !important;
+  transition-duration:.01ms !important;
+  scroll-behavior:auto !important;
+ }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   v6.2.0 BUTTON COLOR PACK — purple ke saath ab red · yellow · green ·
+   cyan · pink · orange variants bhi. .btn par class laga do, ho gaya.
+   ═══════════════════════════════════════════════════════════════════ */
+.btn.brd{background:linear-gradient(135deg,#ff6b81,#e63757);color:#fff;border:none;box-shadow:0 2px 12px rgba(241,108,124,.35)}
+.btn.byel{background:linear-gradient(135deg,#ffd166,#f2a93b);color:#221503;border:none;box-shadow:0 2px 12px rgba(242,184,102,.32)}
+.btn.bgrn{background:linear-gradient(135deg,#3ddba4,#1db981);color:#04140d;border:none;box-shadow:0 2px 12px rgba(54,201,149,.32)}
+.btn.bcyan{background:linear-gradient(135deg,#43d9f5,#2e9bff);color:#04121d;border:none;box-shadow:0 2px 12px rgba(67,217,245,.32)}
+.btn.bpnk{background:linear-gradient(135deg,#f472b6,#db2777);color:#fff;border:none;box-shadow:0 2px 12px rgba(244,114,182,.35)}
+.btn.borg{background:linear-gradient(135deg,#ffa94d,#f76707);color:#221203;border:none;box-shadow:0 2px 12px rgba(255,169,77,.32)}
+@media(hover:hover){
+ .btn.brd:hover{box-shadow:0 4px 20px rgba(241,108,124,.5)}
+ .btn.byel:hover{box-shadow:0 4px 20px rgba(242,184,102,.48)}
+ .btn.bgrn:hover{box-shadow:0 4px 20px rgba(54,201,149,.48)}
+ .btn.bcyan:hover{box-shadow:0 4px 20px rgba(67,217,245,.48)}
+ .btn.bpnk:hover{box-shadow:0 4px 20px rgba(244,114,182,.5)}
+ .btn.borg:hover{box-shadow:0 4px 20px rgba(255,169,77,.48)}
+}
+
+/* Icon-button tints (.bico) — chat header/composer ke chhote buttons */
+.bico.tred{background:var(--dns);color:var(--dn)}
+.bico.tyel{background:rgba(242,184,102,.16);color:var(--wn);font-weight:800}
+.bico.tgrn{background:var(--oks);color:var(--ok)}
+.bico.tcy{background:var(--cyl);color:var(--cy)}
+.bico.tpk{background:rgba(244,114,182,.14);color:#f472b6}
+@media(hover:hover){
+ .bico.tyel:hover{background:rgba(242,184,102,.28);color:#ffd166}
+ .bico.tcy:hover{background:rgba(67,217,245,.26);color:#7ce7ff}
+ .bico.tpk:hover{background:rgba(244,114,182,.26);color:#ff9bd4}
+ .bico.tgrn:hover{background:rgba(54,201,149,.26)}
+}
+
+/* Unread badge — ab RED (pehle purple tha; unread ka standard red hai) */
+.cru{background:linear-gradient(135deg,#ff6b81,#e63757);box-shadow:0 2px 10px rgba(241,108,124,.45)}
+
+/* Home quick tiles — har tile ka icon apna accent (orange/green/cyan/pink/red/yellow) */
+.qgrid .qt:nth-child(1) .qi{color:#ffa94d}
+.qgrid .qt:nth-child(2) .qi{color:#3ddba4}
+.qgrid .qt:nth-child(3) .qi{color:#43d9f5}
+.qgrid .qt:nth-child(4) .qi{color:#f472b6}
+.qgrid .qt:nth-child(5) .qi{color:#929bac}
+.qgrid .qt:nth-child(6) .qi{color:#ff6b81}
+.qgrid .qt:nth-child(7) .qi{color:#ffd166}
+.qgrid .qt:nth-child(1) .ql{color:rgba(255,169,77,.75)}
+.qgrid .qt:nth-child(2) .ql{color:rgba(61,219,164,.75)}
+.qgrid .qt:nth-child(3) .ql{color:rgba(67,217,245,.75)}
+.qgrid .qt:nth-child(4) .ql{color:rgba(244,114,182,.75)}
+.qgrid .qt:nth-child(6) .ql{color:rgba(255,107,129,.75)}
+.qgrid .qt:nth-child(7) .ql{color:rgba(255,209,102,.75)}
+
+/* ═══════════════════════════════════════════════════════════════════
+   v6.3.0 FULL COLOR PASS — har button/par ab apna rang
+   ═══════════════════════════════════════════════════════════════════ */
+/* Chat SEND button — ab YELLOW→ORANGE (dark UI par sabse zyada pop) */
+.csend{background:linear-gradient(135deg,#ffd166,#f2a93b)!important;color:#221503!important;box-shadow:0 4px 18px rgba(242,184,102,.42)!important}
+.csend:active{transform:scale(.9)}
+
+/* Create-post FAB — ORANGE→PINK */
+.pfab{background:linear-gradient(135deg,#ffa94d,#f4509e)!important;box-shadow:0 6px 22px rgba(244,80,158,.4)!important}
+
+/* Quick-access FAB (+) — YELLOW→ORANGE */
+.qfab{background:linear-gradient(135deg,#ffd166,#f76707)!important;box-shadow:0 6px 22px rgba(255,169,77,.45)!important}
+
+/* Game panel eye button — cyan tint */
+.feye{background:var(--cyl)!important;color:var(--cy)!important;border:1px solid rgba(67,217,245,.3)!important}
+
+/* Bottom nav — har tab ka apna ACTIVE accent */
+.bni[data-sc=posts].act{color:#f472b6}
+.bni[data-sc=search].act{color:#43d9f5}
+.bni[data-sc=chat].act{color:#3ddba4}
+.bni[data-sc=games].act{color:#ffa94d}
+.bni[data-sc=profile].act{color:#a78bfa}
+.bni[data-sc=home].act{color:#a78bfa}
+
+/* QFAB quick menu — har item ka icon apna rang (tint background ke saath) */
+.qmenu .qmi:nth-child(1) span{color:#43d9f5}
+.qmenu .qmi:nth-child(2) span{color:#3ddba4}
+.qmenu .qmi:nth-child(3) span{color:#43d9f5}
+.qmenu .qmi:nth-child(4) span{color:#f472b6}
+.qmenu .qmi:nth-child(5) span{color:#3ddba4}
+.qmenu .qmi:nth-child(6) span{color:#ffd166}
+.qmenu .qmi:nth-child(7) span{color:#ff6b81}
+.qmenu .qmi:nth-child(8) span{color:#ffd166}
+.qmenu .qmi:nth-child(9) span{color:#43d9f5}
+.qmenu .qmi:nth-child(10) span{color:#929bac}
+.qmenu .qmi:nth-child(11) span{color:#a78bfa}
+.qmenu .qmi:nth-child(12) span{color:#f472b6}
+.qmenu .qmi:nth-child(13) span{color:#ffa94d}
+.qmenu .qmi:nth-child(14) span{color:#a78bfa}
+.qmenu .qmi:nth-child(15) span{color:#43d9f5}
+.qmenu .qmi:nth-child(16) span{color:#ff6b81}
+.qmenu .qmi span svg{width:16px;height:16px;stroke:currentColor}
+
+/* Topbar icon buttons — halka tint variety */
+.topb .bico#moonBtn{color:#a78bfa}
+.v5-switch{background:linear-gradient(135deg,#7c5cff,#f4509e)!important;box-shadow:0 4px 16px rgba(124,92,255,.4)!important}
+
+/* Music panel controls — prev/next cyan (tgrn play, tred stop classes HTML me) */
+.mp-ctrl .bico.tcy{background:var(--cyl);color:var(--cy)}
+.mp-ctrl .bico.tred{background:var(--dns);color:var(--dn)}
+
+/* Auth pages ke primary buttons bhi (login/signup/forgot shared .btn system) */
+.btn.bp{box-shadow:0 2px 12px rgba(124,92,255,.3)!important}
+
+/* ═══════════════════════════════════════════════════════════════════
+ v6.4.0 — P3 SCROLL HARDENING: har scrollable region par explicit
+ touch-action (Android WebView/iOS Safari reliability) + overflow guard
+ ═══════════════════════════════════════════════════════════════════ */
+.scarea,.cmsgs,.clwrap,.gpb,.mp-list,.emoP,.qmenu,.mbox,.gblist,
+#chatL,#callL,#localL,.v5-side,.v5-right,#authBox{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ctabs,.scats{touch-action:pan-x;overscroll-behavior-x:contain}
+.rv-track{touch-action:pan-y}
+img,video,canvas{max-width:100%}
+.crow,.srow,.urow{max-width:100%}
+
+/* ═══ v6.4.0 — P2 GROUP CHAT UI ═══ */
+.msnm{font-size:10.5px;font-weight:700;color:var(--cy);margin-bottom:2px}
+.ngb{background:linear-gradient(135deg,rgba(124,92,255,.30),rgba(0,190,255,.16));border:1px solid rgba(124,92,255,.45);color:#fff;font-weight:700}
+.ngb svg{width:14px;height:14px}
+.ava.cava-g{background:linear-gradient(135deg,var(--p1),var(--p2))!important;color:#fff!important;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
+#cvAva.g{background:linear-gradient(135deg,var(--p1),var(--p2))!important;color:#fff!important;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.ghead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.ghi{min-width:0}
+.gava{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;flex-shrink:0}
+.gname{font-weight:800;font-size:16px}
+.gsub{font-size:12px;color:var(--tx3)}
+.grow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd)}
+.gri{flex:1;min-width:0}
+.grn{font-weight:700;font-size:13.5px}
+.own{font-size:10px;font-weight:700;color:var(--wn)}
+.gbtn{font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--dns);color:var(--dn);cursor:pointer;border:none;font-family:inherit}
+.btn.bdanger{background:var(--dn);color:#fff!important}
+
+/* ═══ v6.4.1 — MODAL SCROLL belt&suspenders + icon-title sizing ═══
+Overlay-level scroll bhi (kuch WebViews me inner scroll fail hota hai) +
+margin:auto (lamba content top se scroll ho, center-cut na ho) */
+.mov{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.mbox{margin:auto}
+.mtitle svg{width:18px;height:18px;vertical-align:-3px;fill:currentColor}
+#topTitle svg{width:17px;height:17px;vertical-align:-3px;fill:currentColor}

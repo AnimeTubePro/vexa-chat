@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0c14">
+<title>VEXA — Chat</title>
+<link rel="icon" href="data:,">
+<script>
+/* ═══ v5.9.0 MERGE: chat.html ab alag page NAHI hai — chat view index.html ke andar hai.
+Yahan sirf instant redirect: double boot / double splash / loading wait KHATAM ═══ */
+(function(){
+try{
+var q=location.search.replace(/^\?/,'');
+var h=location.hash||'';
+var t='index.html?view=chat'+(q?'&'+q:'')+h;
+location.replace(t);
+}catch(e){location.href='index.html?view=chat'}
+})();
+</script>
+</head>
+<body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#0a0c14;color:#8b7cff;font-family:system-ui,-apple-system,sans-serif;font-size:14px;letter-spacing:.04em">
+VEXA Chat khul raha hai…
+</body>
+</html>
