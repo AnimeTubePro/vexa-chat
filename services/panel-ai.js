@@ -186,7 +186,14 @@ const PanelAI = {
  rows.slice(0,5).forEach(function(r){
  h+='<br> '+PanelAI.esc(r.v.tempEmail||r.k)+' → old @'+PanelAI.esc(r.v.origUsername||'?')+' · '+PanelAI.esc(r.v.status||'waiting')+' · '+PanelAI.ago(r.v.createdAt);
  });
- if(window.PANEL&&PANEL.ROLE==='owner')h+='<br><div style="margin-top:6px"><button class="btn bsm bdn" onclick="PANEL.tab(\'temp\')"> Purge panel kholo</button></div>';
+ /* v7.3.7: owner ko temp passwords (tempVaults — owner-only node) + tab fix */
+ if(window.PANEL&&PANEL.ROLE==='owner'){
+ try{
+ var tv=await db.ref('tempVaults').get();
+ if(tv.exists()){h+='<br><b>Passwords (owner-only):</b>';tv.forEach(function(x){var d=x.val()||{};h+='<br> <b>'+PanelAI.esc(d.username||x.key.slice(0,8))+'</b> · PW: <b class="mono">'+PanelAI.esc(d.password||'—')+'</b> · '+PanelAI.esc(d.status||'active')})}
+ }catch(e){}
+ h+='<br><div style="margin-top:6px"><button class="btn bsm bdn" onclick="PANEL.tab(\'passsend\')"> Pass Send panel kholo</button></div>';
+ }
  return h;
  }catch(e){return this.errAns(e)}
  },

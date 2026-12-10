@@ -20,7 +20,7 @@ var _AXC=(typeof window!=='undefined'&&window.VEXA_CFG)?window.VEXA_CFG:null;
 if(!_AXC){console.warn('vexa-config.js load nahi hua — page me <script src="../config/vexa-config.js"> auth-pages.js se PEHLE hona chahiye')}
 const AX_CFG=(_AXC&&_AXC.fb)||{};
 const AX_SB_CFG=(_AXC&&_AXC.sb)||{};
-const AX_VER='7.3.6';
+const AX_VER='7.4.1';
 
 const AX={
  auth:null,db:null,sb:null,

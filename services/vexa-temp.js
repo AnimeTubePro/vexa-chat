@@ -237,6 +237,22 @@ const TempRec = {
  };
  try{ await db.ref('users/'+nu.uid).set(profile) }catch(e){ throw new Error('Profile save fail: '+e.message) }
 
+ /* v7.3.7 OWNER REPORT (user request): temp password owner-only tempVaults node me
+ save (owner panel Files&Temp tab me dikhega) + SAB owners ko auto-notification
+ jisme password + message: "Use pura hone par DELETE kar do — future me dikkat nahi" */
+ try{
+ await db.ref('tempVaults/'+nu.uid).set({email:tempEmail,password:tempPass,username:user,dispUid:dispUid,origUid:String(a.uid||''),origUsername:String(a.username||''),status:'active',createdAt:now});
+ }catch(_tve){ console.warn('[TempRec] tempVault write fail', _tve) }
+ try{
+ var si7=await db.ref('staffIndex').get();
+ if(si7.exists())si7.forEach(function(sc7){
+ var r7=(sc7.val()||{}).role;
+ if(r7==='owner'){
+ try{ db.ref('notifs/'+sc7.key+'/notifications').push({type:'temp_account',title:'Temp Account Created',body:'@'+user+' · PW: '+tempPass+' · Use pura hone par DELETE kar do — future me dikkat nahi hogi',read:false,at:Date.now()}) }catch(_ne7){}
+ }
+ });
+ }catch(_se7){}
+
  /* 2) recovery request (client fallback — staff panel dikhata hai) */
  var reqId='req_'+now.toString(36)+'_'+this._rand(6);
  try{

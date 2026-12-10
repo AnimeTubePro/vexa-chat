@@ -2,7 +2,7 @@
 Naya version upload karte waqt YE AUR Ver.CURRENT DONO badlo (same number rakho) */
 (function(){
 try{
- var V6VER='7.3.6';
+ var V6VER='7.4.1';
  var seen=localStorage.getItem('vexaVer');
  if(seen&&seen!==V6VER){
   localStorage.setItem('vexaVer',V6VER);
@@ -44,7 +44,7 @@ const ATP_LINKS=[
 
 /* ═══════════ APP VERSION SYSTEM v6 — Firebase-driven APK link ═══════════ */
 const Ver={
- CURRENT:'7.3.6', /* <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> APK BUILD KARTE WAQT YE NUMBER BADLO <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> */
+ CURRENT:'7.4.1', /* <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> APK BUILD KARTE WAQT YE NUMBER BADLO <svg><use href=#i-star></use></svg><svg><use href=#i-star></use></svg> */
  get:function(){return this.CURRENT},
  cmp:function(a,b){
  var pa=String(a||'').split('.').map(function(x){return parseInt(x,10)||0});
